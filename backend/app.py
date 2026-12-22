@@ -146,6 +146,8 @@ class CollegePredictorRequest(BaseModel):
     category: Optional[str] = "General"
     branch: Optional[str] = "All"
     college_type: Optional[str] = "All"
+    domicile: Optional[str] = "All"
+    gender: Optional[str] = "Gender-Neutral"
 
 class SavePreferencesRequest(BaseModel):
     preferences: List[Dict[str, Any]]
@@ -687,6 +689,8 @@ def college_predictor_endpoint(req: CollegePredictorRequest):
             category=req.category or "General",
             branch=req.branch or "All",
             college_type=req.college_type or "All",
+            domicile=req.domicile or "All",
+            gender=req.gender or "Gender-Neutral",
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -743,6 +747,76 @@ def save_college_preferences(
         "message": "College preference list saved to your profile!",
         "preferences": updated_profile.get("college_preferences", []),
         "profile": updated_profile,
+    }
+
+# -------------------------------------------------------------
+# Top College Rankings & Internet Reviews Explorer Endpoint
+# -------------------------------------------------------------
+RANKINGS_FILE = os.path.join(DATA_DIR, "college_rankings.json")
+
+def load_college_rankings() -> Dict[str, Any]:
+    if not os.path.exists(RANKINGS_FILE):
+        return {"metadata": {}, "categories": []}
+    with open(RANKINGS_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+@app.get("/api/college-rankings")
+def get_college_rankings(category: Optional[str] = None, search: Optional[str] = None):
+    data = load_college_rankings()
+    categories = data.get("categories", [])
+    metadata = data.get("metadata", {})
+
+    summary_categories = [
+        {
+            "id": c["id"],
+            "label": c["label"],
+            "short_label": c.get("short_label", c["label"]),
+            "icon": c.get("icon", "fa-ranking-star"),
+            "primary_exam": c.get("primary_exam", ""),
+            "count": len(c.get("colleges", [])),
+        }
+        for c in categories
+    ]
+
+    selected_id = (category or "").strip().lower()
+    if not selected_id and categories:
+        selected_id = categories[0]["id"]
+
+    active_category = next((c for c in categories if c["id"].lower() == selected_id), None)
+    if not active_category:
+        raise HTTPException(status_code=404, detail="Ranking category not found.")
+
+    colleges = list(active_category.get("colleges", []))
+    if search and search.strip():
+        q = search.strip().lower()
+        colleges = [
+            col for col in colleges
+            if q in col.get("name", "").lower()
+            or q in col.get("location", "").lower()
+            or q in col.get("exam", "").lower()
+            or q in col.get("highlights", "").lower()
+        ]
+
+    from urllib.parse import quote_plus
+    enriched = []
+    for col in colleges:
+        query = quote_plus(f"{col['name']} student reviews placements")
+        row = dict(col)
+        row["review_search_url"] = f"https://www.google.com/search?q={query}"
+        enriched.append(row)
+
+    return {
+        "metadata": metadata,
+        "categories": summary_categories,
+        "active_category": {
+            "id": active_category["id"],
+            "label": active_category["label"],
+            "short_label": active_category.get("short_label", active_category["label"]),
+            "icon": active_category.get("icon", "fa-ranking-star"),
+            "primary_exam": active_category.get("primary_exam", ""),
+        },
+        "colleges": enriched,
+        "total": len(enriched),
     }
 
 # -------------------------------------------------------------

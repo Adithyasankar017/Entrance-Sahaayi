@@ -1,0 +1,104 @@
+{
+  "metadata": {
+    "source_title": "NIRF 2025 India Rankings (10th Edition) — Ministry of Education, Govt. of India",
+    "source_url": "https://www.nirfindia.org/",
+    "disclaimer": "Rankings shown are based on the official NIRF 2025 release by the Ministry of Education, Government of India. Use the 'Read Web Reviews' button on any college to check live student reviews, placement reports, and campus feedback across the internet."
+  },
+  "categories": [
+    {
+      "id": "engineering",
+      "label": "Top Engineering Colleges in India",
+      "short_label": "Engineering",
+      "icon": "fa-microchip",
+      "primary_exam": "JEE Main / JEE Advanced",
+      "colleges": [
+        { "rank": 1, "name": "Indian Institute of Technology Madras", "location": "Chennai, Tamil Nadu", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Consistent #1 engineering rank; renowned research park, AI/CS placements, and global alumni network." },
+        { "rank": 2, "name": "Indian Institute of Technology Delhi", "location": "New Delhi, Delhi", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Strong industry ties, startup ecosystem, and top placements across CS, electrical, and core engineering." },
+        { "rank": 3, "name": "Indian Institute of Technology Bombay", "location": "Mumbai, Maharashtra", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Premier choice for JEE toppers; strong coding culture, corporate recruitment, and campus life." },
+        { "rank": 4, "name": "Indian Institute of Technology Kanpur", "location": "Kanpur, Uttar Pradesh", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Known for academic rigor, strong fundamental engineering, aerospace, and research output." },
+        { "rank": 5, "name": "Indian Institute of Technology Kharagpur", "location": "Kharagpur, West Bengal", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Oldest IIT with vast residential campus, multidisciplinary programs, and diverse student clubs." },
+        { "rank": 6, "name": "Indian Institute of Technology Roorkee", "location": "Roorkee, Uttarakhand", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Strong heritage in civil, architecture, CS, and growing international placements." },
+        { "rank": 7, "name": "Indian Institute of Technology Hyderabad", "location": "Hyderabad, Telangana", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Fast-rising second-gen IIT praised for AI, design, flexible curriculum, and Japanese collaboration." },
+        { "rank": 8, "name": "Indian Institute of Technology Guwahati", "location": "Guwahati, Assam", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Scenic campus, strong CS/design programs, and solid placement record across tech firms." },
+        { "rank": 9, "name": "National Institute of Technology Tiruchirappalli", "location": "Tiruchirappalli, Tamil Nadu", "type": "Central Institute", "exam": "JEE Main", "highlights": "Top-ranked NIT via JEE Main; high ROI, strong peer group, and consistent software/core placements." },
+        { "rank": 10, "name": "Indian Institute of Technology (BHU) Varanasi", "location": "Varanasi, Uttar Pradesh", "type": "Central Institute", "exam": "JEE Advanced", "highlights": "Rich academic legacy, active alumni mentorship, and strong placements in CS and electronics." }
+      ]
+    },
+    {
+      "id": "mba",
+      "label": "Top MBA Colleges in India",
+      "short_label": "MBA",
+      "icon": "fa-briefcase",
+      "primary_exam": "CAT / XAT",
+      "colleges": [
+        { "rank": 1, "name": "Indian Institute of Management Ahmedabad", "location": "Ahmedabad, Gujarat", "type": "Central Institute", "exam": "CAT", "highlights": "India's flagship B-school known for case-study pedagogy, consulting, finance, and global leadership." },
+        { "rank": 2, "name": "Indian Institute of Management Bangalore", "location": "Bengaluru, Karnataka", "type": "Central Institute", "exam": "CAT", "highlights": "Strong corporate connect in India's tech capital; top consulting, product, and strategy roles." },
+        { "rank": 3, "name": "Indian Institute of Management Kozhikode", "location": "Kozhikode, Kerala", "type": "Central Institute", "exam": "CAT", "highlights": "Premier Kerala IIM praised for diversity, scenic hilltop campus, and rapidly rising placements." },
+        { "rank": 4, "name": "IIT Delhi (Department of Management Studies)", "location": "New Delhi, Delhi", "type": "Central Institute", "exam": "CAT", "highlights": "Strong ROI, tech-management focus, and proximity to NCR corporate recruiters." },
+        { "rank": 5, "name": "Indian Institute of Management Lucknow", "location": "Lucknow, Uttar Pradesh", "type": "Central Institute", "exam": "CAT", "highlights": "Well-established IIM recognized for marketing, finance, operations, and strong placement rates." },
+        { "rank": 6, "name": "Indian Institute of Management Mumbai", "location": "Mumbai, Maharashtra", "type": "Central Institute", "exam": "CAT", "highlights": "Formerly NITIE; India's leading hub for supply chain, operations, and analytics management." },
+        { "rank": 7, "name": "Indian Institute of Management Calcutta", "location": "Kolkata, West Bengal", "type": "Central Institute", "exam": "CAT", "highlights": "Renowned as India's finance powerhouse with top investment banking and consulting placements." },
+        { "rank": 8, "name": "Indian Institute of Management Indore", "location": "Indore, Madhya Pradesh", "type": "Central Institute", "exam": "CAT", "highlights": "Notable for both flagship MBA and 5-year Integrated Programme in Management (IPM) after Class 12." },
+        { "rank": 9, "name": "Management Development Institute (MDI) Gurugram", "location": "Gurugram, Haryana", "type": "Private / Autonomous", "exam": "CAT", "highlights": "Top non-IIM B-school in NCR with strong industry exposure, HR, and marketing programs." },
+        { "rank": 10, "name": "XLRI - Xavier School of Management", "location": "Jamshedpur, Jharkhand", "type": "Private / Autonomous", "exam": "XAT", "highlights": "One of India's oldest B-schools, widely regarded for HR management, ethics, and business leadership." }
+      ]
+    },
+    {
+      "id": "law",
+      "label": "Top Law Colleges in India",
+      "short_label": "Law",
+      "icon": "fa-scale-balanced",
+      "primary_exam": "CLAT / AILET",
+      "colleges": [
+        { "rank": 1, "name": "National Law School of India University (NLSIU)", "location": "Bengaluru, Karnataka", "type": "National Law University", "exam": "CLAT", "highlights": "India's top law school; benchmark for corporate law firms, judiciary, and policy research." },
+        { "rank": 2, "name": "National Law University Delhi (NLU Delhi)", "location": "New Delhi, Delhi", "type": "National Law University", "exam": "AILET", "highlights": "Prime Delhi location offering strong litigation, Supreme Court exposure, and global legal clinics." },
+        { "rank": 3, "name": "NALSAR University of Law", "location": "Hyderabad, Telangana", "type": "National Law University", "exam": "CLAT", "highlights": "Highly rated residential campus with strong corporate placements and vibrant mooting culture." },
+        { "rank": 4, "name": "West Bengal National University of Juridical Sciences (WBNUJS)", "location": "Kolkata, West Bengal", "type": "National Law University", "exam": "CLAT", "highlights": "Elite Tier-1 NLU with strong alumni network across Indian and international law firms." },
+        { "rank": 5, "name": "Gujarat National Law University (GNLU)", "location": "Gandhinagar, Gujarat", "type": "National Law University", "exam": "CLAT", "highlights": "Known for corporate, maritime, and sports law centers plus active international moots." },
+        { "rank": 6, "name": "IIT Kharagpur (Rajiv Gandhi School of IP Law)", "location": "Kharagpur, West Bengal", "type": "Central Institute", "exam": "Institute Test", "highlights": "Unique interdisciplinary strength combining intellectual property, technology, and law." },
+        { "rank": 7, "name": "Symbiosis Law School", "location": "Pune, Maharashtra", "type": "Private / Deemed", "exam": "SLAT", "highlights": "Popular private law school offering strong corporate training and urban Pune campus life." },
+        { "rank": 8, "name": "Jamia Millia Islamia (Faculty of Law)", "location": "New Delhi, Delhi", "type": "Central University", "exam": "JMI Entrance", "highlights": "Highly affordable central university law program with strong litigation and judiciary preparation." },
+        { "rank": 9, "name": "Aligarh Muslim University (Faculty of Law)", "location": "Aligarh, Uttar Pradesh", "type": "Central University", "exam": "AMU Entrance", "highlights": "Historic law faculty valued for constitutional studies, judiciary alumni, and low tuition fees." },
+        { "rank": 10, "name": "Siksha 'O' Anusandhan (SOA National Institute of Law)", "location": "Bhubaneswar, Odisha", "type": "Private / Deemed", "exam": "SAAT / CLAT", "highlights": "Growing multidisciplinary law school noted for clinical legal education and modern infrastructure." }
+      ]
+    },
+    {
+      "id": "medical",
+      "label": "Top Medical Colleges in India",
+      "short_label": "Medical",
+      "icon": "fa-stethoscope",
+      "primary_exam": "NEET-UG",
+      "colleges": [
+        { "rank": 1, "name": "All India Institute of Medical Sciences (AIIMS) Delhi", "location": "New Delhi, Delhi", "type": "Central Institute", "exam": "NEET-UG", "nirf_score": 91.80, "highlights": "India's #1 medical college; unmatched patient volume, clinical research, and ultra-low subsidized fees." },
+        { "rank": 2, "name": "PGIMER Chandigarh", "location": "Chandigarh, Chandigarh", "type": "Central Institute", "exam": "INI-CET (PG)", "nirf_score": 82.58, "highlights": "Premier postgraduate medical research and tertiary hospital center (PG-focused institution)." },
+        { "rank": 3, "name": "Christian Medical College (CMC) Vellore", "location": "Vellore, Tamil Nadu", "type": "Private / Minority Trust", "exam": "NEET-UG", "nirf_score": 76.48, "highlights": "Highly respected clinical training, community medicine ethos, and affordable tuition for MBBS." },
+        { "rank": 4, "name": "JIPMER Puducherry", "location": "Puducherry, Puducherry", "type": "Central Institute", "exam": "NEET-UG", "nirf_score": 73.30, "highlights": "Top autonomous central medical institute offering strong MBBS training and minimal fees." },
+        { "rank": 5, "name": "SGPGIMS Lucknow", "location": "Lucknow, Uttar Pradesh", "type": "State Institute", "exam": "NEET-PG / SS", "nirf_score": 70.09, "highlights": "Super-specialty medical institute known for advanced tertiary healthcare and research." },
+        { "rank": 6, "name": "Banaras Hindu University (IMS-BHU)", "location": "Varanasi, Uttar Pradesh", "type": "Central University", "exam": "NEET-UG", "nirf_score": 70.05, "highlights": "Integrated university hospital environment with low fees and strong internal PG quota advantage." },
+        { "rank": 7, "name": "NIMHANS Bengaluru", "location": "Bengaluru, Karnataka", "type": "Central Institute", "exam": "INI-CET (PG)", "nirf_score": 69.77, "highlights": "National center of excellence in mental health, neurology, and neurosciences." },
+        { "rank": 8, "name": "King George's Medical University (KGMU)", "location": "Lucknow, Uttar Pradesh", "type": "State University", "exam": "NEET-UG", "nirf_score": 68.77, "highlights": "Historic medical university offering immense clinical exposure and strong faculty." },
+        { "rank": 9, "name": "Amrita Vishwa Vidyapeetham (Medical)", "location": "Coimbatore / Kochi", "type": "Private / Deemed", "exam": "NEET-UG", "nirf_score": 68.52, "highlights": "Modern multi-specialty teaching hospital network with strong research and South India presence." },
+        { "rank": 10, "name": "Kasturba Medical College (KMC) Manipal", "location": "Manipal, Karnataka", "type": "Private / Deemed", "exam": "NEET-UG", "nirf_score": 68.05, "highlights": "Top-rated private MBBS college praised for global alumni network, simulation labs, and campus life." }
+      ]
+    },
+    {
+      "id": "universities",
+      "label": "Top Universities in India",
+      "short_label": "Universities",
+      "icon": "fa-building-columns",
+      "primary_exam": "CUET-UG / JEE / GATE",
+      "colleges": [
+        { "rank": 1, "name": "Indian Institute of Science (IISc) Bengaluru", "location": "Bengaluru, Karnataka", "type": "Central Institute", "exam": "JEE / NEET / IISER", "highlights": "India's premier scientific research university; strong undergraduate BS (Research) and PhD ecosystem." },
+        { "rank": 2, "name": "Jawaharlal Nehru University (JNU)", "location": "New Delhi, Delhi", "type": "Central University", "exam": "CUET-UG / PG", "highlights": "Celebrated for humanities, international studies, languages, sciences, and highly affordable fees." },
+        { "rank": 3, "name": "Manipal Academy of Higher Education (MAHE)", "location": "Manipal, Karnataka", "type": "Private / Deemed", "exam": "MET / NEET", "highlights": "Broad multidisciplinary campus covering engineering, medicine, media, management, and allied health." },
+        { "rank": 4, "name": "Jamia Millia Islamia", "location": "New Delhi, Delhi", "type": "Central University", "exam": "CUET-UG / JMI", "highlights": "Strong NAAC-accredited central university across engineering, law, architecture, and liberal arts." },
+        { "rank": 5, "name": "University of Delhi (DU)", "location": "New Delhi, Delhi", "type": "Central University", "exam": "CUET-UG", "highlights": "Iconic colleges (SRCC, St. Stephen's, Hindu, Miranda House) offering top UG programs at low fees." },
+        { "rank": 6, "name": "Banaras Hindu University (BHU)", "location": "Varanasi, Uttar Pradesh", "type": "Central University", "exam": "CUET-UG", "highlights": "One of Asia's largest residential universities across sciences, arts, agriculture, law, and medicine." },
+        { "rank": 7, "name": "BITS Pilani", "location": "Pilani, Rajasthan", "type": "Private / Deemed", "exam": "BITSAT", "highlights": "Prestigious merit-only private university with zero reservation, strong startups, and top placements." },
+        { "rank": 8, "name": "Amrita Vishwa Vidyapeetham", "location": "Coimbatore, Tamil Nadu", "type": "Private / Deemed", "exam": "AEEE / JEE / NEET", "highlights": "Leading South Indian multi-campus university noted for research, engineering, medicine, and placements." },
+        { "rank": 9, "name": "Jadavpur University", "location": "Kolkata, West Bengal", "type": "State University", "exam": "WBJEE / CUET", "highlights": "Remarkable ROI with nominal tuition fees and strong engineering, arts, and science reputation." },
+        { "rank": 10, "name": "Aligarh Muslim University (AMU)", "location": "Aligarh, Uttar Pradesh", "type": "Central University", "exam": "AMU Entrance / CUET", "highlights": "Diverse residential university recognized across medicine, law, engineering, and social sciences." }
+      ]
+    }
+  ]
+}

@@ -566,6 +566,386 @@
       "quota": "State Merit Pool",
       "fee_estimate": "₹7.5L – ₹9.0L / year (approx)",
       "closing_ranks": { "General": 55000, "OBC": 68000, "EWS": 62000, "SC": 165000, "ST": 240000 }
+    },
+
+    {
+      "id": "gate_iitm_cs",
+      "exam": "GATE",
+      "college": "IIT Madras (M.Tech)",
+      "location": "Chennai, Tamil Nadu",
+      "type": "Central Institute",
+      "branch": "M.Tech Computer Science & Engineering",
+      "quota": "All India (GATE Rank)",
+      "fee_estimate": "₹10,000 – ₹35,000 / sem (Stipend eligible)",
+      "closing_ranks": { "General": 180, "OBC": 360, "EWS": 290, "SC": 950, "ST": 2100 }
+    },
+    {
+      "id": "gate_iitb_ee",
+      "exam": "GATE",
+      "college": "IIT Bombay (M.Tech)",
+      "location": "Mumbai, Maharashtra",
+      "type": "Central Institute",
+      "branch": "M.Tech Electrical & Electronics",
+      "quota": "All India (GATE Rank)",
+      "fee_estimate": "₹10,000 – ₹35,000 / sem (Stipend eligible)",
+      "closing_ranks": { "General": 280, "OBC": 580, "EWS": 440, "SC": 1500, "ST": 3200 }
+    },
+    {
+      "id": "gate_nitt_cs",
+      "exam": "GATE",
+      "college": "NIT Tiruchirappalli (M.Tech)",
+      "location": "Tiruchirappalli, Tamil Nadu",
+      "type": "Central Institute",
+      "branch": "M.Tech Computer Science & Engineering",
+      "quota": "All India (CCMT)",
+      "fee_estimate": "₹35,000 – ₹50,000 / sem (Stipend eligible)",
+      "closing_ranks": { "General": 950, "OBC": 1650, "EWS": 1350, "SC": 3900, "ST": 7800 }
+    },
+    {
+      "id": "gate_psu_ongc",
+      "exam": "GATE",
+      "college": "ONGC / IOCL / NTPC (PSU Recruitment)",
+      "location": "Pan India",
+      "type": "PSU (Public Sector)",
+      "branch": "Core Engineering Executive Trainee (EE / ME / CE / EC)",
+      "quota": "All India (PSU Merit)",
+      "fee_estimate": "Salaried PSU Post (Approx ₹12L – ₹18L CTC)",
+      "closing_ranks": { "General": 450, "OBC": 950, "EWS": 750, "SC": 2200, "ST": 4500 }
+    },
+    {
+      "id": "gate_psu_powergrid",
+      "exam": "GATE",
+      "college": "POWERGRID / BHEL / GAIL (PSU Recruitment)",
+      "location": "Pan India",
+      "type": "PSU (Public Sector)",
+      "branch": "Executive Trainee (Electrical / Mechanical / CS)",
+      "quota": "All India (PSU Merit)",
+      "fee_estimate": "Salaried PSU Post (Approx ₹11L – ₹17L CTC)",
+      "closing_ranks": { "General": 850, "OBC": 1600, "EWS": 1300, "SC": 3500, "ST": 6800 }
+    },
+    {
+      "id": "gate_nitc_ec",
+      "exam": "GATE",
+      "college": "NIT Calicut (M.Tech)",
+      "location": "Kozhikode, Kerala",
+      "type": "Central Institute",
+      "branch": "M.Tech VLSI / Electronics",
+      "quota": "All India (CCMT)",
+      "fee_estimate": "₹35,000 – ₹50,000 / sem (Stipend eligible)",
+      "closing_ranks": { "General": 2100, "OBC": 3400, "EWS": 2900, "SC": 7200, "ST": 13500 }
+    },
+
+    {
+      "id": "neetpg_aiims_med",
+      "exam": "NEET PG",
+      "college": "Maulana Azad Medical College (MAMC)",
+      "location": "New Delhi, Delhi",
+      "type": "Government",
+      "branch": "MD General Medicine",
+      "quota": "All India Quota (AIQ 50%)",
+      "fee_estimate": "₹15,000 – ₹35,000 / year (Stipend paid)",
+      "closing_ranks": { "General": 140, "OBC": 380, "EWS": 420, "SC": 2100, "ST": 4800 }
+    },
+    {
+      "id": "neetpg_gmc_tvm_med",
+      "exam": "NEET PG",
+      "college": "Government Medical College Thiruvananthapuram",
+      "location": "Thiruvananthapuram, Kerala",
+      "type": "Government",
+      "branch": "MD General Medicine",
+      "quota": "AIQ / Kerala State PG",
+      "fee_estimate": "₹55,000 – ₹75,000 / year (Stipend paid)",
+      "closing_ranks": { "General": 1850, "OBC": 3100, "EWS": 2700, "SC": 11500, "ST": 24000 }
+    },
+    {
+      "id": "neetpg_gmc_kkd_peds",
+      "exam": "NEET PG",
+      "college": "Government Medical College Kozhikode",
+      "location": "Kozhikode, Kerala",
+      "type": "Government",
+      "branch": "MD Pediatrics",
+      "quota": "AIQ / Kerala State PG",
+      "fee_estimate": "₹55,000 – ₹75,000 / year (Stipend paid)",
+      "closing_ranks": { "General": 3600, "OBC": 5800, "EWS": 5200, "SC": 18500, "ST": 36000 }
+    },
+    {
+      "id": "neetpg_kmc_radio",
+      "exam": "NEET PG",
+      "college": "Kasturba Medical College (KMC) Manipal",
+      "location": "Manipal, Karnataka",
+      "type": "Private / Deemed",
+      "branch": "MD Radiodiagnosis",
+      "quota": "MCC Deemed Quota",
+      "fee_estimate": "₹18L – ₹22L / year (approx)",
+      "closing_ranks": { "General": 9500, "OBC": 9500, "EWS": 9500, "SC": 9500, "ST": 9500 }
+    },
+    {
+      "id": "neetpg_ms_gen_surg",
+      "exam": "NEET PG",
+      "college": "Govt. Medical College Thrissur",
+      "location": "Thrissur, Kerala",
+      "type": "Government",
+      "branch": "MS General Surgery",
+      "quota": "State / AIQ PG",
+      "fee_estimate": "₹55,000 – ₹75,000 / year (Stipend paid)",
+      "closing_ranks": { "General": 7200, "OBC": 10500, "EWS": 9600, "SC": 29000, "ST": 52000 }
+    },
+
+    {
+      "id": "mhtcet_coep_cs",
+      "exam": "MHT CET",
+      "college": "COEP Technological University",
+      "location": "Pune, Maharashtra",
+      "type": "Government",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "Home State (MS)",
+      "fee_estimate": "₹90,000 – ₹1.4L / year",
+      "closing_ranks": { "General": 350, "OBC": 750, "EWS": 620, "SC": 3200, "ST": 8500 }
+    },
+    {
+      "id": "mhtcet_vjti_cs",
+      "exam": "MHT CET",
+      "college": "VJTI Mumbai",
+      "location": "Mumbai, Maharashtra",
+      "type": "Government",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "Home State (MS)",
+      "fee_estimate": "₹85,000 – ₹1.2L / year",
+      "closing_ranks": { "General": 420, "OBC": 900, "EWS": 760, "SC": 3600, "ST": 9800 }
+    },
+    {
+      "id": "mhtcet_pict_it",
+      "exam": "MHT CET",
+      "college": "Pune Institute of Computer Technology (PICT)",
+      "location": "Pune, Maharashtra",
+      "type": "Private / Deemed",
+      "branch": "B.Tech Information Technology / AI",
+      "quota": "State CAP / All India",
+      "fee_estimate": "₹95,000 – ₹1.3L / year",
+      "closing_ranks": { "General": 2200, "OBC": 3800, "EWS": 3200, "SC": 11500, "ST": 24000 }
+    },
+    {
+      "id": "mhtcet_spit_ec",
+      "exam": "MHT CET",
+      "college": "Sardar Patel Institute of Technology (SPIT)",
+      "location": "Mumbai, Maharashtra",
+      "type": "Govt-Aided",
+      "branch": "B.Tech Electronics & Communication",
+      "quota": "Home State (MS)",
+      "fee_estimate": "₹1.7L – ₹2.0L / year",
+      "closing_ranks": { "General": 3800, "OBC": 6200, "EWS": 5400, "SC": 16500, "ST": 32000 }
+    },
+    {
+      "id": "mhtcet_vit_cs",
+      "exam": "MHT CET",
+      "college": "Vishwakarma Institute of Technology (VIT)",
+      "location": "Pune, Maharashtra",
+      "type": "Private / Deemed",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "State CAP",
+      "fee_estimate": "₹1.8L – ₹2.1L / year",
+      "closing_ranks": { "General": 6500, "OBC": 9800, "EWS": 8500, "SC": 22000, "ST": 42000 }
+    },
+
+    {
+      "id": "tseamcet_cbit_cs",
+      "exam": "TS EAMCET",
+      "college": "Chaitanya Bharathi Institute of Technology (CBIT)",
+      "location": "Hyderabad, Telangana",
+      "type": "Private / Deemed",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "Home State (TS)",
+      "fee_estimate": "₹1.4L – ₹1.7L / year",
+      "closing_ranks": { "General": 1600, "OBC": 3200, "EWS": 2500, "SC": 11500, "ST": 19500 }
+    },
+    {
+      "id": "tseamcet_jntuh_cs",
+      "exam": "TS EAMCET",
+      "college": "JNTUH University College of Engineering",
+      "location": "Hyderabad, Telangana",
+      "type": "Government",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "Home State (TS)",
+      "fee_estimate": "₹50,000 – ₹70,000 / year",
+      "closing_ranks": { "General": 1200, "OBC": 2500, "EWS": 1950, "SC": 9500, "ST": 16500 }
+    },
+    {
+      "id": "tseamcet_vnrvjiet_cs",
+      "exam": "TS EAMCET",
+      "college": "VNR Vignana Jyothi Institute of Engineering",
+      "location": "Hyderabad, Telangana",
+      "type": "Private / Deemed",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "Home State (TS)",
+      "fee_estimate": "₹1.35L – ₹1.6L / year",
+      "closing_ranks": { "General": 3400, "OBC": 6200, "EWS": 4900, "SC": 18500, "ST": 28000 }
+    },
+    {
+      "id": "tseamcet_vasavi_ec",
+      "exam": "TS EAMCET",
+      "college": "Vasavi College of Engineering",
+      "location": "Hyderabad, Telangana",
+      "type": "Private / Deemed",
+      "branch": "B.Tech Electronics & Communication",
+      "quota": "Home State (TS)",
+      "fee_estimate": "₹1.4L – ₹1.6L / year",
+      "closing_ranks": { "General": 6800, "OBC": 11500, "EWS": 9500, "SC": 28000, "ST": 42000 }
+    },
+    {
+      "id": "tseamcet_ou_me",
+      "exam": "TS EAMCET",
+      "college": "Osmania University College of Engineering",
+      "location": "Hyderabad, Telangana",
+      "type": "Government",
+      "branch": "B.Tech Mechanical Engineering",
+      "quota": "Home State (TS)",
+      "fee_estimate": "₹50,000 – ₹75,000 / year",
+      "closing_ranks": { "General": 11000, "OBC": 17500, "EWS": 14500, "SC": 36000, "ST": 54000 }
+    },
+
+    {
+      "id": "apeamcet_au_cs",
+      "exam": "AP EAMCET",
+      "college": "Andhra University College of Engineering",
+      "location": "Visakhapatnam, Andhra Pradesh",
+      "type": "Government",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "Home State (AP)",
+      "fee_estimate": "₹35,000 – ₹55,000 / year",
+      "closing_ranks": { "General": 2200, "OBC": 4500, "EWS": 3600, "SC": 15000, "ST": 26000 }
+    },
+    {
+      "id": "apeamcet_jntuk_cs",
+      "exam": "AP EAMCET",
+      "college": "JNTUK University College of Engineering",
+      "location": "Kakinada, Andhra Pradesh",
+      "type": "Government",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "Home State (AP)",
+      "fee_estimate": "₹35,000 – ₹55,000 / year",
+      "closing_ranks": { "General": 2900, "OBC": 5800, "EWS": 4600, "SC": 18500, "ST": 32000 }
+    },
+    {
+      "id": "apeamcet_gvp_cs",
+      "exam": "AP EAMCET",
+      "college": "Gayatri Vidya Parishad College of Engineering",
+      "location": "Visakhapatnam, Andhra Pradesh",
+      "type": "Private / Deemed",
+      "branch": "B.Tech Computer Science & Engineering",
+      "quota": "Home State (AP)",
+      "fee_estimate": "₹70,000 – ₹95,000 / year",
+      "closing_ranks": { "General": 5500, "OBC": 9800, "EWS": 8200, "SC": 25000, "ST": 41000 }
+    },
+    {
+      "id": "apeamcet_svu_ec",
+      "exam": "AP EAMCET",
+      "college": "Sri Venkateswara University College of Engineering",
+      "location": "Tirupati, Andhra Pradesh",
+      "type": "Government",
+      "branch": "B.Tech Electronics & Communication",
+      "quota": "Home State (AP)",
+      "fee_estimate": "₹35,000 – ₹55,000 / year",
+      "closing_ranks": { "General": 8200, "OBC": 13500, "EWS": 11000, "SC": 32000, "ST": 48000 }
+    },
+    {
+      "id": "apeamcet_vrsec_it",
+      "exam": "AP EAMCET",
+      "college": "Velagapudi Ramakrishna Siddhartha Engineering College",
+      "location": "Vijayawada, Andhra Pradesh",
+      "type": "Private / Deemed",
+      "branch": "B.Tech Information Technology / AI",
+      "quota": "Home State (AP)",
+      "fee_estimate": "₹75,000 – ₹1.05L / year",
+      "closing_ranks": { "General": 11500, "OBC": 18500, "EWS": 15200, "SC": 39000, "ST": 58000 }
+    },
+
+    {
+      "id": "clat_nlsiu_bl",
+      "exam": "CLAT",
+      "college": "NLSIU Bengaluru",
+      "location": "Bengaluru, Karnataka",
+      "type": "National Law University",
+      "branch": "BA LL.B (Hons)",
+      "quota": "All India (AIR)",
+      "fee_estimate": "₹3.5L – ₹4.2L / year",
+      "closing_ranks": { "General": 115, "OBC": 780, "EWS": 560, "SC": 3400, "ST": 6900 }
+    },
+    {
+      "id": "clat_nalsar_hyd",
+      "exam": "CLAT",
+      "college": "NALSAR University of Law",
+      "location": "Hyderabad, Telangana",
+      "type": "National Law University",
+      "branch": "BA LL.B (Hons)",
+      "quota": "All India (AIR)",
+      "fee_estimate": "₹3.0L – ₹3.5L / year",
+      "closing_ranks": { "General": 190, "OBC": 1150, "EWS": 820, "SC": 4600, "ST": 9200 }
+    },
+    {
+      "id": "clat_wbnujs_kol",
+      "exam": "CLAT",
+      "college": "WBNUJS Kolkata",
+      "location": "Kolkata, West Bengal",
+      "type": "National Law University",
+      "branch": "BA LL.B (Hons)",
+      "quota": "All India / Home State",
+      "fee_estimate": "₹2.8L – ₹3.4L / year",
+      "closing_ranks": { "General": 290, "OBC": 1550, "EWS": 1100, "SC": 5900, "ST": 11500 }
+    },
+    {
+      "id": "clat_nlu_jodhpur",
+      "exam": "CLAT",
+      "college": "NLU Jodhpur",
+      "location": "Jodhpur, Rajasthan",
+      "type": "National Law University",
+      "branch": "BA LL.B (Hons)",
+      "quota": "All India (AIR)",
+      "fee_estimate": "₹2.6L – ₹3.2L / year",
+      "closing_ranks": { "General": 410, "OBC": 2100, "EWS": 1600, "SC": 7200, "ST": 14000 }
+    },
+    {
+      "id": "clat_gnlu_gnd",
+      "exam": "CLAT",
+      "college": "GNLU Gandhinagar",
+      "location": "Gandhinagar, Gujarat",
+      "type": "National Law University",
+      "branch": "BA LL.B (Hons)",
+      "quota": "All India / Home State",
+      "fee_estimate": "₹2.5L – ₹3.1L / year",
+      "closing_ranks": { "General": 520, "OBC": 2400, "EWS": 1900, "SC": 8500, "ST": 16500 }
+    },
+    {
+      "id": "clat_nuals_kochi",
+      "exam": "CLAT",
+      "college": "NUALS Kochi (National University of Advanced Legal Studies)",
+      "location": "Kochi, Kerala",
+      "type": "National Law University",
+      "branch": "BA LL.B (Hons)",
+      "quota": "All India / Home State (Kerala)",
+      "fee_estimate": "₹1.8L – ₹2.4L / year",
+      "closing_ranks": { "General": 1350, "OBC": 3900, "EWS": 3200, "SC": 13500, "ST": 24000 }
+    },
+    {
+      "id": "clat_rgnul_patiala",
+      "exam": "CLAT",
+      "college": "RGNUL Punjab",
+      "location": "Patiala, Punjab",
+      "type": "National Law University",
+      "branch": "BA LL.B (Hons)",
+      "quota": "All India (AIR)",
+      "fee_estimate": "₹2.3L – ₹2.9L / year",
+      "closing_ranks": { "General": 1650, "OBC": 4600, "EWS": 3800, "SC": 15500, "ST": 28000 }
+    },
+    {
+      "id": "clat_hnlu_raipur",
+      "exam": "CLAT",
+      "college": "HNLU Raipur",
+      "location": "Raipur, Chhattisgarh",
+      "type": "National Law University",
+      "branch": "BA LL.B (Hons)",
+      "quota": "All India / Home State",
+      "fee_estimate": "₹2.2L – ₹2.8L / year",
+      "closing_ranks": { "General": 1150, "OBC": 3500, "EWS": 2900, "SC": 12000, "ST": 22000 }
     }
   ]
 }

@@ -11,7 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v14">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v16">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -278,6 +278,12 @@
                         <span>College Predictor</span>
                     </button>
 
+                    <!-- Quick Jump to Top College Rankings -->
+                    <button id="navRankingsBtn" class="btn-rankings-nav" title="Explore top ranked colleges in India and web reviews">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>Rankings</span>
+                    </button>
+
                     <!-- Hands-Free "Hey Sree" Voice Toggle Button -->
                     <button id="wakeWordToggleBtn" class="btn-wakeword-toggle" title="Toggle Hands-Free 'Hey Sree' Voice Assistant (Siri / Google Assistant Mode)">
                         <i class="fa-solid fa-microphone-lines"></i>
@@ -500,24 +506,43 @@
                     </div>
                 </section>
 
-                <!-- SECTION 3: RANK-BASED COLLEGE PREDICTOR & PREFERENCE PLANNER -->
+                <!-- SECTION 3: RANK-BASED COLLEGE PREDICTORS & PREFERENCE PLANNER -->
                 <section class="pathway-section card-gradient-predictor" id="collegePredictorSection">
-                    <div class="section-badge badge-predictor"><i class="fa-solid fa-ranking-star"></i> Path 3: Rank-Based College Predictor & Option Planner</div>
+                    <div class="section-badge badge-predictor"><i class="fa-solid fa-ranking-star"></i> Path 3: College Predictors &amp; Option Planner</div>
                     <div class="section-header-box">
                         <div class="section-icon predictor-icon"><i class="fa-solid fa-building-columns"></i></div>
                         <div>
-                            <h3>Predict Colleges by Your Entrance Rank & Build Your Preference List</h3>
-                            <p>Already have an expected or official rank? Enter it below to see likely <strong>Safe</strong>, <strong>Target</strong>, and <strong>Ambitious</strong> colleges with estimated fees, and build an ordered option list for counselling.</p>
+                            <h3>College Predictors</h3>
+                            <p>Know your College Admission chances at the course-level based on <strong>rank, domicile, caste category, gender pool</strong>, and preferred branch — and build your ordered preference list.</p>
                         </div>
+                    </div>
+
+                    <!-- Pill-style Exam Predictor Selector (matches reference image) -->
+                    <div class="predictor-pills-row" id="predictorExamPills">
+                        <button type="button" class="predictor-exam-pill active" data-exam="KEAM">KEAM College Predictor</button>
+                        <button type="button" class="predictor-exam-pill" data-exam="JEE Main">JEE Main College Predictor</button>
+                        <button type="button" class="predictor-exam-pill" data-exam="GATE">GATE College Predictor with PSU Chances</button>
+                        <button type="button" class="predictor-exam-pill" data-exam="NEET-UG">NEET College Predictor</button>
+                        <button type="button" class="predictor-exam-pill" data-exam="NEET PG">NEET PG College Predictor</button>
+                        <button type="button" class="predictor-exam-pill" data-exam="MHT CET">MHT CET College Predictor</button>
+                        <button type="button" class="predictor-exam-pill" data-exam="TS EAMCET">TS EAMCET College Predictor</button>
+                        <button type="button" class="predictor-exam-pill" data-exam="AP EAMCET">AP EAMCET College Predictor</button>
+                        <button type="button" class="predictor-exam-pill" data-exam="CLAT">CLAT College Predictor</button>
                     </div>
 
                     <form id="collegePredictorForm" class="predictor-form-grid">
                         <div class="form-group">
                             <label for="predExam"><i class="fa-solid fa-graduation-cap"></i> Entrance Exam:</label>
                             <select id="predExam" required>
-                                <option value="KEAM">KEAM (Kerala Engineering & Pharmacy)</option>
+                                <option value="KEAM">KEAM (Kerala Engineering &amp; Pharmacy)</option>
                                 <option value="JEE Main">JEE Main (NITs / IIITs)</option>
-                                <option value="NEET-UG">NEET-UG (Medical, Dental & AYUSH)</option>
+                                <option value="GATE">GATE (M.Tech &amp; PSU Chances)</option>
+                                <option value="NEET-UG">NEET-UG (Medical, Dental &amp; AYUSH)</option>
+                                <option value="NEET PG">NEET PG (MD / MS)</option>
+                                <option value="MHT CET">MHT CET (Maharashtra Engg)</option>
+                                <option value="TS EAMCET">TS EAMCET (Telangana Engg)</option>
+                                <option value="AP EAMCET">AP EAMCET (Andhra Pradesh Engg)</option>
+                                <option value="CLAT">CLAT (National Law Universities)</option>
                             </select>
                         </div>
 
@@ -527,13 +552,30 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="predCategory"><i class="fa-solid fa-layer-group"></i> Category:</label>
+                            <label for="predCategory"><i class="fa-solid fa-layer-group"></i> Caste / Category:</label>
                             <select id="predCategory">
                                 <option value="General">General / State Merit (SM)</option>
                                 <option value="OBC">OBC / SEBC</option>
                                 <option value="EWS">EWS</option>
                                 <option value="SC">SC</option>
                                 <option value="ST">ST</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="predDomicile"><i class="fa-solid fa-map-location-dot"></i> Domicile / Quota:</label>
+                            <select id="predDomicile">
+                                <option value="All">All Quotas (Home + All India)</option>
+                                <option value="Home State">Home State / State Merit</option>
+                                <option value="All India">All India / Other State / AIQ</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="predGender"><i class="fa-solid fa-venus-mars"></i> Gender Pool:</label>
+                            <select id="predGender">
+                                <option value="Gender-Neutral">Gender-Neutral</option>
+                                <option value="Female-Only">Female-Only (Supernumerary)</option>
                             </select>
                         </div>
 
@@ -551,16 +593,16 @@
                             </select>
                         </div>
 
-                        <div class="form-group predictor-submit-group">
+                        <div class="form-group predictor-submit-group predictor-submit-span">
                             <button type="submit" id="predictCollegesBtn" class="btn-primary-lg predictor-submit-btn">
-                                <i class="fa-solid fa-magnifying-glass-chart"></i> Predict Colleges
+                                <i class="fa-solid fa-magnifying-glass-chart"></i> Predict Admission Chances
                             </button>
                         </div>
                     </form>
 
                     <div id="predictorDisclaimerBanner" class="predictor-disclaimer-banner">
                         <i class="fa-solid fa-circle-info"></i>
-                        <span>Closing ranks and fee ranges shown are <strong>indicative previous-year reference trends</strong> for planning only. Always verify official allotment cutoffs on CEE Kerala, JoSAA/CSAB, or MCC portals before final option locking.</span>
+                        <span>Closing ranks, fees, and Home State / Female-Only pool adjustments shown are <strong>indicative previous-year reference trends</strong> for planning only. Always verify official allotment cutoffs on CEE Kerala, JoSAA/CSAB, MCC, GATE/PSU, MHT CET, EAMCET, or CLAT Consortium portals.</span>
                     </div>
 
                     <div class="predictor-workspace-grid">
@@ -604,6 +646,49 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: TOP COLLEGE RANKINGS & INTERNET REVIEWS -->
+                <section class="pathway-section card-gradient-rankings" id="collegeRankingsSection">
+                    <div class="section-badge badge-rankings"><i class="fa-solid fa-trophy"></i> Top Colleges &amp; Rankings (NIRF 2025)</div>
+                    <div class="section-header-box">
+                        <div class="section-icon rankings-icon"><i class="fa-solid fa-award"></i></div>
+                        <div>
+                            <h3>Rankings — Top Colleges in India</h3>
+                            <p>Colleges ranked based on transparent, government-approved <strong>NIRF 2025</strong> data from the Ministry of Education, with direct one-click links to live student reviews across the internet.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pill-style Category Selector (inspired by user reference) -->
+                    <div class="rankings-pills-row" id="rankingsCategoryPills">
+                        <button type="button" class="ranking-cat-pill active" data-category="engineering">Top Engineering Colleges in India</button>
+                        <button type="button" class="ranking-cat-pill" data-category="mba">Top MBA Colleges in India</button>
+                        <button type="button" class="ranking-cat-pill" data-category="law">Top Law Colleges in India</button>
+                        <button type="button" class="ranking-cat-pill" data-category="medical">Top Medical Colleges in India</button>
+                        <button type="button" class="ranking-cat-pill" data-category="universities">Top Universities in India</button>
+                    </div>
+
+                    <div class="rankings-toolbar">
+                        <div class="rankings-active-meta">
+                            <strong id="rankingsActiveHeading">Top Engineering Colleges in India</strong>
+                            <span id="rankingsExamBadge" class="rankings-exam-badge">JEE Main / JEE Advanced</span>
+                        </div>
+                        <div class="rankings-search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="rankingsSearchInput" placeholder="Filter by college, city, state or exam...">
+                        </div>
+                    </div>
+
+                    <div id="rankingsListContainer" class="rankings-list-grid">
+                        <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading official NIRF 2025 rankings...</div>
+                    </div>
+
+                    <div class="rankings-source-footer">
+                        <span><i class="fa-solid fa-circle-check"></i> <span id="rankingsSourceText">Source: NIRF 2025 India Rankings (10th Edition) — Ministry of Education, Govt. of India.</span></span>
+                        <a href="https://www.nirfindia.org/" target="_blank" rel="noopener noreferrer" class="rankings-source-link">
+                            Official NIRF Portal <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
                     </div>
                 </section>
                 </div>
@@ -1022,6 +1107,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v14"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v16"></script>
 </body>
 </html>

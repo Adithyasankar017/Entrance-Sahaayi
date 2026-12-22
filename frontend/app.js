@@ -1603,9 +1603,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const navPredictorBtn = document.getElementById("navPredictorBtn");
     const collegePredictorSection = document.getElementById("collegePredictorSection");
     const collegePredictorForm = document.getElementById("collegePredictorForm");
+    const predictorExamPills = document.getElementById("predictorExamPills");
     const predExamEl = document.getElementById("predExam");
     const predRankEl = document.getElementById("predRank");
     const predCategoryEl = document.getElementById("predCategory");
+    const predDomicileEl = document.getElementById("predDomicile");
+    const predGenderEl = document.getElementById("predGender");
     const predBranchEl = document.getElementById("predBranch");
     const predCollegeTypeEl = document.getElementById("predCollegeType");
     const predictorTierFilters = document.getElementById("predictorTierFilters");
@@ -1656,8 +1659,28 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function syncPredictorExamPills(exam) {
+        if (!predictorExamPills) return;
+        predictorExamPills.querySelectorAll(".predictor-exam-pill").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.exam === exam);
+        });
+    }
+
+    if (predictorExamPills) {
+        predictorExamPills.querySelectorAll(".predictor-exam-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const selectedExam = btn.dataset.exam || "KEAM";
+                if (predExamEl) predExamEl.value = selectedExam;
+                syncPredictorExamPills(selectedExam);
+                populatePredictorFilterOptions(selectedExam);
+                if (predRankEl) predRankEl.focus();
+            });
+        });
+    }
+
     if (predExamEl) {
         predExamEl.addEventListener("change", () => {
+            syncPredictorExamPills(predExamEl.value);
             populatePredictorFilterOptions(predExamEl.value);
         });
     }
@@ -1679,10 +1702,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (lastPredictorQuery) {
             if (predExamEl && lastPredictorQuery.exam) {
                 predExamEl.value = lastPredictorQuery.exam;
+                syncPredictorExamPills(lastPredictorQuery.exam);
                 populatePredictorFilterOptions(lastPredictorQuery.exam);
             }
             if (predRankEl && lastPredictorQuery.rank) predRankEl.value = lastPredictorQuery.rank;
             if (predCategoryEl && lastPredictorQuery.category) predCategoryEl.value = lastPredictorQuery.category;
+            if (predDomicileEl && lastPredictorQuery.domicile) predDomicileEl.value = lastPredictorQuery.domicile;
+            if (predGenderEl && lastPredictorQuery.gender) predGenderEl.value = lastPredictorQuery.gender;
         }
         updatePrefSaveNotice();
         renderPreferenceList();
@@ -1820,6 +1846,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span><i class="fa-solid fa-indian-rupee-sign"></i> ${escapeHtmlText(c.fee_estimate)}</span>
                         <span><i class="fa-solid fa-flag-checkered"></i> Ref Closing Rank (${escapeHtmlText(c.category)}): <strong>${Number(c.closing_rank).toLocaleString()}</strong></span>
                     </div>
+                    ${c.adjustment_note ? `<div class="college-adj-note"><i class="fa-solid fa-sliders"></i> ${escapeHtmlText(c.adjustment_note)}</div>` : ""}
                     <div class="college-pred-footer">
                         <span class="college-rank-gap">${escapeHtmlText(gapText)}</span>
                         <button type="button" class="btn-add-pref ${isAdded ? "added" : ""}" data-college-id="${escapeHtmlText(c.id)}">
@@ -1864,6 +1891,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const exam = predExamEl ? predExamEl.value : "KEAM";
             const rank = parseInt(predRankEl ? predRankEl.value : "0", 10);
             const category = predCategoryEl ? predCategoryEl.value : "General";
+            const domicile = predDomicileEl ? predDomicileEl.value : "All";
+            const gender = predGenderEl ? predGenderEl.value : "Gender-Neutral";
             const branch = predBranchEl ? predBranchEl.value : "All";
             const collegeType = predCollegeTypeEl ? predCollegeTypeEl.value : "All";
 
@@ -1882,6 +1911,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         exam: exam,
                         rank: rank,
                         category: category,
+                        domicile: domicile,
+                        gender: gender,
                         branch: branch,
                         college_type: collegeType
                     })
@@ -1989,6 +2020,110 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadCollegePredictorMeta();
     updatePrefSaveNotice();
+
+    // -------------------------------------------------------------
+    // 3C. TOP COLLEGE RANKINGS & INTERNET REVIEWS EXPLORER
+    // -------------------------------------------------------------
+    const navRankingsBtn = document.getElementById("navRankingsBtn");
+    const collegeRankingsSection = document.getElementById("collegeRankingsSection");
+    const rankingsCategoryPills = document.getElementById("rankingsCategoryPills");
+    const rankingsActiveHeading = document.getElementById("rankingsActiveHeading");
+    const rankingsExamBadge = document.getElementById("rankingsExamBadge");
+    const rankingsSearchInput = document.getElementById("rankingsSearchInput");
+    const rankingsListContainer = document.getElementById("rankingsListContainer");
+    const rankingsSourceText = document.getElementById("rankingsSourceText");
+
+    let activeRankingCategory = "engineering";
+    let rankingsSearchTimer = null;
+
+    if (navRankingsBtn && collegeRankingsSection) {
+        navRankingsBtn.addEventListener("click", () => {
+            collegeRankingsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    }
+
+    async function loadCollegeRankings(category = activeRankingCategory, searchQuery = "") {
+        if (!rankingsListContainer) return;
+        activeRankingCategory = category;
+        rankingsListContainer.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading official NIRF 2025 rankings...</div>`;
+
+        try {
+            const params = new URLSearchParams({ category: category });
+            if (searchQuery && searchQuery.trim()) params.set("search", searchQuery.trim());
+            const res = await fetch(`/api/college-rankings?${params.toString()}`);
+            if (!res.ok) {
+                rankingsListContainer.innerHTML = `<span style="color:#ef4444;">Unable to load college rankings right now.</span>`;
+                return;
+            }
+            const data = await res.json();
+            if (rankingsActiveHeading && data.active_category) {
+                rankingsActiveHeading.textContent = data.active_category.label;
+            }
+            if (rankingsExamBadge && data.active_category) {
+                rankingsExamBadge.textContent = data.active_category.primary_exam || "";
+            }
+            if (rankingsSourceText && data.metadata?.source_title) {
+                rankingsSourceText.textContent = `Source: ${data.metadata.source_title}.`;
+            }
+
+            const colleges = data.colleges || [];
+            if (colleges.length === 0) {
+                rankingsListContainer.innerHTML = `<div class="empty-state-box compact"><p>No ranked colleges matched your search filter in this category.</p></div>`;
+                return;
+            }
+
+            rankingsListContainer.innerHTML = colleges.map(col => {
+                const rankClass = col.rank <= 3 ? `rank-${col.rank}` : "";
+                const scoreHtml = col.nirf_score !== undefined && col.nirf_score !== null
+                    ? `<span class="ranking-nirf-score"><i class="fa-solid fa-chart-line"></i> NIRF Score: ${Number(col.nirf_score).toFixed(2)}</span>`
+                    : "";
+                return `
+                    <article class="ranking-college-card">
+                        <div class="ranking-number-badge ${rankClass}">#${escapeHtmlText(col.rank)}</div>
+                        <div class="ranking-college-body">
+                            <div class="ranking-college-name">${escapeHtmlText(col.name)}</div>
+                            <div class="ranking-college-meta">
+                                <span><i class="fa-solid fa-location-dot"></i> ${escapeHtmlText(col.location)}</span>
+                                <span><i class="fa-solid fa-building"></i> ${escapeHtmlText(col.type)}</span>
+                                <span><i class="fa-solid fa-file-pen"></i> ${escapeHtmlText(col.exam)}</span>
+                                ${scoreHtml}
+                            </div>
+                            <p class="ranking-college-highlights">${escapeHtmlText(col.highlights || "")}</p>
+                            <div class="ranking-college-actions">
+                                <a class="btn-web-reviews" href="${escapeHtmlText(col.review_search_url || '#')}" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-solid fa-globe"></i> Read Web Reviews <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        } catch (err) {
+            rankingsListContainer.innerHTML = `<span style="color:#ef4444;">Network error loading rankings.</span>`;
+        }
+    }
+
+    if (rankingsCategoryPills) {
+        rankingsCategoryPills.querySelectorAll(".ranking-cat-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                rankingsCategoryPills.querySelectorAll(".ranking-cat-pill").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                const cat = btn.dataset.category || "engineering";
+                loadCollegeRankings(cat, rankingsSearchInput ? rankingsSearchInput.value : "");
+            });
+        });
+    }
+
+    if (rankingsSearchInput) {
+        rankingsSearchInput.addEventListener("input", () => {
+            clearTimeout(rankingsSearchTimer);
+            rankingsSearchTimer = setTimeout(() => {
+                loadCollegeRankings(activeRankingCategory, rankingsSearchInput.value);
+            }, 220);
+        });
+    }
+
+    loadCollegeRankings("engineering", "");
 
     // -------------------------------------------------------------
     // 4. CHAT ASSISTANT & STRICT RAG GROUNDING (BOTTOM OF EXAM PAGE)

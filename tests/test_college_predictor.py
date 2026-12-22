@@ -105,6 +105,57 @@ class TestCollegePredictor(unittest.TestCase):
             self.assertEqual(get_res["preferences"][0]["id"], pred[0]["id"])
             self.assertEqual(get_res["last_query"]["rank"], 4500)
 
+    def test_college_rankings_endpoint(self):
+        import backend.app as app_module
+
+        eng_res = app_module.get_college_rankings(category="engineering")
+        self.assertEqual(len(eng_res["categories"]), 5)
+        self.assertEqual(eng_res["active_category"]["id"], "engineering")
+        self.assertEqual(eng_res["total"], 10)
+        self.assertIn("IIT Madras".lower().replace("iit", "indian institute of technology"), eng_res["colleges"][0]["name"].lower())
+        self.assertIn("google.com/search", eng_res["colleges"][0]["review_search_url"])
+
+        # Filter search works (e.g., Kerala in MBA returns IIM Kozhikode)
+        mba_kerala = app_module.get_college_rankings(category="mba", search="Kerala")
+        self.assertEqual(mba_kerala["total"], 1)
+        self.assertIn("Kozhikode", mba_kerala["colleges"][0]["name"])
+
+        # Invalid category returns 404
+        with self.assertRaises(HTTPException) as ctx:
+            app_module.get_college_rankings(category="nonexistent")
+        self.assertEqual(ctx.exception.status_code, 404)
+
+    def test_all_reference_predictor_exams_and_domicile_gender(self):
+        meta = get_predictor_metadata()
+        for exam_name in ["KEAM", "JEE Main", "GATE", "NEET-UG", "NEET PG", "MHT CET", "TS EAMCET", "AP EAMCET", "CLAT"]:
+            self.assertIn(exam_name, meta["exams"])
+
+        # GATE includes PSU options
+        gate_res = predict_colleges(exam="GATE", rank=450, category="General")
+        self.assertTrue(any("PSU" in p["type"] for p in gate_res["predictions"]))
+        self.assertIn("PSU", gate_res["counselling_tip"])
+
+        # CLAT, NEET PG, MHT CET, TS EAMCET, AP EAMCET all return matches
+        self.assertGreater(predict_colleges(exam="CLAT", rank=300, category="General")["summary"]["total"], 0)
+        self.assertGreater(predict_colleges(exam="NEET PG", rank=2000, category="General")["summary"]["total"], 0)
+        self.assertGreater(predict_colleges(exam="MHT CET", rank=1500, category="General")["summary"]["total"], 0)
+        self.assertGreater(predict_colleges(exam="TS EAMCET", rank=2500, category="General")["summary"]["total"], 0)
+        self.assertGreater(predict_colleges(exam="AP EAMCET", rank=3000, category="General")["summary"]["total"], 0)
+
+        # Female-Only relaxation widens indicative closing rank for JEE Main central institutes
+        gn = predict_colleges(exam="JEE Main", rank=5500, category="General", gender="Gender-Neutral")
+        fo = predict_colleges(exam="JEE Main", rank=5500, category="General", gender="Female-Only")
+        gn_nitc = next(p for p in gn["predictions"] if p["id"] == "jee_nitc_cs")
+        fo_nitc = next(p for p in fo["predictions"] if p["id"] == "jee_nitc_cs")
+        self.assertGreater(fo_nitc["closing_rank"], gn_nitc["closing_rank"])
+        self.assertIn("Female-Only", fo_nitc["adjustment_note"])
+
+        # Domicile filter returns only Home State / State Merit quotas
+        hs_res = predict_colleges(exam="JEE Main", rank=5000, category="General", domicile="Home State")
+        self.assertGreater(hs_res["summary"]["total"], 0)
+        for p in hs_res["predictions"]:
+            self.assertIn("home", p["quota"].lower())
+
 
 if __name__ == "__main__":
     unittest.main()
