@@ -2497,6 +2497,197 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -------------------------------------------------------------
+    // 3E. LIST OF COURSES IN INDIA (2-COLUMN FILTERS + CARDS VIEW)
+    // -------------------------------------------------------------
+    const coursesScreen = document.getElementById("coursesScreen");
+    const btnOpenCoursesList = document.getElementById("btnOpenCoursesList");
+    const backToLandingFromCourses = document.getElementById("backToLandingFromCourses");
+    const clearCourseFiltersBtn = document.getElementById("clearCourseFiltersBtn");
+    const courseInterestSearchInput = document.getElementById("courseInterestSearchInput");
+    const courseInterestOptions = document.getElementById("courseInterestOptions");
+    const coursesMainSearchInput = document.getElementById("coursesMainSearchInput");
+    const coursesCountLabel = document.getElementById("coursesCountLabel");
+    const coursesListCardsContainer = document.getElementById("coursesListCardsContainer");
+
+    let activeCourseInterest = "All";
+    let activeCourseSort = "popularity";
+    let allCourseInterests = [];
+    let coursesSearchTimer = null;
+
+    if (btnOpenCoursesList && coursesScreen) {
+        btnOpenCoursesList.addEventListener("click", () => {
+            switchScreen(coursesScreen);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            loadCoursesCatalog();
+        });
+    }
+
+    if (backToLandingFromCourses) {
+        backToLandingFromCourses.addEventListener("click", () => {
+            switchScreen(landingScreen);
+        });
+    }
+
+    function renderCourseInterestRadios(filterText = "") {
+        if (!courseInterestOptions) return;
+        const q = filterText.trim().toLowerCase();
+        const totalAll = allCourseInterests.reduce((sum, item) => sum + item.count, 0);
+        const filtered = allCourseInterests.filter(item => !q || item.name.toLowerCase().includes(q));
+
+        let html = `
+            <label class="courses-radio-option">
+                <span class="radio-left">
+                    <input type="radio" name="courseInterest" value="All" ${activeCourseInterest === "All" ? "checked" : ""}>
+                    <span>All Interests</span>
+                </span>
+                <span class="interest-count">(${totalAll})</span>
+            </label>
+        `;
+        html += filtered.map(item => `
+            <label class="courses-radio-option">
+                <span class="radio-left">
+                    <input type="radio" name="courseInterest" value="${escapeHtmlText(item.name)}" ${activeCourseInterest === item.name ? "checked" : ""}>
+                    <span>${escapeHtmlText(item.name)}</span>
+                </span>
+                <span class="interest-count">(${item.count})</span>
+            </label>
+        `).join("");
+
+        courseInterestOptions.innerHTML = html;
+        courseInterestOptions.querySelectorAll('input[name="courseInterest"]').forEach(radio => {
+            radio.addEventListener("change", () => {
+                activeCourseInterest = radio.value;
+                loadCoursesCatalog();
+            });
+        });
+    }
+
+    async function loadCoursesCatalog() {
+        if (!coursesListCardsContainer) return;
+        coursesListCardsContainer.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading courses...</div>`;
+        try {
+            const params = new URLSearchParams({ sort: activeCourseSort });
+            if (activeCourseInterest && activeCourseInterest !== "All") {
+                params.set("interest", activeCourseInterest);
+            }
+            const mainSearch = (coursesMainSearchInput?.value || "").trim();
+            if (mainSearch) params.set("search", mainSearch);
+
+            const res = await fetch(`/api/courses?${params.toString()}`);
+            if (!res.ok) {
+                coursesListCardsContainer.innerHTML = `<span style="color:#ef4444;">Unable to load courses catalog right now.</span>`;
+                return;
+            }
+            const data = await res.json();
+            allCourseInterests = data.interests || [];
+            renderCourseInterestRadios(courseInterestSearchInput?.value || "");
+
+            if (coursesCountLabel) {
+                coursesCountLabel.textContent = `Showing ${data.total} of ${data.all_count} Courses`;
+            }
+
+            const courses = data.courses || [];
+            if (courses.length === 0) {
+                coursesListCardsContainer.innerHTML = `<div class="empty-state-box"><p>No courses matched your filters. Click <strong>Clear Filters</strong> to view all courses.</p></div>`;
+                return;
+            }
+
+            coursesListCardsContainer.innerHTML = courses.map(c => {
+                const rolesHtml = (c.career_roles || [])
+                    .map(r => `<span class="course-role-chip">${escapeHtmlText(r)}</span>`)
+                    .join("");
+                return `
+                    <article class="course-dir-card">
+                        <div class="course-dir-top">
+                            <div class="course-dir-icon-box"><i class="fa-solid ${escapeHtmlText(c.icon || "fa-graduation-cap")}"></i></div>
+                            <div>
+                                <h3 class="course-dir-title">${escapeHtmlText(c.name)}</h3>
+                                <div class="course-dir-meta-line"><i class="fa-solid fa-clock"></i> <strong>Duration:</strong> ${escapeHtmlText(c.duration || "Varies")} &nbsp;|&nbsp; <i class="fa-solid fa-layer-group"></i> ${escapeHtmlText(c.interest || "")}</div>
+                                <div class="course-dir-meta-line"><i class="fa-solid fa-award"></i> <strong>Degrees offered:</strong> <span class="deg-text">${escapeHtmlText(c.degrees_offered || "")}</span></div>
+                                <div class="course-dir-meta-line"><i class="fa-solid fa-file-pen"></i> <strong>Entrance Exams:</strong> ${escapeHtmlText(c.entrance_exams || "")}</div>
+                            </div>
+                        </div>
+                        <hr class="course-dir-divider">
+                        <p class="course-dir-desc">${escapeHtmlText(c.description || "")}</p>
+                        <div class="course-dir-actions">
+                            <button type="button" class="btn-course-readmore" data-course-toggle="${escapeHtmlText(c.id)}">
+                                Read More <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <div class="course-dir-expanded hidden" id="courseDetails_${escapeHtmlText(c.id)}">
+                            <div><strong><i class="fa-solid fa-user-check"></i> Eligibility:</strong> ${escapeHtmlText(c.eligibility || "Check official brochure")}</div>
+                            <div><strong><i class="fa-solid fa-building-columns"></i> Notable Institutes:</strong> ${escapeHtmlText(c.top_institutes || "Various government & private institutes")}</div>
+                            <div><strong><i class="fa-solid fa-briefcase"></i> Career Roles:</strong><div class="course-roles-chips">${rolesHtml}</div></div>
+                            <div style="margin-top:4px;">
+                                <button type="button" class="btn-web-reviews course-ask-sree-btn" data-course-name="${escapeHtmlText(c.name)}">
+                                    <i class="fa-solid fa-robot"></i> Ask Sree AI about ${escapeHtmlText(c.name)}
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            coursesListCardsContainer.querySelectorAll(".btn-course-readmore").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const cid = btn.dataset.courseToggle;
+                    const panel = document.getElementById(`courseDetails_${cid}`);
+                    if (!panel) return;
+                    const isHidden = panel.classList.toggle("hidden");
+                    btn.innerHTML = isHidden
+                        ? `Read More <i class="fa-solid fa-arrow-right"></i>`
+                        : `Show Less <i class="fa-solid fa-chevron-up"></i>`;
+                });
+            });
+
+            coursesListCardsContainer.querySelectorAll(".course-ask-sree-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const name = btn.dataset.courseName || "";
+                    openSreeOverlay("type");
+                    if (sreeTypedInput) {
+                        sreeTypedInput.value = `What are the entrance exams and career options for ${name}?`;
+                        sreeTypedInput.focus();
+                    }
+                });
+            });
+        } catch (err) {
+            coursesListCardsContainer.innerHTML = `<span style="color:#ef4444;">Network error loading courses.</span>`;
+        }
+    }
+
+    document.querySelectorAll('input[name="courseSort"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+            activeCourseSort = radio.value;
+            loadCoursesCatalog();
+        });
+    });
+
+    if (courseInterestSearchInput) {
+        courseInterestSearchInput.addEventListener("input", () => {
+            renderCourseInterestRadios(courseInterestSearchInput.value);
+        });
+    }
+
+    if (coursesMainSearchInput) {
+        coursesMainSearchInput.addEventListener("input", () => {
+            clearTimeout(coursesSearchTimer);
+            coursesSearchTimer = setTimeout(loadCoursesCatalog, 220);
+        });
+    }
+
+    if (clearCourseFiltersBtn) {
+        clearCourseFiltersBtn.addEventListener("click", () => {
+            activeCourseInterest = "All";
+            activeCourseSort = "popularity";
+            const popRadio = document.querySelector('input[name="courseSort"][value="popularity"]');
+            if (popRadio) popRadio.checked = true;
+            if (courseInterestSearchInput) courseInterestSearchInput.value = "";
+            if (coursesMainSearchInput) coursesMainSearchInput.value = "";
+            loadCoursesCatalog();
+        });
+    }
+
+    // -------------------------------------------------------------
     // 4. CHAT ASSISTANT & STRICT RAG GROUNDING (BOTTOM OF EXAM PAGE)
     // -------------------------------------------------------------
     examChatForm.addEventListener("submit", async (e) => {

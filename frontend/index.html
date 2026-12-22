@@ -11,7 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v22">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v23">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -833,6 +833,14 @@
                                 <span class="college-hub-label">College Reviews</span>
                                 <span class="college-hub-sub">Search colleges &amp; read real web reviews</span>
                             </button>
+
+                            <button type="button" id="btnOpenCoursesList" class="college-hub-card-btn courses-span-btn">
+                                <span class="college-hub-icon courses-accent">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </span>
+                                <span class="college-hub-label">List of Courses</span>
+                                <span class="college-hub-sub">Browse UG &amp; PG courses by interest, exams &amp; career scope</span>
+                            </button>
                         </div>
 
                         <!-- Interactive Panel: College Compare -->
@@ -897,6 +905,65 @@
                         </div>
                     </section>
                 </aside>
+            </div>
+        </div>
+
+        <!-- SCREEN 2B: LIST OF COURSES IN INDIA (2-COLUMN FILTERS + CARDS VIEW) -->
+        <div id="coursesScreen" class="screen-view hidden">
+            <div class="screen-header courses-screen-header">
+                <button class="back-btn" id="backToLandingFromCourses"><i class="fa-solid fa-arrow-left"></i> Back to Welcome Page</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>List of Courses in India</h2>
+                    <p>Explore undergraduate &amp; postgraduate programs, degrees offered, entrance exams, and career roles.</p>
+                </div>
+                <div class="courses-header-spacer"></div>
+            </div>
+
+            <div class="courses-directory-layout">
+                <!-- Left Filters Sidebar (matches 2nd reference image) -->
+                <aside class="courses-filters-card">
+                    <div class="courses-filters-header">
+                        <h3>Filters</h3>
+                        <button type="button" id="clearCourseFiltersBtn" class="courses-clear-btn"><i class="fa-solid fa-rotate-left"></i> Clear Filters</button>
+                    </div>
+
+                    <div class="courses-filter-group">
+                        <div class="courses-filter-label">Sort By</div>
+                        <label class="courses-radio-option">
+                            <input type="radio" name="courseSort" value="popularity" checked>
+                            <span>Popularity</span>
+                        </label>
+                        <label class="courses-radio-option">
+                            <input type="radio" name="courseSort" value="alphabetical">
+                            <span>Alphabetical</span>
+                        </label>
+                    </div>
+
+                    <div class="courses-filter-group">
+                        <div class="courses-filter-label">Education Interest</div>
+                        <div class="courses-interest-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="courseInterestSearchInput" placeholder="Search By Education Interest">
+                        </div>
+                        <div id="courseInterestOptions" class="courses-interest-list">
+                            <!-- Populated dynamically with counts -->
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Right Course Cards Column -->
+                <div class="courses-results-col">
+                    <div class="courses-results-toolbar">
+                        <span id="coursesCountLabel" class="courses-count-label">Showing courses...</span>
+                        <div class="rankings-search-box courses-main-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="coursesMainSearchInput" placeholder="Search course name, degree or exam (e.g. Robotics, B.Tech, NEET)...">
+                        </div>
+                    </div>
+                    <div id="coursesListCardsContainer" class="courses-cards-stack">
+                        <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading courses catalog...</div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1262,6 +1329,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v22"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v23"></script>
 </body>
 </html>

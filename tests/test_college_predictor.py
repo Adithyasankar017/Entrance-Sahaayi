@@ -220,6 +220,27 @@ class TestCollegePredictor(unittest.TestCase):
         cmp_res = app_module.compare_colleges_endpoint(app_module.CompareCollegesRequest(college_ids=ids))
         self.assertEqual(len(cmp_res["colleges"]), 3)
 
+    def test_courses_list_endpoint(self):
+        import backend.app as app_module
+
+        all_res = app_module.get_courses_list()
+        self.assertGreaterEqual(all_res["total"], 18)
+        self.assertGreater(len(all_res["interests"]), 5)
+
+        # Alphabetical sorting works
+        alpha_res = app_module.get_courses_list(sort="alphabetical")
+        names = [c["name"].lower() for c in alpha_res["courses"]]
+        self.assertEqual(names, sorted(names))
+
+        # Filtering by interest and search works
+        law_res = app_module.get_courses_list(interest="Law")
+        self.assertEqual(law_res["total"], 1)
+        self.assertIn("LL.B", law_res["courses"][0]["name"])
+
+        robo_res = app_module.get_courses_list(search="Robotics")
+        self.assertEqual(robo_res["total"], 1)
+        self.assertIn("Robotics", robo_res["courses"][0]["name"])
+
 
 if __name__ == "__main__":
     unittest.main()

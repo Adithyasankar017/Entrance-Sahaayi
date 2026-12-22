@@ -989,6 +989,66 @@ def compare_colleges_endpoint(req: CompareCollegesRequest):
     }
 
 # -------------------------------------------------------------
+# List of Courses Explorer Endpoint
+# -------------------------------------------------------------
+COURSES_FILE = os.path.join(DATA_DIR, "courses_catalog.json")
+
+def load_courses_catalog() -> Dict[str, Any]:
+    if not os.path.exists(COURSES_FILE):
+        return {"metadata": {}, "courses": []}
+    with open(COURSES_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+@app.get("/api/courses")
+def get_courses_list(
+    interest: Optional[str] = None,
+    search: Optional[str] = None,
+    sort: Optional[str] = "popularity",
+):
+    data = load_courses_catalog()
+    all_courses = list(data.get("courses", []))
+
+    # Compute counts per Education Interest across the full catalog
+    interest_counts: Dict[str, int] = {}
+    for c in all_courses:
+        key = c.get("interest", "Other")
+        interest_counts[key] = interest_counts.get(key, 0) + 1
+    interests = [
+        {"name": k, "count": v}
+        for k, v in sorted(interest_counts.items(), key=lambda x: (-x[1], x[0].lower()))
+    ]
+
+    filtered = all_courses
+    if interest and interest.strip() and interest.strip().lower() != "all":
+        iq = interest.strip().lower()
+        filtered = [c for c in filtered if c.get("interest", "").lower() == iq]
+
+    if search and search.strip():
+        sq = search.strip().lower()
+        filtered = [
+            c for c in filtered
+            if sq in c.get("name", "").lower()
+            or sq in c.get("interest", "").lower()
+            or sq in c.get("degrees_offered", "").lower()
+            or sq in c.get("entrance_exams", "").lower()
+            or sq in c.get("description", "").lower()
+        ]
+
+    sort_mode = (sort or "popularity").strip().lower()
+    if sort_mode == "alphabetical":
+        filtered.sort(key=lambda c: c.get("name", "").lower())
+    else:
+        filtered.sort(key=lambda c: (c.get("popularity_rank", 99), c.get("name", "").lower()))
+
+    return {
+        "metadata": data.get("metadata", {}),
+        "total": len(filtered),
+        "all_count": len(all_courses),
+        "interests": interests,
+        "courses": filtered,
+    }
+
+# -------------------------------------------------------------
 # Live Exam News, Notifications & Calendar Endpoints
 # -------------------------------------------------------------
 @app.get("/api/news")
