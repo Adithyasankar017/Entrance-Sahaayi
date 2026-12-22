@@ -20,7 +20,7 @@ if BASE_DIR not in sys.path:
 from rag_engine import RAGSystem
 from database import DatabaseManager
 from email_service import is_smtp_configured, send_password_reset_email
-from college_predictor import get_predictor_metadata, predict_colleges
+from college_predictor import get_predictor_metadata, predict_colleges, load_college_cutoffs
 from rank_predictor import get_rank_predictor_metadata, predict_rank
 from live_news_service import (
     fetch_live_exam_updates,
@@ -160,6 +160,9 @@ class RankPredictorRequest(BaseModel):
     difficulty: Optional[str] = "moderate"
     board_pcm_pct: Optional[float] = None
     category: Optional[str] = "General"
+
+class CompareCollegesRequest(BaseModel):
+    college_ids: List[str]
 
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov"}
 
@@ -845,6 +848,144 @@ def get_college_rankings(category: Optional[str] = None, search: Optional[str] =
         },
         "colleges": enriched,
         "total": len(enriched),
+    }
+
+# -------------------------------------------------------------
+# Unified College Compare & Internet Reviews Catalog Endpoints
+# -------------------------------------------------------------
+def build_unified_college_catalog() -> List[Dict[str, Any]]:
+    """Merges college cutoff records and NIRF 2025 rankings into one searchable catalog."""
+    from urllib.parse import quote_plus
+
+    by_key: Dict[str, Dict[str, Any]] = {}
+
+    def norm_key(name: str) -> str:
+        return re.sub(r"[^a-z0-9]+", " ", (name or "").lower()).strip()
+
+    # 1. Load cutoff entries (KEAM, JEE Main, NEET-UG, GATE, NEET PG, MHT CET, TS/AP EAMCET, CLAT)
+    cutoff_data = load_college_cutoffs()
+    for row in cutoff_data.get("colleges", []):
+        cname = row.get("college", "").strip()
+        if not cname:
+            continue
+        key = norm_key(cname)
+        if key not in by_key:
+            slug = re.sub(r"[^a-z0-9]+", "_", cname.lower()).strip("_")[:48]
+            by_key[key] = {
+                "id": f"col_{slug}",
+                "name": cname,
+                "location": row.get("location", "India"),
+                "type": row.get("type", ""),
+                "exams": [],
+                "branches": [],
+                "fee_estimate": row.get("fee_estimate", ""),
+                "quota": row.get("quota", ""),
+                "closing_ranks": row.get("closing_ranks", {}),
+                "nirf_rank": None,
+                "nirf_category": None,
+                "nirf_score": None,
+                "highlights": "",
+            }
+        item = by_key[key]
+        if row.get("exam") and row["exam"] not in item["exams"]:
+            item["exams"].append(row["exam"])
+        if row.get("branch") and row["branch"] not in item["branches"]:
+            item["branches"].append(row["branch"])
+        # Keep the broadest/lowest fee summary only if blank
+        if not item["fee_estimate"] and row.get("fee_estimate"):
+            item["fee_estimate"] = row["fee_estimate"]
+
+    # 2. Merge NIRF 2025 rankings
+    rank_data = load_college_rankings()
+    for cat in rank_data.get("categories", []):
+        cat_label = cat.get("short_label") or cat.get("label", "")
+        for col in cat.get("colleges", []):
+            cname = col.get("name", "").strip()
+            if not cname:
+                continue
+            key = norm_key(cname)
+            if key not in by_key:
+                slug = re.sub(r"[^a-z0-9]+", "_", cname.lower()).strip("_")[:48]
+                by_key[key] = {
+                    "id": f"col_{slug}",
+                    "name": cname,
+                    "location": col.get("location", "India"),
+                    "type": col.get("type", ""),
+                    "exams": [],
+                    "branches": [cat_label] if cat_label else [],
+                    "fee_estimate": "Check official portal",
+                    "quota": "All India / Institute Quota",
+                    "closing_ranks": {},
+                    "nirf_rank": col.get("rank"),
+                    "nirf_category": cat_label,
+                    "nirf_score": col.get("nirf_score"),
+                    "highlights": col.get("highlights", ""),
+                }
+            else:
+                item = by_key[key]
+                if item["nirf_rank"] is None or (col.get("rank") and col["rank"] < item["nirf_rank"]):
+                    item["nirf_rank"] = col.get("rank")
+                    item["nirf_category"] = cat_label
+                if col.get("nirf_score") is not None:
+                    item["nirf_score"] = col.get("nirf_score")
+                if not item["highlights"] and col.get("highlights"):
+                    item["highlights"] = col["highlights"]
+
+            exam_str = col.get("exam", "")
+            if exam_str and exam_str not in by_key[key]["exams"]:
+                by_key[key]["exams"].append(exam_str)
+
+    # 3. Attach live external review search links
+    catalog = []
+    for item in by_key.values():
+        q_reviews = quote_plus(f"{item['name']} student reviews pros cons")
+        q_placements = quote_plus(f"{item['name']} placements package fees")
+        q_reddit = quote_plus(f"site:reddit.com {item['name']} review")
+        item["review_links"] = {
+            "web_reviews": f"https://www.google.com/search?q={q_reviews}",
+            "placements": f"https://www.google.com/search?q={q_placements}",
+            "student_forum": f"https://www.google.com/search?q={q_reddit}",
+        }
+        catalog.append(item)
+
+    catalog.sort(key=lambda c: (c["nirf_rank"] is None, c["nirf_rank"] or 999, c["name"].lower()))
+    return catalog
+
+@app.get("/api/colleges/catalog")
+def get_colleges_catalog(search: Optional[str] = None, exam: Optional[str] = None):
+    catalog = build_unified_college_catalog()
+    if exam and exam.strip() and exam.strip().lower() != "all":
+        ex_q = exam.strip().lower()
+        catalog = [c for c in catalog if any(ex_q in e.lower() for e in c["exams"])]
+    if search and search.strip():
+        q = search.strip().lower()
+        catalog = [
+            c for c in catalog
+            if q in c["name"].lower()
+            or q in c["location"].lower()
+            or q in c["type"].lower()
+            or any(q in e.lower() for e in c["exams"])
+            or any(q in b.lower() for b in c["branches"])
+        ]
+    return {"total": len(catalog), "colleges": catalog}
+
+@app.post("/api/colleges/compare")
+def compare_colleges_endpoint(req: CompareCollegesRequest):
+    ids = [cid.strip() for cid in (req.college_ids or []) if cid and cid.strip()]
+    # Preserve order while deduplicating
+    unique_ids = list(dict.fromkeys(ids))
+    if len(unique_ids) < 2:
+        raise HTTPException(status_code=400, detail="Please select at least 2 colleges to compare.")
+    if len(unique_ids) > 3:
+        unique_ids = unique_ids[:3]
+
+    catalog_map = {c["id"]: c for c in build_unified_college_catalog()}
+    selected = [catalog_map[cid] for cid in unique_ids if cid in catalog_map]
+    if len(selected) < 2:
+        raise HTTPException(status_code=404, detail="Selected colleges were not found in the catalog.")
+    return {
+        "colleges": selected,
+        "disclaimer": "Fees and closing ranks are indicative reference trends. Use the linked review portals and official counselling sites to verify current details.",
     }
 
 # -------------------------------------------------------------

@@ -2292,6 +2292,211 @@ document.addEventListener("DOMContentLoaded", () => {
     loadCollegeRankings("engineering", "");
 
     // -------------------------------------------------------------
+    // 3D. COLLEGE COMPARE & COLLEGE REVIEWS FEATURE CARD BUTTONS
+    // -------------------------------------------------------------
+    const btnOpenCollegeCompare = document.getElementById("btnOpenCollegeCompare");
+    const btnOpenCollegeReviews = document.getElementById("btnOpenCollegeReviews");
+    const collegeComparePanel = document.getElementById("collegeComparePanel");
+    const collegeReviewsPanel = document.getElementById("collegeReviewsPanel");
+    const compareCollege1 = document.getElementById("compareCollege1");
+    const compareCollege2 = document.getElementById("compareCollege2");
+    const compareCollege3 = document.getElementById("compareCollege3");
+    const runCompareCollegesBtn = document.getElementById("runCompareCollegesBtn");
+    const collegeCompareOutput = document.getElementById("collegeCompareOutput");
+    const collegeReviewsSearchInput = document.getElementById("collegeReviewsSearchInput");
+    const collegeReviewsExamFilter = document.getElementById("collegeReviewsExamFilter");
+    const collegeReviewsOutput = document.getElementById("collegeReviewsOutput");
+
+    let unifiedCollegeCatalog = [];
+    let reviewsSearchTimer = null;
+
+    function toggleCollegeHubPanel(panelName) {
+        const openCompare = panelName === "compare" && collegeComparePanel?.classList.contains("hidden");
+        const openReviews = panelName === "reviews" && collegeReviewsPanel?.classList.contains("hidden");
+
+        [collegeComparePanel, collegeReviewsPanel].forEach(p => { if (p) p.classList.add("hidden"); });
+        [btnOpenCollegeCompare, btnOpenCollegeReviews].forEach(b => {
+            if (b) {
+                b.classList.remove("active");
+                b.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        if (openCompare && collegeComparePanel) {
+            collegeComparePanel.classList.remove("hidden");
+            btnOpenCollegeCompare?.classList.add("active");
+            btnOpenCollegeCompare?.setAttribute("aria-expanded", "true");
+            ensureCollegeCatalogLoaded().then(() => {
+                if (collegeCompareOutput && !collegeCompareOutput.innerHTML.trim()) {
+                    executeCollegeComparison();
+                }
+            });
+            collegeComparePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } else if (openReviews && collegeReviewsPanel) {
+            collegeReviewsPanel.classList.remove("hidden");
+            btnOpenCollegeReviews?.classList.add("active");
+            btnOpenCollegeReviews?.setAttribute("aria-expanded", "true");
+            loadCollegeReviewsList();
+            collegeReviewsPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+    }
+
+    if (btnOpenCollegeCompare) {
+        btnOpenCollegeCompare.addEventListener("click", () => toggleCollegeHubPanel("compare"));
+    }
+    if (btnOpenCollegeReviews) {
+        btnOpenCollegeReviews.addEventListener("click", () => toggleCollegeHubPanel("reviews"));
+    }
+    document.querySelectorAll("[data-close-hub]").forEach(btn => {
+        btn.addEventListener("click", () => toggleCollegeHubPanel("none"));
+    });
+
+    async function ensureCollegeCatalogLoaded() {
+        if (unifiedCollegeCatalog.length > 0) return unifiedCollegeCatalog;
+        try {
+            const res = await fetch("/api/colleges/catalog");
+            if (!res.ok) return [];
+            const data = await res.json();
+            unifiedCollegeCatalog = data.colleges || [];
+            populateCompareDropdowns();
+            return unifiedCollegeCatalog;
+        } catch (err) {
+            console.log("Could not load college catalog.");
+            return [];
+        }
+    }
+
+    function populateCompareDropdowns() {
+        if (unifiedCollegeCatalog.length === 0) return;
+        const optionsHtml = unifiedCollegeCatalog.map(c =>
+            `<option value="${escapeHtmlText(c.id)}">${escapeHtmlText(c.name)} (${escapeHtmlText((c.exams || []).slice(0, 2).join("/") || c.type)})</option>`
+        ).join("");
+        if (compareCollege1) {
+            compareCollege1.innerHTML = optionsHtml;
+            compareCollege1.selectedIndex = 0;
+        }
+        if (compareCollege2) {
+            compareCollege2.innerHTML = optionsHtml;
+            if (unifiedCollegeCatalog.length > 1) compareCollege2.selectedIndex = 1;
+        }
+        if (compareCollege3) {
+            compareCollege3.innerHTML = `<option value="">-- None --</option>` + optionsHtml;
+        }
+    }
+
+    async function executeCollegeComparison() {
+        if (!collegeCompareOutput) return;
+        const ids = [compareCollege1?.value, compareCollege2?.value, compareCollege3?.value].filter(Boolean);
+        const uniqueIds = [...new Set(ids)];
+        if (uniqueIds.length < 2) {
+            collegeCompareOutput.innerHTML = `<span style="color:#fcd34d;">Please choose at least 2 different colleges to compare.</span>`;
+            return;
+        }
+        collegeCompareOutput.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Building side-by-side comparison...</div>`;
+        try {
+            const res = await fetch("/api/colleges/compare", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ college_ids: uniqueIds })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                collegeCompareOutput.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || "Comparison failed.")}</span>`;
+                return;
+            }
+            const cols = data.colleges || [];
+            const headerCells = cols.map(c => `<th>${escapeHtmlText(c.name)}</th>`).join("");
+            const makeRow = (label, fn) => `<tr><td class="compare-row-label">${escapeHtmlText(label)}</td>${cols.map(c => `<td>${fn(c)}</td>`).join("")}</tr>`;
+            const cutoffText = (c) => {
+                const cr = c.closing_ranks || {};
+                const parts = Object.entries(cr).map(([k, v]) => `${escapeHtmlText(k)}: <strong>${Number(v).toLocaleString()}</strong>`);
+                return parts.length ? parts.join(" • ") : "Refer to official portal";
+            };
+            collegeCompareOutput.innerHTML = `
+                <table class="compare-table">
+                    <thead>
+                        <tr><th>Criteria</th>${headerCells}</tr>
+                    </thead>
+                    <tbody>
+                        ${makeRow("Location", c => escapeHtmlText(c.location || "India"))}
+                        ${makeRow("Institution Type", c => escapeHtmlText(c.type || "N/A"))}
+                        ${makeRow("Entrance Exams", c => escapeHtmlText((c.exams || []).join(", ") || "N/A"))}
+                        ${makeRow("NIRF 2025 Rank", c => c.nirf_rank ? `<strong>#${escapeHtmlText(c.nirf_rank)}</strong> (${escapeHtmlText(c.nirf_category || "Overall")})` : "Not in Top 10 list")}
+                        ${makeRow("Estimated Fees", c => escapeHtmlText(c.fee_estimate || "Check official portal"))}
+                        ${makeRow("Sample Branches", c => escapeHtmlText((c.branches || []).slice(0, 4).join(", ") || "Multiple"))}
+                        ${makeRow("Ref Closing Ranks", c => cutoffText(c))}
+                        ${makeRow("Highlights", c => escapeHtmlText(c.highlights || "See live student reviews below."))}
+                        ${makeRow("Internet Reviews", c => `
+                            <div class="review-hub-links">
+                                <a class="btn-web-reviews" href="${escapeHtmlText(c.review_links?.web_reviews || "#")}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe"></i> Reviews</a>
+                                <a class="btn-web-reviews" href="${escapeHtmlText(c.review_links?.placements || "#")}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-briefcase"></i> Placements</a>
+                            </div>
+                        `)}
+                    </tbody>
+                </table>
+                <div style="margin-top:8px; font-size:0.74rem; color:#94a3b8;"><i class="fa-solid fa-circle-info"></i> ${escapeHtmlText(data.disclaimer || "")}</div>
+            `;
+        } catch (err) {
+            collegeCompareOutput.innerHTML = `<span style="color:#ef4444;">Network error while comparing colleges.</span>`;
+        }
+    }
+
+    if (runCompareCollegesBtn) {
+        runCompareCollegesBtn.addEventListener("click", executeCollegeComparison);
+    }
+
+    async function loadCollegeReviewsList() {
+        if (!collegeReviewsOutput) return;
+        const search = (collegeReviewsSearchInput?.value || "").trim();
+        const exam = collegeReviewsExamFilter?.value || "All";
+        collegeReviewsOutput.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Searching colleges...</div>`;
+        try {
+            const params = new URLSearchParams();
+            if (search) params.set("search", search);
+            if (exam && exam !== "All") params.set("exam", exam);
+            const res = await fetch(`/api/colleges/catalog?${params.toString()}`);
+            if (!res.ok) {
+                collegeReviewsOutput.innerHTML = `<span style="color:#ef4444;">Could not load college reviews catalog.</span>`;
+                return;
+            }
+            const data = await res.json();
+            const list = data.colleges || [];
+            if (list.length === 0) {
+                collegeReviewsOutput.innerHTML = `<div class="empty-state-box compact"><p>No colleges matched that search. Try a shorter keyword or switch Exam to <strong>All Exams</strong>.</p></div>`;
+                return;
+            }
+            collegeReviewsOutput.innerHTML = list.slice(0, 30).map(c => `
+                <article class="review-hub-card">
+                    <div class="review-hub-title">${escapeHtmlText(c.name)}</div>
+                    <div class="review-hub-meta">
+                        <span><i class="fa-solid fa-location-dot"></i> ${escapeHtmlText(c.location || "India")}</span>
+                        ${c.nirf_rank ? `<span style="color:#fde68a; font-weight:700;">NIRF #${escapeHtmlText(c.nirf_rank)}</span>` : ""}
+                        <span><i class="fa-solid fa-file-pen"></i> ${escapeHtmlText((c.exams || []).slice(0, 2).join(", "))}</span>
+                    </div>
+                    <p class="review-hub-highlights">${escapeHtmlText(c.highlights || `${c.type || "College"} • ${c.fee_estimate || "Check official portal"}`)}</p>
+                    <div class="review-hub-links">
+                        <a class="btn-web-reviews" href="${escapeHtmlText(c.review_links?.web_reviews || "#")}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-star"></i> Web Reviews</a>
+                        <a class="btn-web-reviews" href="${escapeHtmlText(c.review_links?.placements || "#")}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-briefcase"></i> Placements</a>
+                        <a class="btn-web-reviews" href="${escapeHtmlText(c.review_links?.student_forum || "#")}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-comments"></i> Student Forum</a>
+                    </div>
+                </article>
+            `).join("");
+        } catch (err) {
+            collegeReviewsOutput.innerHTML = `<span style="color:#ef4444;">Network error loading colleges.</span>`;
+        }
+    }
+
+    if (collegeReviewsSearchInput) {
+        collegeReviewsSearchInput.addEventListener("input", () => {
+            clearTimeout(reviewsSearchTimer);
+            reviewsSearchTimer = setTimeout(loadCollegeReviewsList, 220);
+        });
+    }
+    if (collegeReviewsExamFilter) {
+        collegeReviewsExamFilter.addEventListener("change", loadCollegeReviewsList);
+    }
+
+    // -------------------------------------------------------------
     // 4. CHAT ASSISTANT & STRICT RAG GROUNDING (BOTTOM OF EXAM PAGE)
     // -------------------------------------------------------------
     examChatForm.addEventListener("submit", async (e) => {

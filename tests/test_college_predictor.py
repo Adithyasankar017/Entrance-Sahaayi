@@ -196,6 +196,30 @@ class TestCollegePredictor(unittest.TestCase):
         with self.assertRaises(ValueError):
             predict_rank(exam="NEET-UG", score=750)
 
+    def test_unified_college_catalog_and_compare_endpoint(self):
+        import backend.app as app_module
+
+        catalog_res = app_module.get_colleges_catalog()
+        self.assertGreater(catalog_res["total"], 40)
+        first = catalog_res["colleges"][0]
+        self.assertIn("web_reviews", first["review_links"])
+        self.assertIn("placements", first["review_links"])
+        self.assertIn("student_forum", first["review_links"])
+
+        # Search filtering works
+        kerala_res = app_module.get_colleges_catalog(search="Kerala")
+        self.assertGreater(kerala_res["total"], 5)
+
+        # Comparing fewer than 2 colleges returns 400
+        with self.assertRaises(HTTPException) as ctx:
+            app_module.compare_colleges_endpoint(app_module.CompareCollegesRequest(college_ids=[first["id"]]))
+        self.assertEqual(ctx.exception.status_code, 400)
+
+        # Comparing 2-3 colleges returns merged comparison details
+        ids = [c["id"] for c in catalog_res["colleges"][:3]]
+        cmp_res = app_module.compare_colleges_endpoint(app_module.CompareCollegesRequest(college_ids=ids))
+        self.assertEqual(len(cmp_res["colleges"]), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

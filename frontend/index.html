@@ -11,7 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v17">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v18">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -320,6 +320,89 @@
                 <h2 id="welcomeHeading">Welcome! 👋</h2>
                 <p>Navigating entrance exams and career choices after Class 12 made easy. Choose how you would like to proceed today:</p>
             </div>
+
+            <!-- QUICK FEATURE CARD BUTTONS: COLLEGE COMPARE & COLLEGE REVIEWS (matches reference) -->
+            <section class="college-hub-launcher" aria-label="College Compare and Reviews">
+                <div class="college-hub-cards-row">
+                    <button type="button" id="btnOpenCollegeCompare" class="college-hub-card-btn" aria-expanded="false">
+                        <span class="college-hub-icon compare-accent">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </span>
+                        <span class="college-hub-label">College Compare</span>
+                        <span class="college-hub-sub">Compare fees, cutoffs &amp; NIRF side by side</span>
+                    </button>
+
+                    <button type="button" id="btnOpenCollegeReviews" class="college-hub-card-btn" aria-expanded="false">
+                        <span class="college-hub-icon reviews-accent">
+                            <i class="fa-solid fa-building-columns"></i>
+                            <i class="fa-solid fa-thumbs-up hub-sub-icon"></i>
+                        </span>
+                        <span class="college-hub-label">College Reviews</span>
+                        <span class="college-hub-sub">Search colleges &amp; read real web reviews</span>
+                    </button>
+                </div>
+
+                <!-- Interactive Panel: College Compare -->
+                <div id="collegeComparePanel" class="college-hub-panel hidden">
+                    <div class="college-hub-panel-header">
+                        <div>
+                            <h3><i class="fa-solid fa-scale-balanced"></i> College Compare</h3>
+                            <p>Select 2 or 3 colleges to compare exams, fees, indicative closing ranks, branches, and NIRF 2025 rank side by side.</p>
+                        </div>
+                        <button type="button" class="hub-close-btn" data-close-hub="compare" title="Close Compare Panel"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="compare-selectors-grid">
+                        <div class="form-group">
+                            <label for="compareCollege1">College 1:</label>
+                            <select id="compareCollege1"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="compareCollege2">College 2:</label>
+                            <select id="compareCollege2"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="compareCollege3">College 3 (Optional):</label>
+                            <select id="compareCollege3"></select>
+                        </div>
+                        <div class="form-group predictor-submit-group">
+                            <button type="button" id="runCompareCollegesBtn" class="btn-primary-lg predictor-submit-btn">
+                                <i class="fa-solid fa-scale-balanced"></i> Compare Now
+                            </button>
+                        </div>
+                    </div>
+                    <div id="collegeCompareOutput" class="compare-output-wrap"></div>
+                </div>
+
+                <!-- Interactive Panel: College Reviews -->
+                <div id="collegeReviewsPanel" class="college-hub-panel hidden">
+                    <div class="college-hub-panel-header">
+                        <div>
+                            <h3><i class="fa-solid fa-building-columns"></i> College Reviews</h3>
+                            <p>Search any college in our database to view its overview and jump directly to live student reviews, placement feedback, and forum discussions online.</p>
+                        </div>
+                        <button type="button" class="hub-close-btn" data-close-hub="reviews" title="Close Reviews Panel"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="reviews-search-bar-row">
+                        <div class="rankings-search-box reviews-search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="collegeReviewsSearchInput" placeholder="Search college name, city, state or exam (e.g. CET, NIT, AIIMS, DU)...">
+                        </div>
+                        <select id="collegeReviewsExamFilter" class="reviews-exam-filter">
+                            <option value="All">All Exams</option>
+                            <option value="KEAM">KEAM</option>
+                            <option value="JEE Main">JEE Main</option>
+                            <option value="NEET-UG">NEET-UG</option>
+                            <option value="GATE">GATE</option>
+                            <option value="CLAT">CLAT</option>
+                            <option value="CAT">MBA / CAT</option>
+                            <option value="CUET">CUET / Universities</option>
+                        </select>
+                    </div>
+                    <div id="collegeReviewsOutput" class="reviews-cards-grid">
+                        <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading colleges...</div>
+                    </div>
+                </div>
+            </section>
 
             <!-- Main Content Container with 3 Sections -->
                         <!-- Main Dashboard Layout: Left Guidance Workspace + Right Live Exam News Sidebar -->
@@ -1177,6 +1260,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v17"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v18"></script>
 </body>
 </html>
