@@ -1,5 +1,8 @@
+import io
+import asyncio
 import unittest
-from backend.app import get_exam_news, create_exam_news, delete_exam_news, NewsRequest
+from fastapi import HTTPException, UploadFile
+from backend.app import get_exam_news, create_exam_news, delete_exam_news, NewsRequest, upload_marksheet
 
 class TestDirectEndpoints(unittest.TestCase):
     def test_news_endpoint_flow(self):
@@ -30,6 +33,33 @@ class TestDirectEndpoints(unittest.TestCase):
         # 4. Delete manual announcement
         del_res = delete_exam_news(created_id, x_admin_key="admin123")
         self.assertIn("removed", del_res["message"].lower())
+
+    def test_upload_marksheet_image_endpoint(self):
+        from PIL import Image, ImageDraw, ImageFont
+
+        try:
+            font = ImageFont.truetype("arial.ttf", 34)
+        except Exception:
+            font = ImageFont.load_default()
+
+        img = Image.new("RGB", (1200, 500), "white")
+        draw = ImageDraw.Draw(img)
+        draw.text((40, 40), "Physics: 90\nChemistry: 85\nMathematics: 95\nTotal: 90%", fill="black", font=font)
+
+        for ext, fmt in [("jpg", "JPEG"), ("jpeg", "JPEG"), ("png", "PNG")]:
+            buf = io.BytesIO()
+            img.save(buf, format=fmt)
+            buf.seek(0)
+            up = UploadFile(filename=f"sample.{ext}", file=buf)
+            res = asyncio.run(upload_marksheet(file=up, interests="Engineering", budget="Govt / Merit"))
+            self.assertEqual(res["detected_stream"], "PCM")
+            self.assertAlmostEqual(res["detected_percentage"], 90.0, delta=1.0)
+
+        # Unsupported extension returns 400
+        bad_up = UploadFile(filename="virus.exe", file=io.BytesIO(b"nope"))
+        with self.assertRaises(HTTPException) as ctx:
+            asyncio.run(upload_marksheet(file=bad_up, interests="", budget="Govt / Merit"))
+        self.assertEqual(ctx.exception.status_code, 400)
 
 if __name__ == "__main__":
     unittest.main()

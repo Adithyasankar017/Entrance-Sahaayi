@@ -218,11 +218,208 @@ class RAGSystem:
         self.faq_tfidf_matrix = self.faq_vectorizer.fit_transform(faq_questions)
         return new_faq
 
-    def query(self, user_query: str, persona: str = "Student", exam_context: Optional[str] = None, language: str = "en-IN", top_k: int = 3, history: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def _has_saved_profile_data(self, user_profile: Optional[Dict[str, Any]]) -> bool:
+        if not user_profile or not isinstance(user_profile, dict):
+            return False
+        return any([
+            user_profile.get("class12_marks") is not None,
+            bool(user_profile.get("stream")),
+            bool(user_profile.get("marksheet_text")),
+        ])
+
+    def _is_personal_profile_query(self, query_text: str) -> bool:
+        q_lower = query_text.lower()
+        phrases = [
+            "my marks", "my mark", "my score", "my percentage", "my marksheet", "my result",
+            "my profile", "my stream", "my physics", "my chemistry", "my math", "my maths",
+            "my biology", "my bio", "our marks", "our marksheet", "saved marksheet",
+            "child's marks", "child marks", "my child", "my son", "my daughter",
+            "am i eligible", "can i apply", "can i write", "can i get", "do i qualify",
+            "which exam suits me", "which exam is best for me", "which exams can i",
+            "exams for me", "recommended for me", "based on my marks", "with my marks",
+            "from my marksheet", "for my child", "is my child eligible", "can my child",
+            "ente mark", "ente marksheet", "എന്റെ മാർക്ക്", "എന്റെ യോഗ്യത", "മകളുടെ മാർക്ക്", "മകന്റെ മാർക്ക്",
+            "मेरे अंक", "मेरे नंबर", "मेरी मार्कशीट", "क्या मैं योग्य", "बच्चे के अंक"
+        ]
+        return any(p in q_lower for p in phrases)
+
+    def _is_eligibility_or_fit_query(self, query_text: str) -> bool:
+        q_lower = query_text.lower()
+        keywords = [
+            "eligib", "qualif", "criteria", "cutoff", "cut-off", "rank", "apply",
+            "best exam", "which exam", "recommend", "suit", "score", "marks", "percentage",
+            "യോഗ്യത", "മാർക്ക്", "पात्रता", "योग्यता", "தகுதி", "అర్హత"
+        ]
+        return self._is_personal_profile_query(query_text) or any(k in q_lower for k in keywords)
+
+    def _format_profile_summary_lines(self, user_profile: Dict[str, Any], persona: str = "Student") -> List[str]:
+        is_parent = persona and persona.lower() == "parent"
+        owner = "Your child's" if is_parent else "Your"
+        lines = []
+        stream = user_profile.get("stream")
+        overall = user_profile.get("class12_marks")
+        if stream or overall is not None:
+            parts = []
+            if stream:
+                parts.append(f"Stream: **{stream}**")
+            if overall is not None:
+                parts.append(f"Class 12 Aggregate: **{overall}%**")
+            lines.append(f"• {owner} Saved Profile — " + " | ".join(parts))
+
+        subject_parts = []
+        for key, label in [("physics", "Physics"), ("chemistry", "Chemistry"), ("math", "Maths"), ("bio", "Biology")]:
+            val = user_profile.get(key)
+            if val is not None and val != "" and val != 0:
+                subject_parts.append(f"{label}: {val}%")
+        if subject_parts:
+            lines.append("• Subject Marks — " + ", ".join(subject_parts))
+
+        interests = user_profile.get("interests")
+        if interests:
+            lines.append("• Interests — " + ", ".join(interests))
+        budget = user_profile.get("budget")
+        if budget:
+            lines.append(f"• Institution Preference — {budget}")
+        fname = user_profile.get("marksheet_filename")
+        if fname:
+            lines.append(f"• Source — {fname} (extracted text & marks only)")
+        return lines
+
+    def _build_profile_comparison_note(self, user_profile: Dict[str, Any], query_text: str, persona: str = "Student", exam_context: Optional[str] = None, language: str = "en-IN") -> str:
+        """Builds a concise personalized note comparing retrieved exam guidance to the user's saved marks."""
+        stream = (user_profile.get("stream") or "").upper()
+        overall = user_profile.get("class12_marks")
+        physics = user_profile.get("physics")
+        math = user_profile.get("math")
+        bio = user_profile.get("bio")
+        try:
+            overall_num = float(overall) if overall is not None else None
+        except (TypeError, ValueError):
+            overall_num = None
+
+        q_combined = f"{exam_context or ''} {query_text}".lower()
+        is_parent = persona and persona.lower() == "parent"
+        subject_pronoun = "your child" if is_parent else "you"
+
+        checks = []
+        if overall_num is not None:
+            if "jee" in q_combined:
+                if stream in ["PCM", "PCMB"]:
+                    avg = (float(physics) + float(math)) / 2 if (physics is not None and math is not None and physics != 0 and math != 0) else overall_num
+                    if overall_num >= 75.0 or avg >= 75.0:
+                        checks.append(f"• **JEE Main:** With {overall_num}% ({stream}), {subject_pronoun} meets the general 75% Class 12 criteria for NITs/IIITs (per brochure rules).")
+                    else:
+                        checks.append(f"• **JEE Main:** With {overall_num}% ({stream}), {subject_pronoun} is below the general 75% NIT/IIIT cutoff (65% applies for SC/ST, or top 20 percentile of the board). State/private engineering options remain open.")
+                elif stream:
+                    checks.append(f"• **JEE Main:** Saved stream is **{stream}**. JEE Main B.Tech requires Physics, Chemistry, and Mathematics (PCM).")
+
+            if "neet" in q_combined:
+                if stream in ["PCB", "PCMB"]:
+                    pcb_ref = (float(physics) + float(bio)) / 2 if (physics is not None and bio is not None and physics != 0 and bio != 0) else overall_num
+                    if overall_num >= 50.0 or pcb_ref >= 50.0:
+                        checks.append(f"• **NEET-UG:** With {overall_num}% ({stream}), {subject_pronoun} meets the general 50% PCB eligibility requirement (40% for reserved categories).")
+                    else:
+                        checks.append(f"• **NEET-UG:** With {overall_num}% ({stream}), {subject_pronoun} is below the general 50% PCB threshold (40% for SC/ST/OBC).")
+                elif stream:
+                    checks.append(f"• **NEET-UG:** Saved stream is **{stream}**. NEET-UG requires Physics, Chemistry, and Biology (PCB).")
+
+            if "keam" in q_combined:
+                if stream in ["PCM", "PCMB"]:
+                    checks.append(f"• **KEAM Engineering:** With {overall_num}% ({stream}), {subject_pronoun} can apply for KEAM — Class 12 PCM marks carry 50% weightage in the rank formula.")
+                elif stream in ["PCB"]:
+                    checks.append(f"• **KEAM:** With **{stream}**, {subject_pronoun} can explore KEAM Pharmacy (B.Pharm) and allied options (Engineering requires Mathematics).")
+
+            if "cuet" in q_combined:
+                checks.append(f"• **CUET-UG:** With {overall_num}% ({stream or 'Class 12'}), {subject_pronoun} can apply to Central Universities matching chosen domain subjects.")
+
+        if not checks:
+            summary_bits = []
+            if stream:
+                summary_bits.append(stream)
+            if overall_num is not None:
+                summary_bits.append(f"{overall_num}%")
+            if summary_bits:
+                checks.append(f"• Saved profile used: **{' / '.join(summary_bits)}** (ask *\"Am I eligible?\"* or *\"Which exams fit my marks?\"* for a tailored check).")
+
+        header = "📎 **Personalized Note (from Saved Marksheet):**"
+        if language == "ml-IN":
+            header = "📎 **സേവ് ചെയ്ത മാർക്ക് ലിസ്റ്റ് അടിസ്ഥാനമാക്കി:**"
+        elif language == "hi-IN":
+            header = "📎 **सहेजी गई मार्कशीट के आधार पर:**"
+        elif language == "ta-IN":
+            header = "📎 **சேமிக்கப்பட்ட மதிப்பெண் பட்டியலின் அடிப்படையில்:**"
+        elif language == "te-IN":
+            header = "📎 **సేవ్ చేసిన మార్క్‌షీట్ ఆధారంగా:**"
+
+        return f"\n\n{header}\n" + "\n".join(checks)
+
+    def _build_direct_profile_answer(self, query_text: str, user_profile: Dict[str, Any], persona: str = "Student", language: str = "en-IN") -> Optional[Dict[str, Any]]:
+        """Answers direct questions about a user's saved marksheet, subject scores, or recommended exams."""
+        q_lower = query_text.lower()
+        is_direct_marks_q = any(p in q_lower for p in [
+            "my marks", "my mark", "my score", "my percentage", "my marksheet", "my result",
+            "my profile", "my stream", "my physics", "my chemistry", "my math", "my maths",
+            "my biology", "my bio", "our marks", "our marksheet", "saved marksheet",
+            "child's marks", "child marks", "ente mark", "ente marksheet",
+            "എന്റെ മാർക്ക്", "मेरे अंक", "मेरे नंबर", "मेरी मार्कशीट"
+        ])
+        is_fit_q = any(p in q_lower for p in [
+            "which exam suits me", "which exam is best for me", "which exams can i",
+            "exams for me", "recommended for me", "based on my marks", "with my marks",
+            "from my marksheet", "what exams fit", "for my child"
+        ])
+        has_specific_exam = any(k in q_lower for k in ["jee", "neet", "keam", "cuet", "clat", "nata", "nift"])
+
+        if not (is_direct_marks_q or (is_fit_q and not has_specific_exam)):
+            return None
+
+        is_parent = persona and persona.lower() == "parent"
+        lines = self._format_profile_summary_lines(user_profile, persona=persona)
+        recs = user_profile.get("recommendations") or []
+        if not recs and user_profile.get("stream") and user_profile.get("class12_marks") is not None:
+            try:
+                analysis = self.analyze_student_profile(
+                    stream=user_profile["stream"],
+                    class12_marks=float(user_profile["class12_marks"]),
+                    physics=float(user_profile.get("physics") or 0.0),
+                    math=float(user_profile.get("math") or 0.0),
+                    bio=float(user_profile.get("bio") or 0.0),
+                    interests=user_profile.get("interests") or [],
+                    budget=user_profile.get("budget") or "Govt / Merit"
+                )
+                recs = analysis.get("recommendations", [])
+            except (TypeError, ValueError):
+                recs = []
+
+        heading = "📄 **Your Child's Saved Marksheet Summary:**" if is_parent else "📄 **Your Saved Marksheet Summary:**"
+        parts = [heading, "\n".join(lines)]
+
+        if user_profile.get("marksheet_snippet") and any(w in q_lower for w in ["text", "marksheet", "content", "read", "show"]):
+            parts.append(f"\n📝 **Extracted Text Snippet:**\n> {user_profile['marksheet_snippet']}")
+
+        if recs:
+            rec_lines = [f"• **{r.get('exam')}** — {r.get('eligibility_verdict')}" for r in recs]
+            parts.append("\n🎯 **Matching Exams (from Official Brochure Rules):**\n" + "\n".join(rec_lines))
+
+        return {
+            "answer": "\n\n".join(parts),
+            "sources": [{
+                "source": f"Saved Profile ({user_profile.get('marksheet_filename') or 'Marksheet Data'})",
+                "page": 1,
+                "content": user_profile.get("marksheet_snippet") or "\n".join(lines),
+                "relevance": 100.0
+            }],
+            "confidence": 100.0,
+            "is_faq_short_circuit": False,
+            "language": language,
+            "used_profile": True
+        }
+
+    def query(self, user_query: str, persona: str = "Student", exam_context: Optional[str] = None, language: str = "en-IN", top_k: int = 3, history: Optional[List[Dict[str, Any]]] = None, user_profile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Executes strictly grounded query retrieval pipeline:
         1. Checks FAQ Cache for short-circuit matching.
-        2. Vector search over indexed chunks (with optional exam filter and conversation context).
+        2. Vector search over indexed chunks (with optional exam filter, conversation context, and logged-in user marksheet profile).
         3. Strict grounding check: Returns transparent notice if information is absent in brochures.
         """
         query_text = user_query.strip()
@@ -230,6 +427,7 @@ class RAGSystem:
         # Auto-detect language if query text is in regional script or regional phonetics
         detected_lang = self.detect_language(query_text, default_lang=language)
         effective_language = detected_lang if detected_lang != "en-IN" else language
+        has_profile = self._has_saved_profile_data(user_profile)
 
         if not query_text:
             return {
@@ -237,14 +435,22 @@ class RAGSystem:
                 "sources": [],
                 "confidence": 0.0,
                 "is_faq_short_circuit": False,
-                "language": effective_language
+                "language": effective_language,
+                "used_profile": False
             }
 
         # 0. Interactive Conversational Greeting / Small-Talk / Identity Handler
         conv_response = self._check_conversational_response(query_text, persona, exam_context, effective_language)
         if conv_response:
             conv_response["language"] = effective_language
+            conv_response["used_profile"] = False
             return conv_response
+
+        # 0.5 Direct answer for questions about the logged-in user's saved marksheet / profile
+        if has_profile:
+            direct_profile_res = self._build_direct_profile_answer(query_text, user_profile, persona=persona, language=effective_language)
+            if direct_profile_res:
+                return direct_profile_res
 
         # Context enrichment from conversation history (multi-turn memory)
         context_history_str = ""
@@ -254,14 +460,20 @@ class RAGSystem:
             if past_queries:
                 context_history_str = " ".join(past_queries)
 
+        # Include user's stream only when asking personal eligibility / fit queries
+        profile_query_hint = ""
+        if has_profile and self._is_personal_profile_query(query_text):
+            stream_val = user_profile.get("stream") or ""
+            profile_query_hint = f"{stream_val} eligibility"
+
         # Regional keyword expansion to match English official brochures
         regional_expanded = self.expand_regional_query(query_text, effective_language)
 
-        # Include exam context, history, and expanded English terms in vector query
-        components = [exam_context, context_history_str, query_text, regional_expanded]
+        # Include exam context, history, profile hint, and expanded English terms in vector query
+        components = [exam_context, context_history_str, profile_query_hint, query_text, regional_expanded]
         augmented_query = " ".join([c for c in components if c])
 
-
+        attach_profile_note = has_profile and self._is_eligibility_or_fit_query(query_text)
 
         # 1. FAQ Cache Check
         if self.faq_tfidf_matrix is not None and self.faqs:
@@ -273,6 +485,8 @@ class RAGSystem:
             if best_faq_sim >= 0.52:
                 faq_match = self.faqs[best_faq_idx]
                 synthesized = self._synthesize_response(faq_match["answer"], persona, is_faq=True, exam=exam_context, language=effective_language)
+                if attach_profile_note:
+                    synthesized += self._build_profile_comparison_note(user_profile, query_text, persona=persona, exam_context=exam_context, language=effective_language)
                 return {
                     "answer": synthesized,
                     "sources": [{
@@ -283,7 +497,8 @@ class RAGSystem:
                     }],
                     "confidence": round(float(best_faq_sim * 100), 1),
                     "is_faq_short_circuit": True,
-                    "language": effective_language
+                    "language": effective_language,
+                    "used_profile": attach_profile_note
                 }
 
         # 2. Vector Document Search
@@ -292,7 +507,8 @@ class RAGSystem:
                 "answer": self._translate("⚠️ *Strict Document Grounding Notice:* No official brochures have been uploaded yet to answer this query. Please ask the administrator to upload official exam PDFs.", language),
                 "sources": [],
                 "confidence": 0.0,
-                "is_faq_short_circuit": False
+                "is_faq_short_circuit": False,
+                "used_profile": False
             }
 
         q_vec = self.vectorizer.transform([augmented_query])
@@ -325,24 +541,44 @@ class RAGSystem:
 
         # 3. Strict Grounding Verification
         if not retrieved_texts:
+            if has_profile and self._is_personal_profile_query(query_text):
+                profile_lines = "\n".join(self._format_profile_summary_lines(user_profile, persona=persona))
+                note = self._build_profile_comparison_note(user_profile, query_text, persona=persona, exam_context=exam_context, language=effective_language)
+                return {
+                    "answer": f"Based on your saved marksheet profile:\n\n{profile_lines}{note}",
+                    "sources": [{
+                        "source": f"Saved Profile ({user_profile.get('marksheet_filename') or 'Marksheet Data'})",
+                        "page": 1,
+                        "content": user_profile.get("marksheet_snippet") or profile_lines,
+                        "relevance": 100.0
+                    }],
+                    "confidence": 100.0,
+                    "is_faq_short_circuit": False,
+                    "language": effective_language,
+                    "used_profile": True
+                }
             return {
                 "answer": self._translate("ℹ️ **Strict Grounding Notice:** The official brochures and documents currently in our knowledge base do not contain specific information regarding your query. Entrance Sahaayi only provides verified details directly extracted from official exam guides.", effective_language),
                 "sources": [],
                 "confidence": 0.0,
                 "is_faq_short_circuit": False,
-                "language": effective_language
+                "language": effective_language,
+                "used_profile": False
             }
 
         avg_confidence = round(float(np.mean([s["relevance"] for s in retrieved_sources])), 1)
         raw_context = "\n\n---\n\n".join(retrieved_texts)
         synthesized_answer = self._synthesize_response(raw_context, persona, is_faq=False, exam=exam_context, language=effective_language)
+        if attach_profile_note:
+            synthesized_answer += self._build_profile_comparison_note(user_profile, query_text, persona=persona, exam_context=exam_context, language=effective_language)
 
         return {
             "answer": synthesized_answer,
             "sources": retrieved_sources,
             "confidence": avg_confidence,
             "is_faq_short_circuit": False,
-            "language": effective_language
+            "language": effective_language,
+            "used_profile": attach_profile_note
         }
 
     def analyze_student_profile(self, stream: str, class12_marks: float, physics: float, math: float, bio: float, interests: List[str], budget: str) -> Dict[str, Any]:
@@ -410,43 +646,92 @@ class RAGSystem:
             "guidance_note": "Recommendations are generated strictly based on official eligibility rules extracted from ingested entrance brochures."
         }
 
+    def _extract_subject_mark(self, text: str, subject_patterns: List[str]) -> Optional[float]:
+        """Extracts a normalized (0-100) mark appearing next to a subject keyword."""
+        joined = "|".join(subject_patterns)
+        pattern = rf'(?:{joined})\b[^\n\d]{{0,30}}(\d{{1,3}}(?:\.\d+)?)(?:\s*/\s*(100|200))?'
+        match = re.search(pattern, text, re.IGNORECASE)
+        if not match:
+            return None
+        score = float(match.group(1))
+        max_marks = float(match.group(2)) if match.group(2) else (200.0 if score > 100 else 100.0)
+        if max_marks <= 0 or score > max_marks:
+            return None
+        return round((score / max_marks) * 100.0, 2)
+
     def parse_and_analyze_marksheet(self, file_path: str, interests: List[str] = [], budget: str = "Govt / Merit") -> Dict[str, Any]:
         """
-        Parses an uploaded student marksheet PDF/TXT/MD, extracts percentage and stream,
+        Parses an uploaded student marksheet (PDF/TXT/MD/JPG/JPEG/PNG), extracts percentage and stream,
         and generates AI entrance recommendations.
         """
+        ext = os.path.splitext(file_path)[1].lower()
         chunks = self.parser.parse_file(file_path)
-        full_text = " ".join([c["content"] for c in chunks])
-        
-        pct_matches = re.findall(r'(\d{2}(?:\.\d+)?)\s*%', full_text)
-        if pct_matches:
-            class12_marks = float(pct_matches[0])
+        full_text = "\n".join([c["content"] for c in chunks]).strip()
+
+        if ext in [".jpg", ".jpeg", ".png"] and not full_text:
+            raise ValueError(
+                "Could not extract readable text from the uploaded marksheet image. "
+                "Please upload a clearer JPG/PNG photo or enter your marks manually."
+            )
+
+        physics_score = self._extract_subject_mark(full_text, [r"physics", r"phy"])
+        chem_score = self._extract_subject_mark(full_text, [r"chemistry", r"chem"])
+        math_score = self._extract_subject_mark(full_text, [r"mathematics", r"maths", r"math"])
+        bio_score = self._extract_subject_mark(full_text, [r"biology", r"bio", r"botany", r"zoology"])
+
+        pct_matches = re.findall(r'(\d{2,3}(?:\.\d+)?)\s*%', full_text)
+        valid_pcts = [float(p) for p in pct_matches if 0 < float(p) <= 100]
+        if valid_pcts:
+            class12_marks = valid_pcts[0]
         else:
-            class12_marks = 80.0
-            
-        lower_text = full_text.lower()
-        if "mathematics" in lower_text or "math" in lower_text or "pcm" in lower_text:
-            if "biology" in lower_text or "pcmb" in lower_text:
-                stream = "PCMB"
+            labeled_pct = re.search(
+                r'(?:percentage|aggregate|overall|total\s*%)\s*[:\-]?\s*(\d{2,3}(?:\.\d+)?)',
+                full_text,
+                re.IGNORECASE
+            )
+            frac_match = re.search(r'(\d{2,4})\s*/\s*(\d{3,4})', full_text)
+            if labeled_pct and float(labeled_pct.group(1)) <= 100:
+                class12_marks = float(labeled_pct.group(1))
+            elif frac_match and float(frac_match.group(2)) > 0 and float(frac_match.group(1)) <= float(frac_match.group(2)):
+                class12_marks = round((float(frac_match.group(1)) / float(frac_match.group(2))) * 100.0, 2)
             else:
-                stream = "PCM"
-        elif "biology" in lower_text or "pcb" in lower_text:
+                subject_scores = [s for s in (physics_score, chem_score, math_score, bio_score) if s is not None]
+                class12_marks = round(sum(subject_scores) / len(subject_scores), 2) if subject_scores else 80.0
+
+        lower_text = full_text.lower()
+        has_math = any(k in lower_text for k in ["mathematics", "maths", "math", "pcm"])
+        has_bio = any(k in lower_text for k in ["biology", "botany", "zoology", "pcb"])
+        if has_math and has_bio or "pcmb" in lower_text:
+            stream = "PCMB"
+        elif has_math:
+            stream = "PCM"
+        elif has_bio:
             stream = "PCB"
-        elif "accountancy" in lower_text or "commerce" in lower_text:
+        elif any(k in lower_text for k in ["accountancy", "commerce", "business studies"]):
             stream = "Commerce"
+        elif any(k in lower_text for k in ["humanities", "history", "political science", "sociology", "psychology"]):
+            stream = "Humanities"
         else:
             stream = "PCM"
 
         result = self.analyze_student_profile(
             stream=stream,
             class12_marks=class12_marks,
-            physics=class12_marks,
-            math=class12_marks,
-            bio=class12_marks,
+            physics=physics_score if physics_score is not None else class12_marks,
+            math=math_score if math_score is not None else class12_marks,
+            bio=bio_score if bio_score is not None else class12_marks,
             interests=interests,
             budget=budget
         )
-        result["extracted_snippet"] = full_text[:300] + "..." if len(full_text) > 300 else full_text
+        snippet_text = re.sub(r'\s+', ' ', full_text).strip()
+        result["extracted_snippet"] = snippet_text[:300] + "..." if len(snippet_text) > 300 else snippet_text
+        result["extracted_text"] = snippet_text[:4000]
+        result["extracted_marks"] = {
+            "physics": physics_score,
+            "chemistry": chem_score,
+            "math": math_score,
+            "bio": bio_score,
+        }
         result["detected_stream"] = stream
         result["detected_percentage"] = class12_marks
         return result

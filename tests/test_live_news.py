@@ -52,6 +52,39 @@ class TestLiveNewsEngine(unittest.TestCase):
         self.assertGreater(len(news), 0)
         meta = get_sync_metadata()
         self.assertTrue(meta.get("auto_sync_active"))
+        # Verify regional localization on loaded items
+        first_item = news[0]
+        self.assertIn("title_ml", first_item)
+        self.assertIn("summary_ml", first_item)
+        self.assertIn("parent_tip_ml", first_item)
+        self.assertTrue(len(first_item["title_ml"]) > 5)
+
+    def test_localize_news_item_dynamic(self):
+        from backend.live_news_service import localize_news_item, generate_parent_tip_localized
+        dynamic_item = {
+            "id": "test_dynamic_item_999",
+            "title": "NEET-UG 2027 Registration Portal Officially Open",
+            "exam": "NEET-UG",
+            "category": "Registration",
+            "date": "Nov 14, 2026",
+            "deadline_date": "2027-03-09",
+            "summary": "NTA opens online forms for NEET 2027.",
+            "urgent": True,
+            "link": "https://exams.nta.ac.in/NEET/",
+            "parent_tip": "Keep photographs ready."
+        }
+        localized = localize_news_item(dynamic_item)
+        self.assertIn("title_ml", localized)
+        self.assertIn("summary_ml", localized)
+        self.assertIn("parent_tip_ml", localized)
+        self.assertTrue(len(localized["title_ml"]) > 0)
+        self.assertIn("title_hi", localized)
+        self.assertIn("title_ta", localized)
+        self.assertIn("title_te", localized)
+
+        # Test localized parent tip
+        ml_tip = generate_parent_tip_localized("KEAM", "Registration", "ml")
+        self.assertIn("അക്ഷയ", ml_tip)
 
 if __name__ == "__main__":
     unittest.main()

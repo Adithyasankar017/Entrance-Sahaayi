@@ -82,5 +82,59 @@ class TestEntranceSahaayiV2(unittest.TestCase):
         self.assertIn("50:50", res["answer"])
         self.assertIn("റാങ്ക്", res["answer"])
 
+    def test_parse_and_analyze_marksheet_images(self):
+        import tempfile
+        from PIL import Image, ImageDraw, ImageFont
+
+        try:
+            font = ImageFont.truetype("arial.ttf", 36)
+        except Exception:
+            font = ImageFont.load_default()
+
+        # 1. PNG PCM marksheet with subject scores and percentage
+        img_pcm = Image.new("RGB", (1400, 600), "white")
+        draw = ImageDraw.Draw(img_pcm)
+        draw.text(
+            (40, 40),
+            "CLASS 12 BOARD MARKSHEET\nPhysics: 91\nChemistry: 89\nMathematics: 94\nOverall Percentage: 91.3%",
+            fill="black",
+            font=font,
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            png_path = os.path.join(tmpdir, "marksheet_pcm.png")
+            img_pcm.save(png_path, format="PNG")
+            res_png = self.rag.parse_and_analyze_marksheet(png_path, interests=["AI"])
+            self.assertEqual(res_png["detected_stream"], "PCM")
+            self.assertAlmostEqual(res_png["detected_percentage"], 91.3, delta=0.5)
+            self.assertTrue(any("JEE" in r["exam"] for r in res_png["recommendations"]))
+
+            # 2. JPG/JPEG PCB marksheet without '%' sign (computed from subject marks)
+            img_pcb = Image.new("RGB", (1400, 600), "white")
+            draw_pcb = ImageDraw.Draw(img_pcb)
+            draw_pcb.text(
+                (40, 40),
+                "HIGHER SECONDARY CERTIFICATE\nPhysics: 84\nChemistry: 82\nBiology: 92",
+                fill="black",
+                font=font,
+            )
+            jpg_path = os.path.join(tmpdir, "marksheet_pcb.jpg")
+            img_pcb.save(jpg_path, format="JPEG")
+            res_jpg = self.rag.parse_and_analyze_marksheet(jpg_path, interests=["Medicine"])
+            self.assertEqual(res_jpg["detected_stream"], "PCB")
+            self.assertAlmostEqual(res_jpg["detected_percentage"], 86.0, delta=1.0)
+            self.assertTrue(any("NEET" in r["exam"] for r in res_jpg["recommendations"]))
+
+            jpeg_path = os.path.join(tmpdir, "marksheet_pcb.jpeg")
+            img_pcb.save(jpeg_path, format="JPEG")
+            res_jpeg = self.rag.parse_and_analyze_marksheet(jpeg_path)
+            self.assertEqual(res_jpeg["detected_stream"], "PCB")
+
+            # 3. Blank image raises ValueError cleanly
+            blank_path = os.path.join(tmpdir, "blank.png")
+            Image.new("RGB", (400, 200), "white").save(blank_path, format="PNG")
+            with self.assertRaises(ValueError):
+                self.rag.parse_and_analyze_marksheet(blank_path)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,9 @@
 import sqlite3
 import os
 import hashlib
+import hmac
 import secrets
+import time
 import json
 import uuid
 from typing import Optional, List, Dict, Any
@@ -76,6 +78,21 @@ class DatabaseManager:
                     is_faq INTEGER DEFAULT 0,
                     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY(session_id) REFERENCES chat_sessions(id) ON DELETE CASCADE
+                );
+            """)
+
+            # Password reset verification codes table
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    email TEXT NOT NULL,
+                    code_hash TEXT NOT NULL,
+                    expires_at INTEGER NOT NULL,
+                    used INTEGER DEFAULT 0,
+                    attempts INTEGER DEFAULT 0,
+                    created_at INTEGER NOT NULL,
+                    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
                 );
             """)
             conn.commit()
@@ -189,6 +206,36 @@ class DatabaseManager:
             cursor.execute("UPDATE users SET profile_json = ? WHERE id = ?", (updated_json, user_id))
             conn.commit()
             return existing_profile
+
+    def clear_user_marksheet(self, user_id: int) -> Dict[str, Any]:
+        """Removes saved marksheet and extracted mark fields from a user's profile JSON."""
+        keys_to_remove = {
+            "stream",
+            "class12_marks",
+            "physics",
+            "chemistry",
+            "math",
+            "bio",
+            "marksheet_saved",
+            "marksheet_filename",
+            "marksheet_uploaded_at",
+            "marksheet_snippet",
+            "marksheet_text",
+            "recommendations",
+            "source_type",
+        }
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT profile_json FROM users WHERE id = ?", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise ValueError("User not found.")
+
+            existing_profile = json.loads(row["profile_json"]) if row["profile_json"] else {}
+            cleaned_profile = {k: v for k, v in existing_profile.items() if k not in keys_to_remove}
+            cursor.execute("UPDATE users SET profile_json = ? WHERE id = ?", (json.dumps(cleaned_profile), user_id))
+            conn.commit()
+            return cleaned_profile
 
     # -------------------------------------------------------------
     # Chat Session & History Methods (ChatGPT / Gemini style)
@@ -344,3 +391,117 @@ class DatabaseManager:
             cursor.execute("DELETE FROM chat_sessions WHERE id = ? AND user_id = ?", (session_id, user_id))
             conn.commit()
             return cursor.rowcount > 0
+
+    # -------------------------------------------------------------
+    # Password Reset Verification Code Methods
+    # -------------------------------------------------------------
+    def _hash_reset_code(self, email: str, code: str) -> str:
+        payload = f"{email.strip().lower()}:{code.strip()}".encode("utf-8")
+        return hashlib.sha256(payload).hexdigest()
+
+    def create_password_reset_code(self, email: str, ttl_seconds: int = 900) -> Optional[Dict[str, Any]]:
+        """Creates a one-time hashed 6-digit password reset code for an existing user."""
+        normalized_email = email.strip().lower()
+        now = int(time.time())
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT id, email, full_name FROM users WHERE email = ?", (normalized_email,))
+            user = cursor.fetchone()
+            if not user:
+                return None
+
+            # Invalidate any previously issued unused codes for this user
+            cursor.execute(
+                "UPDATE password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0",
+                (user["id"],)
+            )
+
+            code = f"{secrets.randbelow(1000000):06d}"
+            code_hash = self._hash_reset_code(normalized_email, code)
+            expires_at = now + ttl_seconds
+
+            cursor.execute("""
+                INSERT INTO password_reset_tokens (user_id, email, code_hash, expires_at, used, attempts, created_at)
+                VALUES (?, ?, ?, ?, 0, 0, ?)
+            """, (user["id"], normalized_email, code_hash, expires_at, now))
+            conn.commit()
+
+            return {
+                "user_id": user["id"],
+                "email": user["email"],
+                "full_name": user["full_name"],
+                "code": code,
+                "expires_in_minutes": max(1, ttl_seconds // 60)
+            }
+
+    def invalidate_reset_codes(self, email: str) -> None:
+        """Marks all unused reset codes for an email as used (e.g., if email delivery fails)."""
+        normalized_email = email.strip().lower()
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE password_reset_tokens SET used = 1 WHERE email = ? AND used = 0",
+                (normalized_email,)
+            )
+            conn.commit()
+
+    def reset_password_with_code(self, email: str, code: str, new_password: str, max_attempts: int = 5) -> bool:
+        """Verifies a one-time reset code, updates password hash, and invalidates active login tokens."""
+        normalized_email = email.strip().lower()
+        clean_code = (code or "").strip()
+
+        if not normalized_email or not clean_code:
+            raise ValueError("Email and verification code are required.")
+        if not new_password or len(new_password) < 6:
+            raise ValueError("New password must be at least 6 characters long.")
+
+        now = int(time.time())
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT * FROM password_reset_tokens
+                WHERE email = ? AND used = 0
+                ORDER BY id DESC
+                LIMIT 1
+            """, (normalized_email,))
+            token_row = cursor.fetchone()
+            if not token_row:
+                raise ValueError("Invalid or expired verification code. Please request a new code.")
+
+            if now > token_row["expires_at"]:
+                cursor.execute("UPDATE password_reset_tokens SET used = 1 WHERE id = ?", (token_row["id"],))
+                conn.commit()
+                raise ValueError("Verification code has expired. Please request a new code.")
+
+            if token_row["attempts"] >= max_attempts:
+                cursor.execute("UPDATE password_reset_tokens SET used = 1 WHERE id = ?", (token_row["id"],))
+                conn.commit()
+                raise ValueError("Too many invalid attempts. Please request a new verification code.")
+
+            expected_hash = token_row["code_hash"]
+            input_hash = self._hash_reset_code(normalized_email, clean_code)
+
+            if not hmac.compare_digest(expected_hash, input_hash):
+                new_attempts = token_row["attempts"] + 1
+                used_flag = 1 if new_attempts >= max_attempts else 0
+                cursor.execute(
+                    "UPDATE password_reset_tokens SET attempts = ?, used = ? WHERE id = ?",
+                    (new_attempts, used_flag, token_row["id"])
+                )
+                conn.commit()
+                if used_flag:
+                    raise ValueError("Too many invalid attempts. Please request a new verification code.")
+                raise ValueError("Invalid verification code. Please check your email and try again.")
+
+            # Valid code: update password with fresh salt and revoke existing session token
+            hashed_pwd, salt = self._hash_password(new_password)
+            cursor.execute(
+                "UPDATE users SET password_hash = ?, salt = ?, token = NULL WHERE id = ?",
+                (hashed_pwd, salt, token_row["user_id"])
+            )
+            cursor.execute(
+                "UPDATE password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0",
+                (token_row["user_id"],)
+            )
+            conn.commit()
+            return True

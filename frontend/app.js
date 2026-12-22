@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
             examPrompt: "I Know Which Entrance Exam I Want to Pursue",
             examDescription: "If you have already decided on an entrance exam, select it from the dropdown list below to view the explainer video briefing and ask any queries to the AI assistant.",
             guidancePrompt: "Help Me Choose the Right Entrance Exam & Career Path",
-            guidanceDescription: "Not sure which entrance exam suits your academic background and interests? Upload your marksheet or fill in your subject marks below so our AI Assistant can analyze your profile and recommend suitable entrance exams.",
+            guidanceDescription: "Not sure which entrance exam suits your academic background and interests? Upload your marksheet (PDF, TXT, or Image: JPG/JPEG/PNG) or fill in your subject marks below so our AI Assistant can analyze your profile and recommend suitable entrance exams.",
             uploadProfile: "1. Upload Marksheet or Enter Profile", recommendations: "2. AI Entrance Recommendations",
             assistant: "Sree", askAbout: "Ask Queries About", send: "Send", listen: "Listen", you: "You",
             askSreeNav: "Ask Sree AI (Type / Voice)",
@@ -41,7 +41,38 @@ document.addEventListener("DOMContentLoaded", () => {
             noMicRequired: "Microphone NOT required",
             typing: exam => `Searching ingested brochures for ${exam || "exam"}...`,
             greeting: exam => `Have further questions after reviewing the video briefing for ${exam}? Ask Sree anything about eligibility criteria, subject weightage, seat allocation, or rank calculation!`,
-            languageName: "English"
+            languageName: "English",
+            liveNewsHeading: "Live Exam News",
+            liveNewsSubheading: "Upcoming 2027 entrance circulars & deadlines.",
+            liveWireBadge: "LIVE WIRE",
+            tabFeed: "Feed",
+            tabCalendar: "Calendar",
+            tabSync: "Sync",
+            chipAll: "All",
+            urgentDeadlinesActive: count => `<strong>${count}</strong> Urgent Deadlines Active`,
+            allUpdatesVerified: "All Official Updates Verified",
+            liveWireActiveCount: total => `Live Wire Active (${total} Updates)`,
+            officialPortal: "Official Portal",
+            forParents: "For Parents:",
+            parentAdvisoryAction: "Parent Advisory Action:",
+            daysLeft: days => `${days} Days Left`,
+            deadlineLabel: "Deadline: ",
+            closesToday: "Closes Today!",
+            concluded: "Concluded",
+            urgentFlag: "URGENT",
+            liveWireTag: "Live Wire",
+            officialBroadcastTag: "Official Broadcast",
+            noNewsFound: filter => `No announcements currently found for ${filter}.`,
+            noCalendarFound: "No upcoming scheduled exam dates in knowledge base.",
+            daysRemaining: days => `${days} days remaining`,
+            dueToday: "Due Today!",
+            portalShort: "Portal",
+            cat_Registration: "Registration",
+            cat_ExamDate: "Exam Date",
+            cat_AdmitCard: "Admit Card",
+            cat_Results: "Results",
+            cat_Counseling: "Counseling",
+            cat_General: "General"
         },
         "hi-IN": {
             portalSubtitle: "कक्षा 12 के बाद AI करियर मार्गदर्शन और प्रवेश परीक्षा सहायक",
@@ -68,7 +99,38 @@ document.addEventListener("DOMContentLoaded", () => {
             noMicRequired: "माइक की आवश्यकता नहीं है",
             typing: exam => `${exam || "परीक्षा"} के आधिकारिक ब्रोशर खोजे जा रहे हैं...`,
             greeting: exam => `${exam} के बारे में और प्रश्न हैं? Sree से पात्रता, विषय भार, सीट आवंटन या रैंक गणना के बारे में पूछें!`,
-            languageName: "हिंदी"
+            languageName: "हिंदी",
+            liveNewsHeading: "लाइव परीक्षा समाचार",
+            liveNewsSubheading: "आगामी 2027 प्रवेश अधिसूचनाएं और अंतिम तिथियां।",
+            liveWireBadge: "लाइव वायर",
+            tabFeed: "समाचार",
+            tabCalendar: "कैलेंडर",
+            tabSync: "रिफ्रेश",
+            chipAll: "सभी",
+            urgentDeadlinesActive: count => `<strong>${count}</strong> महत्वपूर्ण समय-सीमाएं सक्रिय`,
+            allUpdatesVerified: "सभी आधिकारिक अपडेट सत्यापित",
+            liveWireActiveCount: total => `लाइव वायर सक्रिय (${total} अपडेट)`,
+            officialPortal: "आधिकारिक पोर्टल",
+            forParents: "अभिभावकों के लिए:",
+            parentAdvisoryAction: "अभिभावक परामर्श कार्रवाई:",
+            daysLeft: days => `${days} दिन शेष`,
+            deadlineLabel: "अंतिम तिथि: ",
+            closesToday: "आज समाप्त हो रहा है!",
+            concluded: "समाप्त",
+            urgentFlag: "अति आवश्यक",
+            liveWireTag: "लाइव वायर",
+            officialBroadcastTag: "आधिकारिक प्रसारण",
+            noNewsFound: filter => `${filter} के लिए वर्तमान में कोई अधिसूचना नहीं मिली।`,
+            noCalendarFound: "ज्ञानकोश में कोई आगामी निर्धारित परीक्षा तिथि नहीं है।",
+            daysRemaining: days => `${days} दिन शेष`,
+            dueToday: "आज ही समाप्त!",
+            portalShort: "पोर्टल",
+            cat_Registration: "पंजीकरण",
+            cat_ExamDate: "परीक्षा तिथि",
+            cat_AdmitCard: "प्रवेश पत्र",
+            cat_Results: "परिणाम",
+            cat_Counseling: "काउंसलिंग",
+            cat_General: "सामान्य"
         },
         "ml-IN": {
             portalSubtitle: "പ്ലസ് ടുവിന് ശേഷമുള്ള AI കരിയര്‍ മാര്‍ഗ്ഗനിര്‍ദ്ദേശവും പ്രവേശന പരീക്ഷാ സഹായിയും",
@@ -95,7 +157,38 @@ document.addEventListener("DOMContentLoaded", () => {
             noMicRequired: "മൈക്രോഫോൺ ആവശ്യമില്ല",
             typing: exam => `${exam || "പരീക്ഷ"}യുടെ ഔദ്യോഗിക ബ്രോഷറുകള്‍ തിരയുന്നു...`,
             greeting: exam => `${exam}യെക്കുറിച്ച് കൂടുതല്‍ ചോദ്യങ്ങളുണ്ടോ? യോഗ്യത, സീറ്റ് അലോട്ട്മെന്റ്, റാങ്ക് കണക്കാക്കല്‍ എന്നിവ Sree-യോട് ചോദിക്കാം!`,
-            languageName: "മലയാളം"
+            languageName: "മലയാളം",
+            liveNewsHeading: "ലൈവ് പരീക്ഷാ വാർത്തകൾ",
+            liveNewsSubheading: "വരാനിരിക്കുന്ന 2027 പ്രവേശന വിജ്ഞാപനങ്ങളും അവസാന തീയതികളും.",
+            liveWireBadge: "തത്സമയം",
+            tabFeed: "വാർത്തകൾ",
+            tabCalendar: "കലണ്ടർ",
+            tabSync: "പുതുക്കുക",
+            chipAll: "എല്ലാം",
+            urgentDeadlinesActive: count => `<strong>${count}</strong> അടിയന്തര തീയതികൾ സജീവം`,
+            allUpdatesVerified: "എല്ലാ ഔദ്യോഗിക വിവരങ്ങളും സ്ഥിരീകരിച്ചു",
+            liveWireActiveCount: total => `ലൈവ് വയർ സജീവം (${total} അപ്‌ഡേറ്റുകൾ)`,
+            officialPortal: "ഔദ്യോഗിക പോർട്ടൽ",
+            forParents: "മാതാപിതാക്കൾക്കായി:",
+            parentAdvisoryAction: "മാതാപിതാക്കൾ ശ്രദ്ധിക്കേണ്ട നടപടി:",
+            daysLeft: days => `${days} ദിവസം ബാക്കി`,
+            deadlineLabel: "അവസാന തീയതി: ",
+            closesToday: "ഇന്ന് അവസാനിക്കുന്നു!",
+            concluded: "പൂർത്തിയായി",
+            urgentFlag: "അടിയന്തരം",
+            liveWireTag: "തത്സമയം",
+            officialBroadcastTag: "ഔദ്യോഗിക അറിയിപ്പ്",
+            noNewsFound: filter => `${filter} പരീക്ഷയെക്കുറിച്ചുള്ള അറിയിപ്പുകൾ നിലവിൽ ലഭ്യമല്ല.`,
+            noCalendarFound: "ഷെഡ്യൂൾ ചെയ്ത പരീക്ഷാ തീയതികൾ നിലവിൽ ലഭ്യമല്ല.",
+            daysRemaining: days => `${days} ദിവസം ബാക്കി`,
+            dueToday: "ഇന്ന് അവസാനിക്കുന്നു!",
+            portalShort: "പോർട്ടൽ",
+            cat_Registration: "രജിസ്ട്രേഷൻ",
+            cat_ExamDate: "പരീക്ഷാ തീയതി",
+            cat_AdmitCard: "അഡ്മിറ്റ് കാർഡ്",
+            cat_Results: "ഫലം",
+            cat_Counseling: "കൗൺസിലിംഗ്",
+            cat_General: "പൊതുവിവരം"
         },
         "ta-IN": {
             portalSubtitle: "12ஆம் வகுப்புக்குப் பிறகு AI தொழில் வழிகாட்டி மற்றும் நுழைவுத் தேர்வு உதவி",
@@ -122,7 +215,38 @@ document.addEventListener("DOMContentLoaded", () => {
             noMicRequired: "மைக்ரோஃபோன் தேவையில்லை",
             typing: exam => `${exam || "தேர்வு"} அதிகாரப்பூர்வ விளக்கங்கள் தேடப்படுகின்றன...`,
             greeting: exam => `${exam} பற்றி மேலும் கேள்விகள் உள்ளதா? Sree-யிடம் தகுதி, இட ஒதுக்கீடு அல்லது தரவரிசை பற்றி கேளுங்கள்!`,
-            languageName: "தமிழ்"
+            languageName: "தமிழ்",
+            liveNewsHeading: "நேரடி தேர்வு செய்திகள்",
+            liveNewsSubheading: "வரவிருக்கும் 2027 நுழைவுத் தேர்வு சுற்றறிக்கைகள் & காலக்கெடு.",
+            liveWireBadge: "நேரலை",
+            tabFeed: "செய்திகள்",
+            tabCalendar: "நாட்காட்டி",
+            tabSync: "புதுப்பி",
+            chipAll: "அனைத்தும்",
+            urgentDeadlinesActive: count => `<strong>${count}</strong> அவசர காலக்கெடு செயல்பாட்டில்`,
+            allUpdatesVerified: "அனைத்து அதிகாரப்பூர்வ புதுப்பிப்புகளும் சரிபார்க்கப்பட்டன",
+            liveWireActiveCount: total => `நேரலை செயல்பாட்டில் (${total} புதுப்பிப்புகள்)`,
+            officialPortal: "அதிகாரப்பூர்வ தளம்",
+            forParents: "பெற்றோருக்கு:",
+            parentAdvisoryAction: "பெற்றோர் கவனத்திற்குரிய செயல்பாடு:",
+            daysLeft: days => `${days} நாட்கள் மீதமுள்ளன`,
+            deadlineLabel: "காலக்கெடு: ",
+            closesToday: "இன்று முடிவடைகிறது!",
+            concluded: "முடிந்தது",
+            urgentFlag: "அவசரம்",
+            liveWireTag: "நேரலை",
+            officialBroadcastTag: "அதிகாரப்பூர்வ அறிவிப்பு",
+            noNewsFound: filter => `${filter} குறித்த அறிவிப்புகள் எதுவும் தற்போது இல்லை.`,
+            noCalendarFound: "வரவிருக்கும் திட்டமிடப்பட்ட தேர்வு தேதிகள் இல்லை.",
+            daysRemaining: days => `${days} நாட்கள் மீதம்`,
+            dueToday: "இன்றே கடைசி!",
+            portalShort: "தளம்",
+            cat_Registration: "பதிவு",
+            cat_ExamDate: "தேர்வு தேதி",
+            cat_AdmitCard: "நுழைவுச் சீட்டு",
+            cat_Results: "முடிவுகள்",
+            cat_Counseling: "கலந்தாய்வு",
+            cat_General: "பொதுவானவை"
         },
         "te-IN": {
             portalSubtitle: "12వ తరగతి తర్వాత AI కెరీర్ మార్గదర్శకం మరియు ప్రవేశ పరీక్ష సహాయకుడు",
@@ -149,7 +273,38 @@ document.addEventListener("DOMContentLoaded", () => {
             noMicRequired: "మైక్రోఫోన్ అవసరం లేదు",
             typing: exam => `${exam || "పరీక్ష"} అధికారిక బ్రోచర్లను వెతుకుతున్నాము...`,
             greeting: exam => `${exam} గురించి మరిన్ని ప్రశ్నలు ఉన్నాయా? Sreeని అర్హత, సీట్ల కేటాయింపు లేదా ర్యాంక్ గురించి అడగండి!`,
-            languageName: "తెలుగు"
+            languageName: "తెలుగు",
+            liveNewsHeading: "లైవ్ పరీక్ష వార్తలు",
+            liveNewsSubheading: "రాబోయే 2027 ప్రవేశ పరీక్షల సర్క్యులర్లు మరియు గడువులు.",
+            liveWireBadge: "లైవ్ అప్‌డేట్",
+            tabFeed: "వార్తలు",
+            tabCalendar: "క్యాలెండర్",
+            tabSync: "రిఫ్రెష్",
+            chipAll: "అన్నీ",
+            urgentDeadlinesActive: count => `<strong>${count}</strong> అత్యవసర గడువులు చురుకుగా ఉన్నాయి`,
+            allUpdatesVerified: "అన్ని అధికారిక నవీకరణలు ధృవీకరించబడ్డాయి",
+            liveWireActiveCount: total => `లైవ్ వైర్ యాక్టివ్ (${total} అప్‌డేట్లు)`,
+            officialPortal: "అధికారిక పోర్టల్",
+            forParents: "తల్లిదండ్రులకు:",
+            parentAdvisoryAction: "తల్లిదండ్రుల మార్గదర్శక చర్య:",
+            daysLeft: days => `${days} రోజులు మిగిలి ఉన్నాయి`,
+            deadlineLabel: "గడువు: ",
+            closesToday: "ఈరోజే ముగుస్తుంది!",
+            concluded: "పూర్తయింది",
+            urgentFlag: "అత్యవసరం",
+            liveWireTag: "లైవ్ వైర్",
+            officialBroadcastTag: "అధికారిక ప్రకటన",
+            noNewsFound: filter => `${filter} కోసం ప్రస్తుతం ఎటువంటి ప్రకటనలు లేవు.`,
+            noCalendarFound: "షెడ్యూల్ చేయబడిన రాబోయే పరీక్ష తేదీలు లేవు.",
+            daysRemaining: days => `${days} రోజులు మిగిలి ఉన్నాయి`,
+            dueToday: "ఈరోజే గడువు!",
+            portalShort: "పోర్టల్",
+            cat_Registration: "రిజిస్ట్రేషన్",
+            cat_ExamDate: "పరీక్ష తేదీ",
+            cat_AdmitCard: "హాల్ టికెట్",
+            cat_Results: "ఫలితాలు",
+            cat_Counseling: "కౌన్సెలింగ్",
+            cat_General: "సాధారణ"
         }
     };
 
@@ -185,6 +340,22 @@ document.addEventListener("DOMContentLoaded", () => {
         if (welcomeHeading && currentUserRole) welcomeHeading.textContent = t("welcome", currentUserRole);
         if (currentLangLabel) currentLangLabel.textContent = t("languageName");
         document.documentElement.lang = currentLanguage;
+
+        // Localize Live Exam News & Calendar Header and Controls
+        const newsHeading = document.getElementById("newsMainHeadingText");
+        if (newsHeading) newsHeading.textContent = t("liveNewsHeading");
+        const newsSubheading = document.getElementById("newsMainSubheadingText");
+        if (newsSubheading) newsSubheading.textContent = t("liveNewsSubheading");
+        const liveStatusPill = document.getElementById("liveStatusPillText");
+        if (liveStatusPill) liveStatusPill.textContent = t("liveWireBadge");
+        const tabNewsFeedSpan = document.getElementById("tabNewsFeedText");
+        if (tabNewsFeedSpan) tabNewsFeedSpan.textContent = t("tabFeed");
+        const tabExamCalendarSpan = document.getElementById("tabExamCalendarText");
+        if (tabExamCalendarSpan) tabExamCalendarSpan.textContent = t("tabCalendar");
+        const tabSyncSpan = document.getElementById("tabSyncText");
+        if (tabSyncSpan) tabSyncSpan.textContent = t("tabSync");
+        const chipAllSpan = document.getElementById("chipAllText");
+        if (chipAllSpan) chipAllSpan.textContent = t("chipAll");
     }
 
     // Exam Summaries Catalog for Briefings
@@ -317,8 +488,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const goToExamBtn = document.getElementById("goToExamBtn");
 
     // Pathway 2 Elements (Undecided Marksheet Analyzer)
+    const savedMarksheetBanner = document.getElementById("savedMarksheetBanner");
+    const guestMarksheetNotice = document.getElementById("guestMarksheetNotice");
     const marksheetDropZone = document.getElementById("marksheetDropZone");
     const marksheetFileInput = document.getElementById("marksheetFileInput");
+    const marksheetImagePreview = document.getElementById("marksheetImagePreview");
     const marksheetUploadStatus = document.getElementById("marksheetUploadStatus");
     const landingAnalyzerForm = document.getElementById("landingAnalyzerForm");
     const landingAnalyzerOutput = document.getElementById("landingAnalyzerOutput");
@@ -422,6 +596,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const registerUserForm = document.getElementById("registerUserForm");
     const loginStatusMessage = document.getElementById("loginStatusMessage");
     const registerStatusMessage = document.getElementById("registerStatusMessage");
+    const authForgotForm = document.getElementById("authForgotForm");
+    const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+    const backToLoginFromForgotBtn = document.getElementById("backToLoginFromForgotBtn");
+    const forgotRequestForm = document.getElementById("forgotRequestForm");
+    const forgotResetForm = document.getElementById("forgotResetForm");
+    const forgotEmailInput = document.getElementById("forgotEmail");
+    const resetCodeInput = document.getElementById("resetCodeInput");
+    const resetNewPasswordInput = document.getElementById("resetNewPassword");
+    const resetConfirmPasswordInput = document.getElementById("resetConfirmPassword");
+    const resendResetCodeBtn = document.getElementById("resendResetCodeBtn");
+    const forgotStatusMessage = document.getElementById("forgotStatusMessage");
+    let pendingResetEmail = "";
 
     // History Sidebar Elements
     const chatHistorySidebar = document.getElementById("chatHistorySidebar");
@@ -442,7 +628,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function switchAuthTab(tab) {
         [tabAuthLogin, tabAuthRegister, tabAuthGuest].forEach(t => t.classList.remove("active"));
-        [authLoginForm, authRegisterForm, authGuestForm].forEach(f => f.classList.add("hidden"));
+        [authLoginForm, authRegisterForm, authGuestForm, authForgotForm].forEach(f => {
+            if (f) f.classList.add("hidden");
+        });
 
         if (tab === "login") {
             tabAuthLogin.classList.add("active");
@@ -453,6 +641,9 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (tab === "guest") {
             tabAuthGuest.classList.add("active");
             authGuestForm.classList.remove("hidden");
+        } else if (tab === "forgot" && authForgotForm) {
+            tabAuthLogin.classList.add("active");
+            authForgotForm.classList.remove("hidden");
         }
     }
 
@@ -523,6 +714,124 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Forgot Password & Email Confirmation Handlers
+    async function requestPasswordResetCode(email) {
+        showAuthStatus(forgotStatusMessage, "Sending 6-digit verification code to your email...", "info");
+        try {
+            const res = await fetch("/api/auth/forgot-password", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email })
+            });
+            const data = await res.json();
+            if (reqVersion !== voiceQueryVersion) return;
+            if (res.ok) {
+                pendingResetEmail = email;
+                if (data.email_configured === false) {
+                    showAuthStatus(forgotStatusMessage, data.message || "Email delivery is not configured on this server yet.", "error");
+                    if (forgotResetForm) forgotResetForm.classList.add("hidden");
+                } else {
+                    showAuthStatus(forgotStatusMessage, data.message || "Verification code sent! Check your email inbox.", "success");
+                    if (forgotResetForm) forgotResetForm.classList.remove("hidden");
+                    if (resetCodeInput) resetCodeInput.focus();
+                }
+            } else {
+                showAuthStatus(forgotStatusMessage, data.detail || "Unable to send verification code.", "error");
+            }
+        } catch (err) {
+            showAuthStatus(forgotStatusMessage, "Server connection error. Please try again.", "error");
+        }
+    }
+
+    if (forgotPasswordBtn) {
+        forgotPasswordBtn.addEventListener("click", () => {
+            const currentEmail = (document.getElementById("loginEmail")?.value || "").trim();
+            if (forgotEmailInput) forgotEmailInput.value = currentEmail;
+            if (resetCodeInput) resetCodeInput.value = "";
+            if (resetNewPasswordInput) resetNewPasswordInput.value = "";
+            if (resetConfirmPasswordInput) resetConfirmPasswordInput.value = "";
+            if (forgotResetForm) forgotResetForm.classList.add("hidden");
+            if (forgotStatusMessage) forgotStatusMessage.classList.add("hidden");
+            switchAuthTab("forgot");
+            if (forgotEmailInput) forgotEmailInput.focus();
+        });
+    }
+
+    if (backToLoginFromForgotBtn) {
+        backToLoginFromForgotBtn.addEventListener("click", () => {
+            if (forgotStatusMessage) forgotStatusMessage.classList.add("hidden");
+            switchAuthTab("login");
+        });
+    }
+
+    if (forgotRequestForm) {
+        forgotRequestForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = (forgotEmailInput?.value || "").trim();
+            if (!email) {
+                showAuthStatus(forgotStatusMessage, "Please enter your registered email address.", "error");
+                return;
+            }
+            await requestPasswordResetCode(email);
+        });
+    }
+
+    if (resendResetCodeBtn) {
+        resendResetCodeBtn.addEventListener("click", async () => {
+            const email = (forgotEmailInput?.value || pendingResetEmail || "").trim();
+            if (!email) {
+                showAuthStatus(forgotStatusMessage, "Please enter your registered email address first.", "error");
+                return;
+            }
+            await requestPasswordResetCode(email);
+        });
+    }
+
+    if (forgotResetForm) {
+        forgotResetForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = (forgotEmailInput?.value || pendingResetEmail || "").trim();
+            const code = (resetCodeInput?.value || "").trim();
+            const newPassword = resetNewPasswordInput?.value || "";
+            const confirmPassword = resetConfirmPasswordInput?.value || "";
+
+            if (newPassword.length < 6) {
+                showAuthStatus(forgotStatusMessage, "New password must be at least 6 characters long.", "error");
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showAuthStatus(forgotStatusMessage, "Passwords do not match. Please re-enter them.", "error");
+                return;
+            }
+
+            showAuthStatus(forgotStatusMessage, "Verifying code and updating password...", "info");
+            try {
+                const res = await fetch("/api/auth/reset-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: email,
+                        code: code,
+                        new_password: newPassword
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const loginEmailEl = document.getElementById("loginEmail");
+                    const loginPwdEl = document.getElementById("loginPassword");
+                    if (loginEmailEl) loginEmailEl.value = email;
+                    if (loginPwdEl) loginPwdEl.value = "";
+                    switchAuthTab("login");
+                    showAuthStatus(loginStatusMessage, data.message || "Password updated! You can now log in.", "success");
+                } else {
+                    showAuthStatus(forgotStatusMessage, data.detail || "Could not reset password.", "error");
+                }
+            } catch (err) {
+                showAuthStatus(forgotStatusMessage, "Server connection error. Please try again.", "error");
+            }
+        });
+    }
+
     function showAuthStatus(element, message, type) {
         if (!element) return;
         element.textContent = message;
@@ -571,6 +880,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Fetch User Saved Topics & History
         fetchUserSessions();
+
+        // Restore saved marksheet extracted marks & recommendations for this profile
+        renderSavedMarksheetState(user.profile || {});
+
+        // Restore saved college predictor preference list
+        restoreUserCollegePreferences(user.profile || {});
 
         if (autoNavigate) {
             switchScreen(landingScreen);
@@ -624,6 +939,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (sidebarUserRole) sidebarUserRole.textContent = `${role} Mode (Not saved)`;
         if (sidebarAvatarCircle) sidebarAvatarCircle.textContent = "G";
 
+        renderSavedMarksheetState(null);
+        resetCollegePredictorState();
+
         if (role === "Admin") {
             adminPanelBtn.classList.remove("hidden");
             fetchDBStats();
@@ -645,6 +963,8 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.removeItem("entrance_sahaayi_token");
         document.body.classList.remove("admin-mode");
         if (historyTopicsList) historyTopicsList.innerHTML = `<div class="empty-history-text">Log in to save and resume your conversation topics across sessions.</div>`;
+        renderSavedMarksheetState(null);
+        resetCollegePredictorState();
         switchScreen(loginScreen);
     });
 
@@ -974,6 +1294,20 @@ document.addEventListener("DOMContentLoaded", () => {
     // -------------------------------------------------------------
     if (marksheetDropZone) {
         marksheetDropZone.addEventListener("click", () => marksheetFileInput.click());
+        marksheetDropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            marksheetDropZone.classList.add("drag-over");
+        });
+        marksheetDropZone.addEventListener("dragleave", () => {
+            marksheetDropZone.classList.remove("drag-over");
+        });
+        marksheetDropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            marksheetDropZone.classList.remove("drag-over");
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                uploadMarksheetFile(e.dataTransfer.files[0]);
+            }
+        });
     }
 
     if (marksheetFileInput) {
@@ -984,8 +1318,172 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function escapeHtmlText(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function resetAnalyzerOutputPlaceholder() {
+        if (!landingAnalyzerOutput) return;
+        landingAnalyzerOutput.innerHTML = `
+            <div class="empty-state-box">
+                <i class="fa-solid fa-graduation-cap empty-icon"></i>
+                <p>Upload your marksheet or submit your marks on the left to receive AI-evaluated entrance recommendations grounded in official brochures.</p>
+            </div>
+        `;
+    }
+
+    function renderSavedMarksheetState(profile) {
+        if (marksheetImagePreview) {
+            marksheetImagePreview.classList.add("hidden");
+            marksheetImagePreview.innerHTML = "";
+        }
+        if (marksheetUploadStatus) marksheetUploadStatus.innerHTML = "";
+
+        if (!currentUser || !authToken) {
+            if (savedMarksheetBanner) {
+                savedMarksheetBanner.classList.add("hidden");
+                savedMarksheetBanner.innerHTML = "";
+            }
+            if (guestMarksheetNotice) {
+                guestMarksheetNotice.classList.remove("hidden");
+            }
+            resetAnalyzerOutputPlaceholder();
+            return;
+        }
+
+        if (guestMarksheetNotice) {
+            guestMarksheetNotice.classList.add("hidden");
+        }
+
+        const hasMarks = profile && (profile.marksheet_saved || profile.class12_marks !== undefined && profile.class12_marks !== null || profile.stream);
+        if (!hasMarks) {
+            if (savedMarksheetBanner) {
+                savedMarksheetBanner.classList.add("hidden");
+                savedMarksheetBanner.innerHTML = "";
+            }
+            resetAnalyzerOutputPlaceholder();
+            return;
+        }
+
+        // Pre-fill manual form fields from saved profile for convenience
+        const streamEl = document.getElementById("anStream");
+        const marksEl = document.getElementById("anClass12");
+        const phyMathEl = document.getElementById("anMathPhysics");
+        const bioEl = document.getElementById("anBio");
+        const interestsEl = document.getElementById("anInterests");
+        const budgetEl = document.getElementById("anBudget");
+
+        if (streamEl && profile.stream) streamEl.value = profile.stream;
+        if (marksEl && profile.class12_marks !== undefined && profile.class12_marks !== null) marksEl.value = profile.class12_marks;
+        if (phyMathEl && (profile.physics || profile.math)) phyMathEl.value = profile.physics || profile.math;
+        if (bioEl && profile.bio) bioEl.value = profile.bio;
+        if (interestsEl && Array.isArray(profile.interests)) interestsEl.value = profile.interests.join(", ");
+        if (budgetEl && profile.budget) budgetEl.value = profile.budget;
+
+        if (savedMarksheetBanner) {
+            const subjectBits = [];
+            if (profile.physics !== null && profile.physics !== undefined && profile.physics !== 0) subjectBits.push(`Phy: ${escapeHtmlText(profile.physics)}%`);
+            if (profile.chemistry !== null && profile.chemistry !== undefined && profile.chemistry !== 0) subjectBits.push(`Chem: ${escapeHtmlText(profile.chemistry)}%`);
+            if (profile.math !== null && profile.math !== undefined && profile.math !== 0) subjectBits.push(`Math: ${escapeHtmlText(profile.math)}%`);
+            if (profile.bio !== null && profile.bio !== undefined && profile.bio !== 0) subjectBits.push(`Bio: ${escapeHtmlText(profile.bio)}%`);
+
+            const sourceLabel = profile.marksheet_filename ? escapeHtmlText(profile.marksheet_filename) : "Saved Profile";
+            const uploadedDate = profile.marksheet_uploaded_at ? new Date(profile.marksheet_uploaded_at).toLocaleDateString() : "";
+
+            savedMarksheetBanner.innerHTML = `
+                <div class="saved-marksheet-header">
+                    <span><i class="fa-solid fa-bookmark"></i> Saved Marksheet in Profile</span>
+                    <button type="button" id="clearSavedMarksheetBtn" class="btn-clear-marksheet"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                </div>
+                <div class="saved-marksheet-meta">
+                    <span><strong>Source:</strong> ${sourceLabel}</span>
+                    ${profile.stream ? `<span><strong>Stream:</strong> ${escapeHtmlText(profile.stream)}</span>` : ""}
+                    ${profile.class12_marks !== null && profile.class12_marks !== undefined ? `<span><strong>Overall:</strong> ${escapeHtmlText(profile.class12_marks)}%</span>` : ""}
+                    ${subjectBits.length ? `<span><strong>Subjects:</strong> ${subjectBits.join(", ")}</span>` : ""}
+                    ${uploadedDate ? `<span><strong>Updated:</strong> ${escapeHtmlText(uploadedDate)}</span>` : ""}
+                </div>
+                <div class="saved-marksheet-note"><i class="fa-solid fa-shield-halved"></i> Only extracted marks & text are saved (raw file is deleted immediately). Sree AI uses this in your follow-up chats.</div>
+            `;
+            savedMarksheetBanner.classList.remove("hidden");
+
+            const clearBtn = document.getElementById("clearSavedMarksheetBtn");
+            if (clearBtn) {
+                clearBtn.addEventListener("click", clearSavedMarksheet);
+            }
+        }
+
+        if (Array.isArray(profile.recommendations) && profile.recommendations.length > 0) {
+            renderAnalyzerResults({
+                student_summary: {
+                    stream: profile.stream || "N/A",
+                    class12_marks: profile.class12_marks !== null && profile.class12_marks !== undefined ? `${profile.class12_marks}%` : "N/A",
+                    top_interests: profile.interests || [],
+                    budget_tier: profile.budget || "Govt / Merit"
+                },
+                recommendations: profile.recommendations,
+                extracted_snippet: profile.marksheet_snippet || "",
+                guidance_note: "Restored from your saved profile. Sree AI can reference these extracted marks and text in your conversations."
+            });
+        }
+    }
+
+    async function clearSavedMarksheet() {
+        if (!authToken) return;
+        try {
+            const res = await fetch("/api/profile/marksheet", {
+                method: "DELETE",
+                headers: { "X-User-Token": authToken }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (currentUser) currentUser.profile = data.profile || {};
+                renderSavedMarksheetState(data.profile || {});
+                if (marksheetUploadStatus) {
+                    marksheetUploadStatus.innerHTML = `<span style="color:#93c5fd;"><i class="fa-solid fa-circle-info"></i> Saved marksheet data cleared from your profile.</span>`;
+                }
+            }
+        } catch (err) {
+            if (marksheetUploadStatus) {
+                marksheetUploadStatus.innerHTML = `<span style="color:#ef4444;">Could not clear saved marksheet data.</span>`;
+            }
+        }
+    }
+
     async function uploadMarksheetFile(file) {
-        marksheetUploadStatus.innerHTML = `<span style="color:#93c5fd;"><i class="fa-solid fa-spinner fa-spin"></i> Parsing '${file.name}'...</span>`;
+        const lowerName = (file.name || "").toLowerCase();
+        const isImage = /\.(jpg|jpeg|png)$/.test(lowerName);
+        const isSupported = /\.(pdf|txt|md|jpg|jpeg|png)$/.test(lowerName);
+
+        if (!isSupported) {
+            marksheetUploadStatus.innerHTML = `<span style="color:#ef4444;">Unsupported file type. Please upload PDF, TXT, MD, JPG, JPEG, or PNG.</span>`;
+            if (marksheetImagePreview) {
+                marksheetImagePreview.classList.add("hidden");
+                marksheetImagePreview.innerHTML = "";
+            }
+            return;
+        }
+
+        if (marksheetImagePreview) {
+            if (isImage) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    marksheetImagePreview.innerHTML = `<img src="${ev.target.result}" alt="Marksheet Preview"><div><strong>${escapeHtmlText(file.name)}</strong><div style="opacity:0.75;">Image marksheet ready for OCR extraction</div></div>`;
+                    marksheetImagePreview.classList.remove("hidden");
+                };
+                reader.readAsDataURL(file);
+            } else {
+                marksheetImagePreview.classList.add("hidden");
+                marksheetImagePreview.innerHTML = "";
+            }
+        }
+
+        const actionLabel = isImage ? `Reading marksheet image '${escapeHtmlText(file.name)}' via OCR...` : `Parsing '${escapeHtmlText(file.name)}'...`;
+        marksheetUploadStatus.innerHTML = `<span style="color:#93c5fd;"><i class="fa-solid fa-spinner fa-spin"></i> ${actionLabel}</span>`;
         landingAnalyzerOutput.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Analyzing uploaded marksheet against official entrance brochures...</div>`;
 
         const formData = new FormData();
@@ -993,19 +1491,30 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("interests", document.getElementById("anInterests").value || "");
         formData.append("budget", document.getElementById("anBudget").value || "Govt / Merit");
 
+        const headers = {};
+        if (authToken) headers["X-User-Token"] = authToken;
+
         try {
             const res = await fetch("/api/upload-marksheet", {
                 method: "POST",
+                headers: headers,
                 body: formData
             });
 
             const data = await res.json();
+            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
-                marksheetUploadStatus.innerHTML = `<span style="color:#00d26a;"><i class="fa-solid fa-check-circle"></i> Marksheet Parsed Successfully!</span>`;
+                if (data.saved_to_profile && data.profile && currentUser) {
+                    currentUser.profile = data.profile;
+                    renderSavedMarksheetState(data.profile);
+                    marksheetUploadStatus.innerHTML = `<span style="color:#00d26a;"><i class="fa-solid fa-check-circle"></i> Marksheet ${isImage ? 'Scanned & ' : ''}Saved to Profile (extracted marks & text only — raw file deleted).</span>`;
+                } else {
+                    marksheetUploadStatus.innerHTML = `<span style="color:#00d26a;"><i class="fa-solid fa-check-circle"></i> Marksheet ${isImage ? 'Scanned & ' : ''}Analyzed (Guest mode: not stored).</span>`;
+                }
                 renderAnalyzerResults(data);
             } else {
-                marksheetUploadStatus.innerHTML = `<span style="color:#ef4444;">${data.detail || 'Error uploading marksheet.'}</span>`;
-                landingAnalyzerOutput.innerHTML = `<span style="color:#ef4444;">Error processing marksheet.</span>`;
+                marksheetUploadStatus.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || 'Error uploading marksheet.')}</span>`;
+                landingAnalyzerOutput.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || 'Error processing marksheet.')}</span>`;
             }
         } catch (err) {
             marksheetUploadStatus.innerHTML = `<span style="color:#ef4444;">Upload network error.</span>`;
@@ -1026,10 +1535,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         landingAnalyzerOutput.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Analyzing profile against official brochures...</div>`;
 
+        const headers = { "Content-Type": "application/json" };
+        if (authToken) headers["X-User-Token"] = authToken;
+
         try {
             const res = await fetch("/api/analyze-profile", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: headers,
                 body: JSON.stringify({
                     stream: stream,
                     class12_marks: marks,
@@ -1042,7 +1554,12 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const data = await res.json();
+            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
+                if (data.saved_to_profile && data.profile && currentUser) {
+                    currentUser.profile = data.profile;
+                    renderSavedMarksheetState(data.profile);
+                }
                 renderAnalyzerResults(data);
             } else {
                 landingAnalyzerOutput.innerHTML = `<span style="color:#ef4444;">Error generating recommendation report.</span>`;
@@ -1056,7 +1573,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const recs = data.recommendations || [];
         let snippetHtml = data.extracted_snippet ? `
             <div class="snippet-banner">
-                <i class="fa-solid fa-file-text"></i> <strong>Extracted Marksheet Text:</strong> "${data.extracted_snippet}"
+                <i class="fa-solid fa-file-text"></i> <strong>Extracted Marksheet Text:</strong> "${escapeHtmlText(data.extracted_snippet)}"
             </div>
         ` : '';
 
@@ -1079,6 +1596,399 @@ document.addEventListener("DOMContentLoaded", () => {
             ${cardsHtml}
         `;
     }
+
+    // -------------------------------------------------------------
+    // 3B. RANK-BASED COLLEGE PREDICTOR & PREFERENCE LIST PLANNER
+    // -------------------------------------------------------------
+    const navPredictorBtn = document.getElementById("navPredictorBtn");
+    const collegePredictorSection = document.getElementById("collegePredictorSection");
+    const collegePredictorForm = document.getElementById("collegePredictorForm");
+    const predExamEl = document.getElementById("predExam");
+    const predRankEl = document.getElementById("predRank");
+    const predCategoryEl = document.getElementById("predCategory");
+    const predBranchEl = document.getElementById("predBranch");
+    const predCollegeTypeEl = document.getElementById("predCollegeType");
+    const predictorTierFilters = document.getElementById("predictorTierFilters");
+    const predictorTipBox = document.getElementById("predictorTipBox");
+    const predictorResultsOutput = document.getElementById("predictorResultsOutput");
+    const prefListCount = document.getElementById("prefListCount");
+    const prefSaveNotice = document.getElementById("prefSaveNotice");
+    const prefListContainer = document.getElementById("prefListContainer");
+    const copyPrefListBtn = document.getElementById("copyPrefListBtn");
+    const downloadPrefListBtn = document.getElementById("downloadPrefListBtn");
+    const clearPrefListBtn = document.getElementById("clearPrefListBtn");
+
+    let predictorMeta = null;
+    let lastPredictionResults = [];
+    let activePredictorTier = "all";
+    let lastPredictorQuery = null;
+    let collegePreferences = [];
+
+    if (navPredictorBtn && collegePredictorSection) {
+        navPredictorBtn.addEventListener("click", () => {
+            collegePredictorSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    }
+
+    async function loadCollegePredictorMeta() {
+        try {
+            const res = await fetch("/api/college-predictor/meta");
+            if (!res.ok) return;
+            predictorMeta = await res.json();
+            populatePredictorFilterOptions(predExamEl ? predExamEl.value : "KEAM");
+        } catch (err) {
+            console.log("Could not load college predictor metadata.");
+        }
+    }
+
+    function populatePredictorFilterOptions(exam) {
+        if (!predictorMeta) return;
+        const branches = (predictorMeta.branches_by_exam && predictorMeta.branches_by_exam[exam]) || [];
+        const types = (predictorMeta.types_by_exam && predictorMeta.types_by_exam[exam]) || [];
+
+        if (predBranchEl) {
+            predBranchEl.innerHTML = `<option value="All">All Branches</option>` +
+                branches.map(b => `<option value="${escapeHtmlText(b)}">${escapeHtmlText(b)}</option>`).join("");
+        }
+        if (predCollegeTypeEl) {
+            predCollegeTypeEl.innerHTML = `<option value="All">All Types</option>` +
+                types.map(t => `<option value="${escapeHtmlText(t)}">${escapeHtmlText(t)}</option>`).join("");
+        }
+    }
+
+    if (predExamEl) {
+        predExamEl.addEventListener("change", () => {
+            populatePredictorFilterOptions(predExamEl.value);
+        });
+    }
+
+    function updatePrefSaveNotice() {
+        if (!prefSaveNotice) return;
+        if (currentUser && authToken) {
+            prefSaveNotice.className = "pref-save-notice saved";
+            prefSaveNotice.innerHTML = `<i class="fa-solid fa-circle-check"></i> Signed in: your preference order is automatically saved to your profile.`;
+        } else {
+            prefSaveNotice.className = "pref-save-notice";
+            prefSaveNotice.innerHTML = `<i class="fa-solid fa-circle-info"></i> Guest mode: list is kept only until you refresh. Log in to save your preference order permanently.`;
+        }
+    }
+
+    function restoreUserCollegePreferences(profile) {
+        collegePreferences = Array.isArray(profile?.college_preferences) ? [...profile.college_preferences] : [];
+        lastPredictorQuery = profile?.last_predictor_query || null;
+        if (lastPredictorQuery) {
+            if (predExamEl && lastPredictorQuery.exam) {
+                predExamEl.value = lastPredictorQuery.exam;
+                populatePredictorFilterOptions(lastPredictorQuery.exam);
+            }
+            if (predRankEl && lastPredictorQuery.rank) predRankEl.value = lastPredictorQuery.rank;
+            if (predCategoryEl && lastPredictorQuery.category) predCategoryEl.value = lastPredictorQuery.category;
+        }
+        updatePrefSaveNotice();
+        renderPreferenceList();
+        renderPredictedColleges();
+    }
+
+    function resetCollegePredictorState() {
+        collegePreferences = [];
+        lastPredictionResults = [];
+        lastPredictorQuery = null;
+        activePredictorTier = "all";
+        updatePrefSaveNotice();
+        renderPreferenceList();
+        if (predictorTierFilters) predictorTierFilters.classList.add("hidden");
+        if (predictorTipBox) predictorTipBox.classList.add("hidden");
+        if (predictorResultsOutput) {
+            predictorResultsOutput.innerHTML = `
+                <div class="empty-state-box">
+                    <i class="fa-solid fa-chart-simple empty-icon"></i>
+                    <p>Enter your exam rank above and click <strong>Predict Colleges</strong> to explore your admission chances and compare fees.</p>
+                </div>
+            `;
+        }
+    }
+
+    async function persistCollegePreferences() {
+        if (!currentUser || !authToken) return;
+        try {
+            const res = await fetch("/api/college-predictor/preferences", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-User-Token": authToken
+                },
+                body: JSON.stringify({
+                    preferences: collegePreferences,
+                    last_query: lastPredictorQuery
+                })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.profile && currentUser) {
+                    currentUser.profile = data.profile;
+                }
+            }
+        } catch (err) {
+            console.log("Could not sync college preferences.");
+        }
+    }
+
+    function renderPreferenceList() {
+        if (prefListCount) prefListCount.textContent = String(collegePreferences.length);
+        if (!prefListContainer) return;
+
+        if (collegePreferences.length === 0) {
+            prefListContainer.innerHTML = `
+                <div class="empty-state-box compact">
+                    <i class="fa-regular fa-rectangle-list empty-icon"></i>
+                    <p>Click <strong>+ Add</strong> on predicted colleges to build and reorder your counselling option list.</p>
+                </div>
+            `;
+            return;
+        }
+
+        prefListContainer.innerHTML = collegePreferences.map((item, idx) => `
+            <div class="pref-item-row">
+                <div class="pref-order-num">${idx + 1}</div>
+                <div class="pref-item-info">
+                    <div class="pref-item-college">${escapeHtmlText(item.college)}</div>
+                    <div class="pref-item-sub">${escapeHtmlText(item.branch)} • ${escapeHtmlText(item.exam)} (${escapeHtmlText(item.category || "General")})</div>
+                    <div class="pref-item-sub">${item.closing_rank ? `Ref Cutoff: ${Number(item.closing_rank).toLocaleString()} • ` : ""}${escapeHtmlText(item.fee_estimate || "")}</div>
+                </div>
+                <div class="pref-item-controls">
+                    <button type="button" class="btn-pref-move" data-action="up" data-idx="${idx}" title="Move Up" ${idx === 0 ? "disabled" : ""}><i class="fa-solid fa-arrow-up"></i></button>
+                    <button type="button" class="btn-pref-move" data-action="down" data-idx="${idx}" title="Move Down" ${idx === collegePreferences.length - 1 ? "disabled" : ""}><i class="fa-solid fa-arrow-down"></i></button>
+                    <button type="button" class="btn-pref-move remove" data-action="remove" data-idx="${idx}" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+        `).join("");
+
+        prefListContainer.querySelectorAll(".btn-pref-move").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const idx = parseInt(btn.dataset.idx, 10);
+                const action = btn.dataset.action;
+                if (action === "up" && idx > 0) {
+                    const tmp = collegePreferences[idx - 1];
+                    collegePreferences[idx - 1] = collegePreferences[idx];
+                    collegePreferences[idx] = tmp;
+                } else if (action === "down" && idx < collegePreferences.length - 1) {
+                    const tmp = collegePreferences[idx + 1];
+                    collegePreferences[idx + 1] = collegePreferences[idx];
+                    collegePreferences[idx] = tmp;
+                } else if (action === "remove") {
+                    collegePreferences.splice(idx, 1);
+                }
+                renderPreferenceList();
+                renderPredictedColleges();
+                persistCollegePreferences();
+            });
+        });
+    }
+
+    function renderPredictedColleges() {
+        if (!predictorResultsOutput) return;
+        if (lastPredictionResults.length === 0) return;
+
+        const filtered = activePredictorTier === "all"
+            ? lastPredictionResults
+            : lastPredictionResults.filter(c => c.chance_tier === activePredictorTier);
+
+        if (filtered.length === 0) {
+            predictorResultsOutput.innerHTML = `<div class="empty-state-box compact"><p>No colleges in this chance category for the selected filters.</p></div>`;
+            return;
+        }
+
+        const prefIds = new Set(collegePreferences.map(p => p.id));
+        predictorResultsOutput.innerHTML = filtered.map(c => {
+            const isAdded = prefIds.has(c.id);
+            const gapText = c.rank_gap >= 0
+                ? `${c.rank_gap.toLocaleString()} ranks safer than closing cutoff`
+                : `${Math.abs(c.rank_gap).toLocaleString()} ranks past typical closing cutoff`;
+            return `
+                <div class="college-pred-card">
+                    <div class="college-pred-top">
+                        <div>
+                            <div class="college-pred-name">${escapeHtmlText(c.college)}</div>
+                            <div class="college-pred-branch">${escapeHtmlText(c.branch)}</div>
+                        </div>
+                        <span class="chance-badge ${escapeHtmlText(c.chance_tier)}">${escapeHtmlText(c.chance_label)}</span>
+                    </div>
+                    <div class="college-pred-meta">
+                        <span><i class="fa-solid fa-location-dot"></i> ${escapeHtmlText(c.location)}</span>
+                        <span><i class="fa-solid fa-building"></i> ${escapeHtmlText(c.type)}</span>
+                        <span><i class="fa-solid fa-ticket"></i> ${escapeHtmlText(c.quota)}</span>
+                        <span><i class="fa-solid fa-indian-rupee-sign"></i> ${escapeHtmlText(c.fee_estimate)}</span>
+                        <span><i class="fa-solid fa-flag-checkered"></i> Ref Closing Rank (${escapeHtmlText(c.category)}): <strong>${Number(c.closing_rank).toLocaleString()}</strong></span>
+                    </div>
+                    <div class="college-pred-footer">
+                        <span class="college-rank-gap">${escapeHtmlText(gapText)}</span>
+                        <button type="button" class="btn-add-pref ${isAdded ? "added" : ""}" data-college-id="${escapeHtmlText(c.id)}">
+                            ${isAdded ? `<i class="fa-solid fa-check"></i> Added` : `<i class="fa-solid fa-plus"></i> Add to List`}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        predictorResultsOutput.querySelectorAll(".btn-add-pref").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const cid = btn.dataset.collegeId;
+                const existingIdx = collegePreferences.findIndex(p => p.id === cid);
+                if (existingIdx >= 0) {
+                    collegePreferences.splice(existingIdx, 1);
+                } else {
+                    const found = lastPredictionResults.find(item => item.id === cid);
+                    if (found) collegePreferences.push(found);
+                }
+                renderPreferenceList();
+                renderPredictedColleges();
+                persistCollegePreferences();
+            });
+        });
+    }
+
+    if (predictorTierFilters) {
+        predictorTierFilters.querySelectorAll(".tier-filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                predictorTierFilters.querySelectorAll(".tier-filter-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                activePredictorTier = btn.dataset.tier || "all";
+                renderPredictedColleges();
+            });
+        });
+    }
+
+    if (collegePredictorForm) {
+        collegePredictorForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const exam = predExamEl ? predExamEl.value : "KEAM";
+            const rank = parseInt(predRankEl ? predRankEl.value : "0", 10);
+            const category = predCategoryEl ? predCategoryEl.value : "General";
+            const branch = predBranchEl ? predBranchEl.value : "All";
+            const collegeType = predCollegeTypeEl ? predCollegeTypeEl.value : "All";
+
+            if (!rank || rank < 1) {
+                predictorResultsOutput.innerHTML = `<span style="color:#ef4444;">Please enter a valid positive rank.</span>`;
+                return;
+            }
+
+            predictorResultsOutput.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Checking indicative closing ranks for ${escapeHtmlText(exam)} Rank ${rank.toLocaleString()}...</div>`;
+
+            try {
+                const res = await fetch("/api/college-predictor", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        exam: exam,
+                        rank: rank,
+                        category: category,
+                        branch: branch,
+                        college_type: collegeType
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    predictorResultsOutput.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || "Could not predict colleges.")}</span>`;
+                    return;
+                }
+
+                lastPredictorQuery = data.query;
+                lastPredictionResults = data.predictions || [];
+                activePredictorTier = "all";
+
+                if (predictorTierFilters) {
+                    predictorTierFilters.querySelectorAll(".tier-filter-btn").forEach(b => {
+                        b.classList.toggle("active", b.dataset.tier === "all");
+                    });
+                    const countAll = document.getElementById("countAllTier");
+                    const countSafe = document.getElementById("countSafeTier");
+                    const countTarget = document.getElementById("countTargetTier");
+                    const countReach = document.getElementById("countReachTier");
+                    if (countAll) countAll.textContent = String(data.summary.total);
+                    if (countSafe) countSafe.textContent = String(data.summary.safe_count);
+                    if (countTarget) countTarget.textContent = String(data.summary.target_count);
+                    if (countReach) countReach.textContent = String(data.summary.reach_count);
+                    predictorTierFilters.classList.remove("hidden");
+                }
+
+                if (predictorTipBox && data.counselling_tip) {
+                    predictorTipBox.innerHTML = `<i class="fa-solid fa-lightbulb"></i> ${escapeHtmlText(data.counselling_tip)}`;
+                    predictorTipBox.classList.remove("hidden");
+                }
+
+                if (lastPredictionResults.length === 0) {
+                    predictorResultsOutput.innerHTML = `
+                        <div class="empty-state-box compact">
+                            <i class="fa-solid fa-circle-info empty-icon"></i>
+                            <p>No colleges in our reference dataset matched <strong>${escapeHtmlText(exam)} Rank ${rank.toLocaleString()}</strong> (${escapeHtmlText(category)}) with the current branch/type filters. Try setting Branch/Type to <strong>All</strong> or explore alternative exams like CUET-UG or private merit pools.</p>
+                        </div>
+                    `;
+                } else {
+                    renderPredictedColleges();
+                }
+
+                persistCollegePreferences();
+            } catch (err) {
+                predictorResultsOutput.innerHTML = `<span style="color:#ef4444;">Network error connecting to College Predictor API.</span>`;
+            }
+        });
+    }
+
+    function buildPreferenceListText() {
+        const lines = ["Entrance Sahaayi — College Preference List (Indicative)", "========================================================"];
+        if (lastPredictorQuery) {
+            lines.push(`Exam: ${lastPredictorQuery.exam} | Rank: ${lastPredictorQuery.rank} | Category: ${lastPredictorQuery.category}`);
+            lines.push("");
+        }
+        collegePreferences.forEach((item, idx) => {
+            lines.push(`${idx + 1}. ${item.college} — ${item.branch} [${item.exam} | ${item.type} | Ref Cutoff: ${item.closing_rank || "N/A"} | Fee: ${item.fee_estimate || "N/A"}]`);
+        });
+        lines.push("");
+        lines.push("Note: Reference cutoffs are indicative only. Verify official counselling portals before locking options.");
+        return lines.join("\n");
+    }
+
+    if (copyPrefListBtn) {
+        copyPrefListBtn.addEventListener("click", async () => {
+            if (collegePreferences.length === 0) return;
+            try {
+                await navigator.clipboard.writeText(buildPreferenceListText());
+                const orig = copyPrefListBtn.innerHTML;
+                copyPrefListBtn.innerHTML = `<i class="fa-solid fa-check"></i> Copied`;
+                setTimeout(() => { copyPrefListBtn.innerHTML = orig; }, 1600);
+            } catch (err) {
+                alert("Could not copy automatically. Use Export to download your preference list.");
+            }
+        });
+    }
+
+    if (downloadPrefListBtn) {
+        downloadPrefListBtn.addEventListener("click", () => {
+            if (collegePreferences.length === 0) return;
+            const blob = new Blob([buildPreferenceListText()], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "college_preference_list.txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    }
+
+    if (clearPrefListBtn) {
+        clearPrefListBtn.addEventListener("click", () => {
+            if (collegePreferences.length === 0) return;
+            collegePreferences = [];
+            renderPreferenceList();
+            renderPredictedColleges();
+            persistCollegePreferences();
+        });
+    }
+
+    loadCollegePredictorMeta();
+    updatePrefSaveNotice();
 
     // -------------------------------------------------------------
     // 4. CHAT ASSISTANT & STRICT RAG GROUNDING (BOTTOM OF EXAM PAGE)
@@ -1218,6 +2128,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let isSreeListeningForQuery = false;
     let sreeQueryTimeout = null;
     let speechRestartTimeout = null;
+    let recognitionResumeTimer = null;
+    let recognitionCooldownUntil = 0;
+    let isConversationPausedByOrb = false;
+    let voiceFetchAbortController = null;
+    const activeAudioInstances = new Set();
     let audioContextInstance = null;
 
     const navAskSreeBtn = document.getElementById("navAskSreeBtn");
@@ -1417,14 +2332,19 @@ document.addEventListener("DOMContentLoaded", () => {
         rec.onstart = () => {
             isRecognitionRunning = true;
             console.log("Sree continuous recognition active. Lang:", rec.lang);
+            if (isSpeaking || Date.now() < recognitionCooldownUntil) {
+                safeStopRecognition(true);
+                return;
+            }
             updateVoiceUIState(true);
-            setAssistantVisualState("listening", isSreeListeningForQuery 
-                ? `Sree is listening to you... Speak now! 🎙️` 
+            setAssistantVisualState("listening", isSreeListeningForQuery
+                ? `Listening for your new question... Speak now! 🎙️`
                 : `Listening for <strong>"Hey Sree"</strong> (or speak your question)... 🎙️`);
         };
 
         rec.onresult = (event) => {
-            if (!isWakeWordMode || isSpeaking) return;
+            // Never transcribe anything while Sree is speaking or inside the post-interrupt echo cooldown
+            if (!isWakeWordMode || isSpeaking || Date.now() < recognitionCooldownUntil) return;
 
             let interimTranscript = "";
             let finalTranscript = "";
@@ -1445,13 +2365,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // 1. Interrupt / Pause commands
             const waitKeywords = ["wait", "hold on", "stop speaking", "pause", "നിൽക്കൂ", "കാത്തിരിക്കൂ", "ഒരു നിമിഷം", "രുകോ"];
             if (waitKeywords.some(kw => clean.includes(kw))) {
-                stopAllSpeechAudio();
-                clearTimeout(speechSilenceDebounceTimer);
-                clearTimeout(sreeQueryTimeout);
-                playWakeChime();
-                isSreeListeningForQuery = true;
-                setAssistantVisualState("listening", `Waiting for you... Take your time! 🎙️`);
-                if (sreeLiveInterim) sreeLiveInterim.classList.add("hidden");
+                pauseConversationAndWaitForNewQuestion(true);
                 return;
             }
 
@@ -1576,13 +2490,13 @@ document.addEventListener("DOMContentLoaded", () => {
         rec.onend = () => {
             isRecognitionRunning = false;
             // Always keep continuous assistant listening loop alive if active and not currently speaking
-            if (isWakeWordMode && !isSpeaking) {
+            if (isWakeWordMode && !isSpeaking && Date.now() >= recognitionCooldownUntil) {
                 clearTimeout(speechRestartTimeout);
                 speechRestartTimeout = setTimeout(() => {
-                    if (isWakeWordMode && !isSpeaking && !isRecognitionRunning) {
+                    if (isWakeWordMode && !isSpeaking && !isRecognitionRunning && Date.now() >= recognitionCooldownUntil) {
                         safeStartRecognition();
                     }
-                }, 200);
+                }, 250);
             }
         };
 
@@ -1592,6 +2506,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function safeStartRecognition() {
         if (!isWakeWordMode || isSpeaking || isRecognitionRunning) return;
+        if (Date.now() < recognitionCooldownUntil) {
+            clearTimeout(recognitionResumeTimer);
+            const waitMs = Math.max(50, recognitionCooldownUntil - Date.now() + 20);
+            recognitionResumeTimer = setTimeout(() => {
+                if (isWakeWordMode && !isSpeaking && !isRecognitionRunning && Date.now() >= recognitionCooldownUntil) {
+                    safeStartRecognition();
+                }
+            }, waitMs);
+            return;
+        }
         if (!wakeWordRecognition) initWakeWordEngine();
         if (!wakeWordRecognition) return;
 
@@ -1602,18 +2526,27 @@ document.addEventListener("DOMContentLoaded", () => {
             console.warn("safeStartRecognition start error:", e.message);
             clearTimeout(speechRestartTimeout);
             speechRestartTimeout = setTimeout(() => {
-                if (isWakeWordMode && !isSpeaking && !isRecognitionRunning && wakeWordRecognition) {
+                if (isWakeWordMode && !isSpeaking && !isRecognitionRunning && wakeWordRecognition && Date.now() >= recognitionCooldownUntil) {
                     try { wakeWordRecognition.start(); } catch (err) {}
                 }
             }, 600);
         }
     }
 
-    function safeStopRecognition() {
+    function safeStopRecognition(abortImmediately = true) {
+        clearTimeout(speechRestartTimeout);
         if (wakeWordRecognition && isRecognitionRunning) {
             try {
-                wakeWordRecognition.stop();
+                // Use abort() so buffered speaker audio is discarded instead of flushed into onresult
+                if (abortImmediately && typeof wakeWordRecognition.abort === "function") {
+                    wakeWordRecognition.abort();
+                } else {
+                    wakeWordRecognition.stop();
+                }
             } catch (e) {}
+            if (abortImmediately) {
+                isRecognitionRunning = false;
+            }
         }
     }
 
@@ -1712,6 +2645,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let currentTtsAudio = null;
+    let speechSessionId = 0;
+    let fallbackSpeechTimeout = null;
+    let voiceQueryVersion = 0;
 
     function shouldUseBackendTTS(text, lang) {
         if (!text) return false;
@@ -1732,21 +2668,53 @@ document.addEventListener("DOMContentLoaded", () => {
         return false;
     }
 
+    function stopSingleAudioElement(audioObj) {
+        if (!audioObj) return;
+        try {
+            audioObj.onended = null;
+            audioObj.onerror = null;
+            audioObj.pause();
+            audioObj.currentTime = 0;
+            audioObj.removeAttribute("src");
+            audioObj.load();
+        } catch (e) {}
+        activeAudioInstances.delete(audioObj);
+    }
+
     function stopAllSpeechAudio() {
+        speechSessionId += 1;
+        if (fallbackSpeechTimeout) {
+            clearTimeout(fallbackSpeechTimeout);
+            fallbackSpeechTimeout = null;
+        }
         if (currentTtsAudio) {
-            try {
-                currentTtsAudio.pause();
-                currentTtsAudio.currentTime = 0;
-            } catch (e) {}
+            stopSingleAudioElement(currentTtsAudio);
             currentTtsAudio = null;
+        }
+        if (activeAudioInstances.size > 0) {
+            Array.from(activeAudioInstances).forEach(a => stopSingleAudioElement(a));
+            activeAudioInstances.clear();
+        }
+        if (activeUtterance) {
+            try {
+                activeUtterance.onend = null;
+                activeUtterance.onerror = null;
+            } catch (e) {}
+            activeUtterance = null;
         }
         if ('speechSynthesis' in window) {
             try {
+                // Calling pause() before cancel() ensures Chromium on Windows flushes audio immediately
+                window.speechSynthesis.pause();
                 window.speechSynthesis.cancel();
             } catch (e) {}
         }
+        if (typeof activeSpeech !== "undefined" && activeSpeech) {
+            try {
+                resetSpeechControls(activeSpeech);
+            } catch (e) {}
+        }
         isSpeaking = false;
-        activeUtterance = null;
     }
 
     function speakAssistantVoice(text, onComplete) {
@@ -1757,6 +2725,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             stopAllSpeechAudio();
+            const sessionId = speechSessionId;
             isSpeaking = true;
             safeStopRecognition();
 
@@ -1773,39 +2742,48 @@ document.addEventListener("DOMContentLoaded", () => {
                 const snippet = cleanText.substring(0, 380);
                 const audioUrl = `/api/tts?text=${encodeURIComponent(snippet)}&lang=${encodeURIComponent(langCode)}`;
                 const audio = new Audio(audioUrl);
+                activeAudioInstances.add(audio);
                 currentTtsAudio = audio;
 
                 let finished = false;
                 const handleFinish = () => {
-                    if (finished) return;
+                    if (finished || sessionId !== speechSessionId) return;
                     finished = true;
                     isSpeaking = false;
+                    activeAudioInstances.delete(audio);
                     currentTtsAudio = null;
                     if (onComplete) onComplete();
                     if (isWakeWordMode) {
-                        setTimeout(() => safeStartRecognition(), 300);
+                        recognitionCooldownUntil = Date.now() + 450;
+                        setTimeout(() => {
+                            if (sessionId === speechSessionId && !isSpeaking && Date.now() >= recognitionCooldownUntil) {
+                                safeStartRecognition();
+                            }
+                        }, 500);
                     }
                 };
 
                 audio.onended = handleFinish;
                 audio.onerror = (err) => {
+                    if (finished || sessionId !== speechSessionId) return;
                     console.warn("Backend TTS playback error, falling back to browser voice:", err);
                     currentTtsAudio = null;
-                    fallbackBrowserSpeak(cleanText, effectiveLang, onComplete);
+                    fallbackBrowserSpeak(cleanText, effectiveLang, onComplete, sessionId);
                 };
 
                 const playPromise = audio.play();
                 if (playPromise !== undefined) {
                     playPromise.catch(err => {
+                        if (finished || sessionId !== speechSessionId) return;
                         console.warn("Audio play() blocked:", err);
                         currentTtsAudio = null;
-                        fallbackBrowserSpeak(cleanText, effectiveLang, onComplete);
+                        fallbackBrowserSpeak(cleanText, effectiveLang, onComplete, sessionId);
                     });
                 }
                 return;
             }
 
-            fallbackBrowserSpeak(cleanText, effectiveLang, onComplete);
+            fallbackBrowserSpeak(cleanText, effectiveLang, onComplete, sessionId);
         } catch (e) {
             console.warn("speakAssistantVoice exception:", e);
             stopAllSpeechAudio();
@@ -1814,10 +2792,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function fallbackBrowserSpeak(cleanText, effectiveLang, onComplete) {
+    function fallbackBrowserSpeak(cleanText, effectiveLang, onComplete, expectedSessionId = null) {
+        if (expectedSessionId !== null && expectedSessionId !== speechSessionId) return;
+        const sessionId = expectedSessionId !== null ? expectedSessionId : speechSessionId;
+
         if (!('speechSynthesis' in window)) {
-            isSpeaking = false;
-            if (onComplete) onComplete();
+            if (sessionId === speechSessionId) {
+                isSpeaking = false;
+                if (onComplete) onComplete();
+            }
             return;
         }
 
@@ -1837,13 +2820,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             let finished = false;
             const handleFinish = () => {
-                if (finished) return;
+                if (finished || sessionId !== speechSessionId) return;
                 finished = true;
+                if (fallbackSpeechTimeout) {
+                    clearTimeout(fallbackSpeechTimeout);
+                    fallbackSpeechTimeout = null;
+                }
                 isSpeaking = false;
                 activeUtterance = null;
                 if (onComplete) onComplete();
                 if (isWakeWordMode) {
-                    setTimeout(() => safeStartRecognition(), 300);
+                    setTimeout(() => {
+                        if (sessionId === speechSessionId) safeStartRecognition();
+                    }, 300);
                 }
             };
 
@@ -1851,8 +2840,8 @@ document.addEventListener("DOMContentLoaded", () => {
             utterance.onerror = () => handleFinish();
 
             const durationEstimate = Math.max(3000, Math.min(30000, cleanText.length * 90));
-            setTimeout(() => {
-                if (isSpeaking && activeUtterance === utterance) {
+            fallbackSpeechTimeout = setTimeout(() => {
+                if (sessionId === speechSessionId && isSpeaking && activeUtterance === utterance) {
                     window.speechSynthesis.cancel();
                     handleFinish();
                 }
@@ -1861,8 +2850,10 @@ document.addEventListener("DOMContentLoaded", () => {
             window.speechSynthesis.speak(utterance);
         } catch (e) {
             console.warn("fallbackBrowserSpeak exception:", e);
-            isSpeaking = false;
-            if (onComplete) onComplete();
+            if (sessionId === speechSessionId) {
+                isSpeaking = false;
+                if (onComplete) onComplete();
+            }
         }
     }
 
@@ -1883,6 +2874,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function submitGlobalSreeVoiceChat(queryText) {
+        const reqVersion = ++voiceQueryVersion;
         const headers = { "Content-Type": "application/json" };
         if (authToken) headers["X-User-Token"] = authToken;
 
@@ -1898,9 +2890,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
+            const abortCtrl = new AbortController();
+            voiceFetchAbortController = abortCtrl;
             const res = await fetch("/api/chat", {
                 method: "POST",
                 headers: headers,
+                signal: abortCtrl.signal,
                 body: JSON.stringify({
                     query: queryText,
                     persona: currentUserRole || "Student",
@@ -1911,6 +2906,8 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const data = await res.json();
+            if (reqVersion !== voiceQueryVersion) return;
+            if (voiceFetchAbortController === abortCtrl) voiceFetchAbortController = null;
             if (res.ok) {
                 updateSreeStatus(`<strong>Sree AI Response</strong>`);
                 appendOverlayBotMessage(data.answer, data.sources);
@@ -1957,6 +2954,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             }
         } catch (err) {
+            if (err && err.name === "AbortError") {
+                return;
+            }
+            if (reqVersion !== voiceQueryVersion) return;
             console.error("Voice chat API error:", err);
             updateSreeStatus(`<span style="color:#ef4444;">Connection error</span>`);
             appendOverlayBotMessage(`⚠️ Error connecting to Entrance Sahaayi AI. Please check your connection.`, []);
@@ -2005,8 +3006,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function closeSreeOverlay() {
+        clearTimeout(recognitionResumeTimer);
+        clearTimeout(sreeQueryTimeout);
+        clearTimeout(speechSilenceDebounceTimer);
+        isSreeListeningForQuery = false;
         if (sreeVoiceOverlay) sreeVoiceOverlay.classList.add("hidden");
         stopAllSpeechAudio();
+        safeStopRecognition(true);
     }
 
     function updateVoiceUIState(isActive) {
@@ -2085,11 +3091,12 @@ document.addEventListener("DOMContentLoaded", () => {
             isWakeWordMode = false;
             updateVoiceUIState(false);
         }
-        safeStopRecognition();
-        if (isSpeaking) {
-            window.speechSynthesis.cancel();
-            isSpeaking = false;
-        }
+        clearTimeout(recognitionResumeTimer);
+        clearTimeout(sreeQueryTimeout);
+        clearTimeout(speechSilenceDebounceTimer);
+        safeStopRecognition(true);
+        stopAllSpeechAudio();
+        voiceQueryVersion += 1;
     }
 
     function requestMicrophoneAccess(callback) {
@@ -2115,25 +3122,66 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function triggerSreeListenImmediate() {
-        if (isSpeaking) {
-            window.speechSynthesis.cancel();
-            isSpeaking = false;
+    function pauseConversationAndWaitForNewQuestion(fromVoiceCommand = false) {
+        // 1. Cancel any in-flight voice chat request and pending timers
+        voiceQueryVersion += 1;
+        if (voiceFetchAbortController) {
+            try { voiceFetchAbortController.abort(); } catch (e) {}
+            voiceFetchAbortController = null;
         }
-        if (!isWakeWordMode) startWakeWordEngine();
-        playWakeChime();
-        isSreeListeningForQuery = true;
-        setAssistantVisualState("listening", `Sree is listening to you... Speak your question now! 🎙️`);
-        if (sreeLiveInterim) sreeLiveInterim.classList.add("hidden");
-        safeStartRecognition();
-
+        removeOverlayThinking();
+        clearTimeout(speechSilenceDebounceTimer);
         clearTimeout(sreeQueryTimeout);
-        sreeQueryTimeout = setTimeout(() => {
-            if (isSreeListeningForQuery && !isSpeaking) {
-                isSreeListeningForQuery = false;
-                setAssistantVisualState("standby", `Ready • Say "Hey Sree" or speak your question 🎙️`);
-            }
-        }, 12000);
+        clearTimeout(speechRestartTimeout);
+        clearTimeout(recognitionResumeTimer);
+
+        // 2. Hard-stop all TTS audio and browser speech synthesis
+        stopAllSpeechAudio();
+
+        // 3. Discard any currently buffered microphone audio so Sree cannot hear her own voice
+        safeStopRecognition(true);
+
+        // 4. Enforce a quiet echo-drain cooldown before reopening the mic (no chime played into mic!)
+        isConversationPausedByOrb = true;
+        isSreeListeningForQuery = false;
+        recognitionCooldownUntil = Date.now() + 850;
+        if (sreeLiveInterim) sreeLiveInterim.classList.add("hidden");
+
+        setAssistantVisualState(
+            "standby",
+            fromVoiceCommand
+                ? `Conversation paused — waiting for your new question... ⏸️`
+                : `Paused — waiting for your new question... ⏸️`
+        );
+
+        // 5. After speaker echo completely dies down, reopen mic cleanly for the user's new question
+        if (!isWakeWordMode) {
+            isWakeWordMode = true;
+            localStorage.setItem("sree_mic_permission", "granted");
+            updateVoiceUIState(true);
+            if (!wakeWordRecognition) initWakeWordEngine();
+        }
+
+        const pauseToken = speechSessionId;
+        recognitionResumeTimer = setTimeout(() => {
+            if (pauseToken !== speechSessionId || isSpeaking) return;
+            isConversationPausedByOrb = false;
+            isSreeListeningForQuery = true;
+            setAssistantVisualState("listening", `Listening for your new question... Speak now! 🎙️`);
+            safeStartRecognition();
+
+            clearTimeout(sreeQueryTimeout);
+            sreeQueryTimeout = setTimeout(() => {
+                if (isSreeListeningForQuery && !isSpeaking) {
+                    isSreeListeningForQuery = false;
+                    setAssistantVisualState("standby", `Ready • Click orb or say "Hey Sree" to ask a question 🎙️`);
+                }
+            }, 20000);
+        }, 900);
+    }
+
+    function triggerSreeListenImmediate() {
+        pauseConversationAndWaitForNewQuestion(false);
     }
 
     // -------------------------------------------------------------
@@ -2179,6 +3227,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const data = await res.json();
+            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
                 currentLandingAnswerText = data.answer;
                 if (landingResponseBody) landingResponseBody.innerHTML = formatMarkdown(data.answer);
@@ -2356,6 +3405,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (siriOrbLarge) {
         siriOrbLarge.addEventListener("click", triggerSreeListenImmediate);
+        siriOrbLarge.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                triggerSreeListenImmediate();
+            }
+        });
     }
 
     if (sreeOrbMicBtn) {
@@ -2444,6 +3499,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (recognition) recognition.lang = currentLanguage;
         if (wakeWordRecognition) wakeWordRecognition.lang = currentLanguage;
         applyLanguage();
+        renderLiveNews();
+        renderAdminLiveNews();
         if (currentExamContext) examSummaryBody.innerHTML = getExamSummary(currentExamContext);
         if (currentExamContext) {
             const welcome = examChatHistory.querySelector(".bot-message p");
@@ -2497,8 +3554,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     window.speakText = function(text, button) {
-        if (activeSpeech) resetSpeechControls(activeSpeech);
         stopAllSpeechAudio();
+        const sessionId = speechSessionId;
         isSpeaking = true;
         safeStopRecognition();
 
@@ -2516,6 +3573,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const snippet = cleanText.substring(0, 380);
             const audioUrl = `/api/tts?text=${encodeURIComponent(snippet)}&lang=${encodeURIComponent(langCode)}`;
             const audio = new Audio(audioUrl);
+            activeAudioInstances.add(audio);
             currentTtsAudio = audio;
 
             const speech = { button, pauseButton, resumeButton, audio, isAudio: true, isPaused: false };
@@ -2523,6 +3581,7 @@ document.addEventListener("DOMContentLoaded", () => {
             setSpeechControls(speech, true);
 
             const handleFinish = () => {
+                if (sessionId !== speechSessionId) return;
                 resetSpeechControls(speech);
                 stopAllSpeechAudio();
                 if (isWakeWordMode) {
@@ -2532,6 +3591,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             audio.onended = handleFinish;
             audio.onerror = () => {
+                if (sessionId !== speechSessionId) return;
                 resetSpeechControls(speech);
                 stopAllSpeechAudio();
             };
@@ -2539,6 +3599,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const playPromise = audio.play();
             if (playPromise !== undefined) {
                 playPromise.catch(e => {
+                    if (sessionId !== speechSessionId) return;
                     console.warn("Audio play error:", e);
                     resetSpeechControls(speech);
                     stopAllSpeechAudio();
@@ -2565,6 +3626,7 @@ document.addEventListener("DOMContentLoaded", () => {
             setSpeechControls(speech, true);
 
             utterance.onend = () => {
+                if (sessionId !== speechSessionId) return;
                 resetSpeechControls(speech);
                 stopAllSpeechAudio();
                 if (isWakeWordMode) {
@@ -2572,6 +3634,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             };
             utterance.onerror = () => {
+                if (sessionId !== speechSessionId) return;
                 resetSpeechControls(speech);
                 stopAllSpeechAudio();
             };
@@ -2701,6 +3764,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const data = await res.json();
+            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
                 uploadStatus.innerHTML = `<span style="color:#00d26a;"><i class="fa-solid fa-check-circle"></i> ${data.message}</span>`;
                 fetchDBStats();
@@ -2843,8 +3907,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function getLocalizedCategory(cat) {
+        if (!cat) return t("cat_General");
+        const key = "cat_" + cat.replace(/\s+/g, "");
+        const translated = t(key);
+        return translated || cat;
+    }
+
     function renderLiveNews() {
         if (!newsFeedContainer) return;
+        const langPrefix = (currentLanguage || "en-IN").substring(0, 2).toLowerCase();
 
         // 1. Filter news by active exam chip
         let filtered = liveNewsData;
@@ -2855,17 +3927,20 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // 2. Urgent counter badge
+        // 2. Urgent counter badge & live wire updates pill
         const urgentCount = liveNewsData.filter(n => n.urgent).length;
         if (urgentCountLabel) {
             urgentCountLabel.innerHTML = urgentCount > 0 ? 
-                `<strong>${urgentCount}</strong> Urgent Deadlines Active` : 
-                `All Official Updates Verified`;
+                t("urgentDeadlinesActive", urgentCount) : 
+                t("allUpdatesVerified");
+        }
+        if (landingLiveWirePill) {
+            landingLiveWirePill.innerHTML = `<span class="pulse-dot-green"></span> ${t("liveWireActiveCount", liveNewsData.length)}`;
         }
 
         // 3. Render News Feed View
         if (filtered.length === 0) {
-            newsFeedContainer.innerHTML = `<div class="news-loading-box"><i class="fa-solid fa-circle-info"></i> No announcements currently found for ${currentNewsExamFilter}.</div>`;
+            newsFeedContainer.innerHTML = `<div class="news-loading-box"><i class="fa-solid fa-circle-info"></i> ${t("noNewsFound", currentNewsExamFilter)}</div>`;
         } else {
             newsFeedContainer.innerHTML = filtered.map(item => {
                 const examLower = (item.exam || "general").toLowerCase().replace(/[^a-z]/g, "");
@@ -2874,6 +3949,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 else if (examLower.includes("jee")) badgeClass = "badge-jee";
                 else if (examLower.includes("neet")) badgeClass = "badge-neet";
                 else if (examLower.includes("cuet")) badgeClass = "badge-cuet";
+
+                // Localized content fields based on active language
+                const title = (langPrefix !== "en" && item[`title_${langPrefix}`]) ? item[`title_${langPrefix}`] : item.title;
+                const summary = (langPrefix !== "en" && item[`summary_${langPrefix}`]) ? item[`summary_${langPrefix}`] : item.summary;
+                const parentTip = (langPrefix !== "en" && item[`parent_tip_${langPrefix}`]) ? item[`parent_tip_${langPrefix}`] : item.parent_tip;
+                const categoryLabel = getLocalizedCategory(item.category);
 
                 // Deadline countdown
                 let countdownHtml = "";
@@ -2885,22 +3966,23 @@ document.addEventListener("DOMContentLoaded", () => {
                         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
                         if (diffDays > 0) {
                             const isClose = diffDays <= 15;
-                            countdownHtml = `<span class="deadline-countdown-badge ${isClose ? 'danger' : ''}"><i class="fa-regular fa-clock"></i> <strong>${diffDays} Days Left</strong> (Deadline: ${item.deadline_date})</span>`;
+                            countdownHtml = `<span class="deadline-countdown-badge ${isClose ? 'danger' : ''}"><i class="fa-regular fa-clock"></i> <strong>${t("daysLeft", diffDays)}</strong> (${t("deadlineLabel")}${item.deadline_date})</span>`;
                         } else if (diffDays === 0) {
-                            countdownHtml = `<span class="deadline-countdown-badge danger"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Closes Today!</strong></span>`;
+                            countdownHtml = `<span class="deadline-countdown-badge danger"><i class="fa-solid fa-triangle-exclamation"></i> <strong>${t("closesToday")}</strong></span>`;
                         } else {
-                            countdownHtml = `<span class="deadline-countdown-badge" style="opacity:0.6;"><i class="fa-solid fa-check"></i> Concluded (${item.deadline_date})</span>`;
+                            countdownHtml = `<span class="deadline-countdown-badge" style="opacity:0.6;"><i class="fa-solid fa-check"></i> ${t("concluded")} (${item.deadline_date})</span>`;
                         }
                     } catch (e) {}
                 }
 
                 // Parent Tip Box (Specially highlighted if currentUserRole === 'Parent')
                 let parentTipHtml = "";
-                if (item.parent_tip) {
+                if (parentTip) {
                     const isParentActive = currentUserRole === "Parent";
+                    const tipHeading = isParentActive ? t("parentAdvisoryAction") : t("forParents");
                     parentTipHtml = `
                         <div class="news-parent-highlight" style="${isParentActive ? 'border-width: 2px; box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);' : ''}">
-                            <i class="fa-solid fa-hands-holding-child"></i> <strong>${isParentActive ? 'Parent Advisory Action:' : 'For Parents:'}</strong> ${item.parent_tip}
+                            <i class="fa-solid fa-hands-holding-child"></i> <strong>${tipHeading}</strong> ${parentTip}
                         </div>
                     `;
                 }
@@ -2909,13 +3991,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 const linkHtml = item.link ? `
                     <div class="news-card-footer">
                         <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="news-official-link-btn">
-                            <span>Official Portal</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>${t("officialPortal")}</span> <i class="fa-solid fa-arrow-up-right-from-square"></i>
                         </a>
                     </div>
                 ` : "";
 
-                const isRegionalNews = /[\u0D00-\u0D7F\u0900-\u097F\u0B80-\u0BFF\u0C00-\u0C7F]/.test(
-                    (item.title || "") + " " + (item.summary || "") + " " + (item.parent_tip || "")
+                const isRegionalNews = langPrefix !== "en" || /[\u0D00-\u0D7F\u0900-\u097F\u0B80-\u0BFF\u0C00-\u0C7F]/.test(
+                    (title || "") + " " + (summary || "") + " " + (parentTip || "")
                 );
                 return `
                     <div class="news-card ${item.urgent ? 'urgent-card' : ''} ${isRegionalNews ? 'regional-newsprint' : ''}">
@@ -2923,17 +4005,17 @@ document.addEventListener("DOMContentLoaded", () => {
                             <div class="news-card-header">
                                 <div class="news-badge-group">
                                     <span class="exam-pill-badge ${badgeClass}">${item.exam || 'General'}</span>
-                                    <span class="category-tag-pill">${item.category || 'Notification'}</span>
-                                    ${item.auto_synced ? '<span class="wire-source-tag" title="Real-time automated update from education wire"><i class="fa-solid fa-bolt-lightning"></i> Live Wire</span>' : '<span class="tag-pill-manual" title="Official admin broadcast"><i class="fa-solid fa-bullhorn"></i> Official Broadcast</span>'}
+                                    <span class="category-tag-pill">${categoryLabel}</span>
+                                    ${item.auto_synced ? `<span class="wire-source-tag" title="Real-time automated update from education wire"><i class="fa-solid fa-bolt-lightning"></i> ${t("liveWireTag")}</span>` : `<span class="tag-pill-manual" title="Official admin broadcast"><i class="fa-solid fa-bullhorn"></i> ${t("officialBroadcastTag")}</span>`}
                                 </div>
-                                ${item.urgent ? '<span class="urgent-badge-flag"><i class="fa-solid fa-bolt"></i> URGENT</span>' : ''}
+                                ${item.urgent ? `<span class="urgent-badge-flag"><i class="fa-solid fa-bolt"></i> ${t("urgentFlag")}</span>` : ''}
                             </div>
-                            <h4 class="news-card-title">${item.title}</h4>
+                            <h4 class="news-card-title">${title}</h4>
                             <div class="news-dates-row">
                                 <span class="news-pub-date"><i class="fa-regular fa-calendar"></i> ${item.date || 'Recent'}</span>
                                 ${countdownHtml}
                             </div>
-                            <p class="news-card-summary">${item.summary}</p>
+                            <p class="news-card-summary">${summary}</p>
                             ${parentTipHtml}
                         </div>
                         ${linkHtml}
@@ -2953,7 +4035,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             if (calendarItems.length === 0) {
-                examCalendarContainer.innerHTML = `<div class="news-loading-box">No upcoming scheduled exam dates in knowledge base.</div>`;
+                examCalendarContainer.innerHTML = `<div class="news-loading-box">${t("noCalendarFound")}</div>`;
             } else {
                 examCalendarContainer.innerHTML = `
                     <div class="calendar-timeline-track">
@@ -2965,13 +4047,13 @@ document.addEventListener("DOMContentLoaded", () => {
                                 try {
                                     const diff = Math.ceil((new Date(item.deadline_date) - new Date()) / (1000 * 60 * 60 * 24));
                                     if (diff > 0) {
-                                        daysLeftStr = `${diff} days remaining`;
+                                        daysLeftStr = t("daysRemaining", diff);
                                         isClose = diff <= 15;
                                     } else if (diff === 0) {
-                                        daysLeftStr = "Due Today!";
+                                        daysLeftStr = t("dueToday");
                                         isClose = true;
                                     } else {
-                                        daysLeftStr = "Completed";
+                                        daysLeftStr = t("concluded");
                                     }
                                 } catch (e) {}
                             }
@@ -2983,8 +4065,12 @@ document.addEventListener("DOMContentLoaded", () => {
                             else if (examLower.includes("neet")) badgeClass = "badge-neet";
                             else if (examLower.includes("cuet")) badgeClass = "badge-cuet";
 
-                            const isRegionalTimeline = /[\u0D00-\u0D7F\u0900-\u097F\u0B80-\u0BFF\u0C00-\u0C7F]/.test(
-                                (item.title || "") + " " + (item.summary || "")
+                            const title = (langPrefix !== "en" && item[`title_${langPrefix}`]) ? item[`title_${langPrefix}`] : item.title;
+                            const summary = (langPrefix !== "en" && item[`summary_${langPrefix}`]) ? item[`summary_${langPrefix}`] : item.summary;
+                            const categoryLabel = getLocalizedCategory(item.category);
+
+                            const isRegionalTimeline = langPrefix !== "en" || /[\u0D00-\u0D7F\u0900-\u097F\u0B80-\u0BFF\u0C00-\u0C7F]/.test(
+                                (title || "") + " " + (summary || "")
                             );
                             return `
                                 <div class="timeline-event-card ${isRegionalTimeline ? 'regional-newsprint' : ''}">
@@ -2995,14 +4081,14 @@ document.addEventListener("DOMContentLoaded", () => {
                                     <div class="timeline-info-col">
                                         <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
                                             <span class="exam-pill-badge ${badgeClass}">${item.exam}</span>
-                                            <span class="category-tag-pill">${item.category}</span>
+                                            <span class="category-tag-pill">${categoryLabel}</span>
                                         </div>
-                                        <h4>${item.title}</h4>
-                                        <p>${item.summary.substring(0, 140)}...</p>
+                                        <h4>${title}</h4>
+                                        <p>${(summary || "").substring(0, 140)}...</p>
                                     </div>
                                     <div class="timeline-action-col">
                                         ${daysLeftStr ? `<span class="deadline-countdown-badge ${isClose ? 'danger' : ''}"><i class="fa-regular fa-clock"></i> ${daysLeftStr}</span>` : ''}
-                                        ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="news-official-link-btn" style="padding:4px 10px; font-size:0.75rem;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Portal</a>` : ''}
+                                        ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="news-official-link-btn" style="padding:4px 10px; font-size:0.75rem;"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${t("portalShort")}</a>` : ''}
                                     </div>
                                 </div>
                             `;
@@ -3014,18 +4100,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderAdminLiveNews() {
+        const langPrefix = (currentLanguage || "en-IN").substring(0, 2).toLowerCase();
         // 1. Update Ticker Row in Admin Screen
         if (adminLiveNewsTicker) {
             if (liveNewsData.length === 0) {
                 adminLiveNewsTicker.innerHTML = `<span style="color:#94a3b8; font-size:0.85rem;">No active exam alerts in database.</span>`;
             } else {
-                adminLiveNewsTicker.innerHTML = liveNewsData.map(n => `
-                    <div class="admin-ticker-item">
-                        <span class="live-pulse-dot" style="${n.urgent ? '' : 'background:#38bdf8; box-shadow:0 0 8px #38bdf8;'}"></span>
-                        <strong>[${n.exam}]</strong> ${n.title}
-                        <span style="opacity:0.6; font-size:0.75rem;">(${n.date || 'Recent'})</span>
-                    </div>
-                `).join("");
+                adminLiveNewsTicker.innerHTML = liveNewsData.map(n => {
+                    const title = (langPrefix !== "en" && n[`title_${langPrefix}`]) ? n[`title_${langPrefix}`] : n.title;
+                    return `
+                        <div class="admin-ticker-item">
+                            <span class="live-pulse-dot" style="${n.urgent ? '' : 'background:#38bdf8; box-shadow:0 0 8px #38bdf8;'}"></span>
+                            <strong>[${n.exam}]</strong> ${title}
+                            <span style="opacity:0.6; font-size:0.75rem;">(${n.date || 'Recent'})</span>
+                        </div>
+                    `;
+                }).join("");
             }
         }
 
@@ -3034,22 +4124,25 @@ document.addEventListener("DOMContentLoaded", () => {
             if (liveNewsData.length === 0) {
                 adminNewsList.innerHTML = `<div style="color:#94a3b8; font-size:0.85rem; padding:10px;">No announcements currently active.</div>`;
             } else {
-                adminNewsList.innerHTML = liveNewsData.map(n => `
-                    <div class="admin-news-item-row">
-                        <div style="display:flex; flex-direction:column; gap:4px;">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span class="exam-pill-badge badge-${(n.exam || 'general').toLowerCase().substring(0,4)}" style="font-size:0.7rem;">${n.exam}</span>
-                                ${n.auto_synced ? '<span class="tag-pill-auto"><i class="fa-solid fa-rss"></i> Auto-Synced</span>' : '<span class="tag-pill-manual"><i class="fa-solid fa-bullhorn"></i> Manual Broadcast</span>'}
-                                ${n.urgent ? '<span style="color:#ef4444; font-weight:700; font-size:0.75rem;"><i class="fa-solid fa-bolt"></i> Urgent</span>' : ''}
+                adminNewsList.innerHTML = liveNewsData.map(n => {
+                    const title = (langPrefix !== "en" && n[`title_${langPrefix}`]) ? n[`title_${langPrefix}`] : n.title;
+                    return `
+                        <div class="admin-news-item-row">
+                            <div style="display:flex; flex-direction:column; gap:4px;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="exam-pill-badge badge-${(n.exam || 'general').toLowerCase().substring(0,4)}" style="font-size:0.7rem;">${n.exam}</span>
+                                    ${n.auto_synced ? '<span class="tag-pill-auto"><i class="fa-solid fa-rss"></i> Auto-Synced</span>' : '<span class="tag-pill-manual"><i class="fa-solid fa-bullhorn"></i> Manual Broadcast</span>'}
+                                    ${n.urgent ? '<span style="color:#ef4444; font-weight:700; font-size:0.75rem;"><i class="fa-solid fa-bolt"></i> Urgent</span>' : ''}
+                                </div>
+                                <span class="news-item-title">${title}</span>
+                                <span style="font-size:0.75rem; color:#94a3b8;"><i class="fa-regular fa-calendar"></i> ${n.date || 'Recent'} ${n.deadline_date ? `| Deadline: ${n.deadline_date}` : ''}</span>
                             </div>
-                            <span class="news-item-title">${n.title}</span>
-                            <span style="font-size:0.75rem; color:#94a3b8;"><i class="fa-regular fa-calendar"></i> ${n.date || 'Recent'} ${n.deadline_date ? `| Deadline: ${n.deadline_date}` : ''}</span>
+                            <button type="button" class="btn-delete-news" onclick="deleteLiveNewsItem('${n.id}')">
+                                <i class="fa-solid fa-trash"></i> Delete
+                            </button>
                         </div>
-                        <button type="button" class="btn-delete-news" onclick="deleteLiveNewsItem('${n.id}')">
-                            <i class="fa-solid fa-trash"></i> Delete
-                        </button>
-                    </div>
-                `).join("");
+                    `;
+                }).join("");
             }
         }
     }

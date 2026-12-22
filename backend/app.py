@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, FileResponse, Response
 import hashlib
+from datetime import datetime, timezone
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 
@@ -18,12 +19,15 @@ if BASE_DIR not in sys.path:
 
 from rag_engine import RAGSystem
 from database import DatabaseManager
+from email_service import is_smtp_configured, send_password_reset_email
+from college_predictor import get_predictor_metadata, predict_colleges
 from live_news_service import (
     fetch_live_exam_updates,
     get_sync_metadata,
     start_background_live_sync,
     load_news_file,
-    save_news_file
+    save_news_file,
+    localize_news_item
 )
 
 app = FastAPI(
@@ -67,6 +71,14 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str
     password: str
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+class ResetPasswordRequest(BaseModel):
+    email: str
+    code: str
+    new_password: str
 
 class UpdateProfileRequest(BaseModel):
     stream: Optional[str] = None
@@ -128,6 +140,17 @@ class VideoRequest(BaseModel):
     summary: str
     tags: Optional[List[str]] = []
 
+class CollegePredictorRequest(BaseModel):
+    exam: str
+    rank: int
+    category: Optional[str] = "General"
+    branch: Optional[str] = "All"
+    college_type: Optional[str] = "All"
+
+class SavePreferencesRequest(BaseModel):
+    preferences: List[Dict[str, Any]]
+    last_query: Optional[Dict[str, Any]] = None
+
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov"}
 
 # -------------------------------------------------------------
@@ -185,6 +208,54 @@ def login_user(req: LoginRequest):
         return {"message": "Logged in successfully!", "user": user}
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
+
+@app.post("/api/auth/forgot-password")
+def forgot_password(req: ForgotPasswordRequest):
+    email = (req.email or "").strip().lower()
+    if not email or "@" not in email or "." not in email.split("@")[-1]:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+
+    email_configured = is_smtp_configured()
+    reset_info = db.create_password_reset_code(email=email, ttl_seconds=900)
+
+    if reset_info:
+        try:
+            send_password_reset_email(
+                to_email=reset_info["email"],
+                full_name=reset_info["full_name"],
+                code=reset_info["code"],
+                expires_in_minutes=reset_info["expires_in_minutes"]
+            )
+        except Exception as e:
+            db.invalidate_reset_codes(email)
+            print(f"[EmailService Error] Failed to send reset email: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail="Unable to send the verification email right now. Please check email server settings or try again later."
+            )
+
+    if not email_configured:
+        return {
+            "message": "Email delivery is not configured on this server yet. Please configure SMTP settings in .env so verification emails can be sent.",
+            "email_configured": False
+        }
+
+    return {
+        "message": "If an account exists for that email address, a 6-digit verification code has been sent. Please check your inbox (and spam folder).",
+        "email_configured": True
+    }
+
+@app.post("/api/auth/reset-password")
+def reset_password(req: ResetPasswordRequest):
+    try:
+        db.reset_password_with_code(
+            email=req.email,
+            code=req.code,
+            new_password=req.new_password
+        )
+        return {"message": "Password changed successfully! Please log in with your new password."}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @app.get("/api/auth/me")
 def get_me(user: Dict[str, Any] = Depends(require_current_user) if 'Depends' in globals() else None, x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
@@ -292,13 +363,14 @@ def chat_endpoint(req: ChatRequest, x_user_token: Optional[str] = Header(None), 
             )
             session_id = new_sess["id"]
     
-    # RAG Query Execution with conversational history
+    # RAG Query Execution with conversational history & logged-in user marksheet context
     result = rag.query(
         user_query=req.query,
         persona=req.persona or (current_user["role"] if current_user else "Student"),
         exam_context=req.exam_context,
         language=req.language or "en-IN",
-        history=history
+        history=history,
+        user_profile=current_user.get("profile") if current_user else None
     )
     
     # Persist user question and bot answer to database if logged in
@@ -383,8 +455,8 @@ def text_to_speech(text: str, lang: Optional[str] = "en"):
 
 
 @app.post("/api/analyze-profile")
-def analyze_profile(req: ProfileRequest):
-    return rag.analyze_student_profile(
+def analyze_profile(req: ProfileRequest, x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    result = rag.analyze_student_profile(
         stream=req.stream,
         class12_marks=req.class12_marks,
         physics=req.physics or 0.0,
@@ -393,19 +465,51 @@ def analyze_profile(req: ProfileRequest):
         interests=req.interests or [],
         budget=req.budget or "Govt / Merit"
     )
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if current_user:
+        profile_update = {
+            "stream": req.stream,
+            "class12_marks": req.class12_marks,
+            "physics": req.physics if req.physics else None,
+            "chemistry": None,
+            "math": req.math if req.math else None,
+            "bio": req.bio if req.bio else None,
+            "interests": req.interests or [],
+            "budget": req.budget or "Govt / Merit",
+            "marksheet_saved": True,
+            "source_type": "manual_entry",
+            "marksheet_filename": "Manual Profile Entry",
+            "marksheet_uploaded_at": datetime.now(timezone.utc).isoformat(),
+            "marksheet_snippet": "",
+            "marksheet_text": "",
+            "recommendations": result.get("recommendations", [])
+        }
+        updated_profile = db.update_user_profile(current_user["id"], profile_update)
+        result["saved_to_profile"] = True
+        result["profile"] = updated_profile
+    else:
+        result["saved_to_profile"] = False
+    return result
 
 @app.post("/api/upload-marksheet")
-async def upload_marksheet(file: UploadFile = File(...), interests: Optional[str] = Form(""), budget: Optional[str] = Form("Govt / Merit")):
+async def upload_marksheet(
+    file: UploadFile = File(...),
+    interests: Optional[str] = Form(""),
+    budget: Optional[str] = Form("Govt / Merit"),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None)
+):
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file selected.")
 
     ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in [".pdf", ".txt", ".md"]:
-        raise HTTPException(status_code=400, detail="Only PDF, TXT, or MD marksheets are supported.")
+    if ext not in [".pdf", ".txt", ".md", ".jpg", ".jpeg", ".png"]:
+        raise HTTPException(status_code=400, detail="Only PDF, TXT, MD, JPG, JPEG, or PNG marksheets are supported.")
 
     temp_dir = os.path.join(DATA_DIR, "temp_marksheets")
     os.makedirs(temp_dir, exist_ok=True)
-    temp_path = os.path.join(temp_dir, file.filename)
+    safe_name = f"{uuid.uuid4().hex[:8]}_{os.path.basename(file.filename)}"
+    temp_path = os.path.join(temp_dir, safe_name)
     try:
         with open(temp_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
@@ -413,14 +517,53 @@ async def upload_marksheet(file: UploadFile = File(...), interests: Optional[str
         interests_list = [i.strip() for i in interests.split(",") if i.strip()]
         result = rag.parse_and_analyze_marksheet(temp_path, interests=interests_list, budget=budget)
         
+        # Always delete the raw uploaded file immediately after extracting marks & text
         if os.path.exists(temp_path):
             os.remove(temp_path)
+
+        current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+        if current_user:
+            extracted_marks = result.get("extracted_marks", {})
+            profile_update = {
+                "stream": result.get("detected_stream"),
+                "class12_marks": result.get("detected_percentage"),
+                "physics": extracted_marks.get("physics"),
+                "chemistry": extracted_marks.get("chemistry"),
+                "math": extracted_marks.get("math"),
+                "bio": extracted_marks.get("bio"),
+                "interests": interests_list,
+                "budget": budget,
+                "marksheet_saved": True,
+                "source_type": "marksheet_upload",
+                "marksheet_filename": os.path.basename(file.filename),
+                "marksheet_uploaded_at": datetime.now(timezone.utc).isoformat(),
+                "marksheet_snippet": result.get("extracted_snippet", ""),
+                "marksheet_text": result.get("extracted_text", ""),
+                "recommendations": result.get("recommendations", [])
+            }
+            updated_profile = db.update_user_profile(current_user["id"], profile_update)
+            result["saved_to_profile"] = True
+            result["profile"] = updated_profile
+        else:
+            result["saved_to_profile"] = False
             
         return result
+    except ValueError as e:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         if os.path.exists(temp_path):
             os.remove(temp_path)
         raise HTTPException(status_code=500, detail=f"Failed to analyze marksheet file: {str(e)}")
+
+@app.delete("/api/profile/marksheet")
+def clear_saved_marksheet(x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    updated_profile = db.clear_user_marksheet(current_user["id"])
+    return {"message": "Saved marksheet data cleared from profile.", "profile": updated_profile}
 
 @app.post("/api/upload-pdf")
 async def upload_pdf(file: UploadFile = File(...), x_admin_key: Optional[str] = Header(None)):
@@ -529,6 +672,80 @@ def add_video(req: VideoRequest, x_admin_key: Optional[str] = Header(None)):
     return {"message": "Video added by Admin!", "video": new_video}
 
 # -------------------------------------------------------------
+# Rank-Based College Predictor & Preference List Endpoints
+# -------------------------------------------------------------
+@app.get("/api/college-predictor/meta")
+def college_predictor_meta():
+    return get_predictor_metadata()
+
+@app.post("/api/college-predictor")
+def college_predictor_endpoint(req: CollegePredictorRequest):
+    try:
+        return predict_colleges(
+            exam=req.exam,
+            rank=req.rank,
+            category=req.category or "General",
+            branch=req.branch or "All",
+            college_type=req.college_type or "All",
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.get("/api/college-predictor/preferences")
+def get_college_preferences(x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    profile = current_user.get("profile") or {}
+    return {
+        "preferences": profile.get("college_preferences", []),
+        "last_query": profile.get("last_predictor_query", None),
+    }
+
+@app.post("/api/college-predictor/preferences")
+def save_college_preferences(
+    req: SavePreferencesRequest,
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required to save preferences.")
+
+    cleaned_prefs = []
+    seen_ids = set()
+    for item in req.preferences[:100]:
+        cid = str(item.get("id", "")).strip()
+        if not cid or cid in seen_ids:
+            continue
+        seen_ids.add(cid)
+        cleaned_prefs.append({
+            "id": cid,
+            "exam": str(item.get("exam", "")),
+            "college": str(item.get("college", "")),
+            "location": str(item.get("location", "")),
+            "type": str(item.get("type", "")),
+            "branch": str(item.get("branch", "")),
+            "quota": str(item.get("quota", "")),
+            "fee_estimate": str(item.get("fee_estimate", "")),
+            "category": str(item.get("category", "General")),
+            "closing_rank": item.get("closing_rank"),
+            "chance_tier": str(item.get("chance_tier", "")),
+            "chance_label": str(item.get("chance_label", "")),
+        })
+
+    update_payload: Dict[str, Any] = {"college_preferences": cleaned_prefs}
+    if req.last_query is not None:
+        update_payload["last_predictor_query"] = req.last_query
+
+    updated_profile = db.update_user_profile(current_user["id"], update_payload)
+    return {
+        "message": "College preference list saved to your profile!",
+        "preferences": updated_profile.get("college_preferences", []),
+        "profile": updated_profile,
+    }
+
+# -------------------------------------------------------------
 # Live Exam News, Notifications & Calendar Endpoints
 # -------------------------------------------------------------
 @app.get("/api/news")
@@ -573,6 +790,7 @@ def create_exam_news(req: NewsRequest, x_admin_key: Optional[str] = Header(None)
         "source": "admin_manual",
         "auto_synced": False
     }
+    new_item = localize_news_item(new_item)
     
     # Prepend new alert to the top
     news_items.insert(0, new_item)
@@ -596,5 +814,5 @@ if os.path.exists(FRONTEND_DIR):
     def read_root():
         index_file = os.path.join(FRONTEND_DIR, "index.html")
         if os.path.exists(index_file):
-            return FileResponse(index_file)
+            return FileResponse(index_file, headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
         return {"message": "Entrance Sahaayi API running."}
