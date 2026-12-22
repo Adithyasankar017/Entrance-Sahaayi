@@ -1,5 +1,6 @@
 import sqlite3
 import os
+import re
 import hashlib
 import hmac
 import secrets
@@ -41,14 +42,31 @@ class DatabaseManager:
                 CREATE TABLE IF NOT EXISTS users (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     email TEXT UNIQUE NOT NULL,
+                    username TEXT,
                     password_hash TEXT NOT NULL,
                     salt TEXT NOT NULL,
                     full_name TEXT NOT NULL,
                     role TEXT NOT NULL DEFAULT 'Student',
+                    is_active INTEGER NOT NULL DEFAULT 1,
                     profile_json TEXT,
                     token TEXT,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
+            """)
+
+            # Safe lightweight migrations for existing databases
+            existing_cols = {
+                row["name"]
+                for row in cursor.execute("PRAGMA table_info(users)").fetchall()
+            }
+            if "username" not in existing_cols:
+                cursor.execute("ALTER TABLE users ADD COLUMN username TEXT;")
+            if "is_active" not in existing_cols:
+                cursor.execute("ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1;")
+            cursor.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_unique
+                ON users(username)
+                WHERE username IS NOT NULL AND username != '';
             """)
 
             # Chat sessions (topics) table
@@ -111,10 +129,39 @@ class DatabaseManager:
     # -------------------------------------------------------------
     # User Authentication & Profile Methods
     # -------------------------------------------------------------
-    def register_user(self, email: str, password: str, full_name: str, role: str = "Student", profile_data: Optional[Dict] = None) -> Dict[str, Any]:
+    def _normalize_username(self, username: Optional[str]) -> Optional[str]:
+        if not username:
+            return None
+        clean = username.strip().lower()
+        if not clean:
+            return None
+        if not re.match(r"^[a-z0-9._-]{3,30}$", clean):
+            raise ValueError("Username must be 3–30 characters using letters, numbers, dots, underscores, or hyphens.")
+        return clean
+
+    def _serialize_user_row(self, row: sqlite3.Row, include_token: bool = True) -> Dict[str, Any]:
+        profile = json.loads(row["profile_json"]) if row["profile_json"] else {}
+        data = {
+            "id": row["id"],
+            "email": row["email"],
+            "username": row["username"] if "username" in row.keys() else None,
+            "full_name": row["full_name"],
+            "role": row["role"],
+            "is_active": bool(row["is_active"]) if "is_active" in row.keys() else True,
+            "profile": profile,
+            "created_at": row["created_at"] if "created_at" in row.keys() else None,
+        }
+        if include_token:
+            data["token"] = row["token"]
+        return data
+
+    def register_user(self, email: str, password: str, full_name: str, role: str = "Student", profile_data: Optional[Dict] = None, username: Optional[str] = None) -> Dict[str, Any]:
         email = email.strip().lower()
         if not email or not password or not full_name:
             raise ValueError("Email, password, and full name are required.")
+        if len(password) < 6:
+            raise ValueError("Password must be at least 6 characters long.")
+        clean_username = self._normalize_username(username)
 
         hashed, salt = self._hash_password(password)
         token = secrets.token_hex(32)
@@ -124,53 +171,60 @@ class DatabaseManager:
             cursor = conn.cursor()
             try:
                 cursor.execute("""
-                    INSERT INTO users (email, password_hash, salt, full_name, role, profile_json, token)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, (email, hashed, salt, full_name.strip(), role, profile_json, token))
+                    INSERT INTO users (email, username, password_hash, salt, full_name, role, is_active, profile_json, token)
+                    VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+                """, (email, clean_username, hashed, salt, full_name.strip(), role, profile_json, token))
                 user_id = cursor.lastrowid
                 conn.commit()
-            except sqlite3.IntegrityError:
+            except sqlite3.IntegrityError as exc:
+                msg = str(exc).lower()
+                if "username" in msg:
+                    raise ValueError("An account with this username already exists.")
                 raise ValueError("An account with this email already exists.")
 
         return {
             "id": user_id,
             "email": email,
-            "full_name": full_name,
+            "username": clean_username,
+            "full_name": full_name.strip(),
             "role": role,
+            "is_active": True,
             "profile": profile_data or {},
             "token": token
         }
 
     def authenticate_user(self, email: str, password: str) -> Dict[str, Any]:
-        email = email.strip().lower()
+        identifier = (email or "").strip().lower()
+        if not identifier or not password:
+            raise ValueError("Invalid username/email or password.")
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT * FROM users WHERE email = ?", (email,))
+            cursor.execute(
+                "SELECT * FROM users WHERE LOWER(email) = ? OR (username IS NOT NULL AND LOWER(username) = ?)",
+                (identifier, identifier)
+            )
             row = cursor.fetchone()
             if not row:
-                raise ValueError("Invalid email or password.")
+                raise ValueError("Invalid username/email or password.")
+
+            if "is_active" in row.keys() and not bool(row["is_active"]):
+                raise ValueError("This account has been deactivated. Contact the project Owner.")
 
             stored_hash = row["password_hash"]
             salt = row["salt"]
             input_hash, _ = self._hash_password(password, salt)
 
-            if input_hash != stored_hash:
-                raise ValueError("Invalid email or password.")
+            if not hmac.compare_digest(input_hash, stored_hash):
+                raise ValueError("Invalid username/email or password.")
 
             # Generate fresh token
             new_token = secrets.token_hex(32)
             cursor.execute("UPDATE users SET token = ? WHERE id = ?", (new_token, row["id"]))
             conn.commit()
 
-            profile = json.loads(row["profile_json"]) if row["profile_json"] else {}
-            return {
-                "id": row["id"],
-                "email": row["email"],
-                "full_name": row["full_name"],
-                "role": row["role"],
-                "profile": profile,
-                "token": new_token
-            }
+            user_data = self._serialize_user_row(row, include_token=False)
+            user_data["token"] = new_token
+            return user_data
 
     def get_user_by_token(self, token: str) -> Optional[Dict[str, Any]]:
         if not token:
@@ -181,15 +235,102 @@ class DatabaseManager:
             row = cursor.fetchone()
             if not row:
                 return None
-            profile = json.loads(row["profile_json"]) if row["profile_json"] else {}
-            return {
-                "id": row["id"],
-                "email": row["email"],
-                "full_name": row["full_name"],
-                "role": row["role"],
-                "profile": profile,
-                "token": row["token"]
-            }
+            if "is_active" in row.keys() and not bool(row["is_active"]):
+                return None
+            return self._serialize_user_row(row, include_token=True)
+
+    # -------------------------------------------------------------
+    # Team Role-Based Access Management (Owner & Limited Editors)
+    # -------------------------------------------------------------
+    def count_active_owners(self) -> int:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'Owner' AND is_active = 1")
+            return int(cursor.fetchone()[0])
+
+    def has_owner_account(self) -> bool:
+        return self.count_active_owners() > 0
+
+    def list_team_members(self) -> List[Dict[str, Any]]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT * FROM users
+                WHERE role IN ('Owner', 'Editor')
+                ORDER BY CASE WHEN role = 'Owner' THEN 0 ELSE 1 END, id ASC
+            """)
+            return [self._serialize_user_row(row, include_token=False) for row in cursor.fetchall()]
+
+    def create_team_member(self, username: str, email: str, password: str, full_name: str, role: str = "Editor") -> Dict[str, Any]:
+        if role not in ("Owner", "Editor"):
+            raise ValueError("Team role must be either 'Owner' or 'Editor'.")
+        clean_username = self._normalize_username(username)
+        if not clean_username:
+            raise ValueError("Username is required for team accounts.")
+        created = self.register_user(
+            email=email,
+            password=password,
+            full_name=full_name,
+            role=role,
+            profile_data={},
+            username=clean_username
+        )
+        created.pop("token", None)
+        return created
+
+    def update_team_member(self, user_id: int, role: Optional[str] = None, is_active: Optional[bool] = None, full_name: Optional[str] = None) -> Dict[str, Any]:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM users WHERE id = ? AND role IN ('Owner', 'Editor')", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise ValueError("Team member not found.")
+
+            new_role = row["role"]
+            if role is not None:
+                if role not in ("Owner", "Editor"):
+                    raise ValueError("Role must be 'Owner' or 'Editor'.")
+                new_role = role
+
+            new_active = bool(row["is_active"])
+            if is_active is not None:
+                new_active = bool(is_active)
+
+            # Prevent locking out the project by demoting/deactivating the last active Owner
+            if row["role"] == "Owner" and bool(row["is_active"]) and (new_role != "Owner" or not new_active):
+                cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'Owner' AND is_active = 1")
+                if int(cursor.fetchone()[0]) <= 1:
+                    raise ValueError("Cannot remove or deactivate the last active Owner account.")
+
+            new_name = full_name.strip() if (full_name and full_name.strip()) else row["full_name"]
+            if not new_active:
+                cursor.execute(
+                    "UPDATE users SET role = ?, is_active = 0, full_name = ?, token = NULL WHERE id = ?",
+                    (new_role, new_name, user_id)
+                )
+            else:
+                cursor.execute(
+                    "UPDATE users SET role = ?, is_active = 1, full_name = ? WHERE id = ?",
+                    (new_role, new_name, user_id)
+                )
+            conn.commit()
+            updated = cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            return self._serialize_user_row(updated, include_token=False)
+
+    def delete_team_member(self, user_id: int) -> bool:
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM users WHERE id = ? AND role IN ('Owner', 'Editor')", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise ValueError("Team member not found.")
+            if row["role"] == "Owner" and bool(row["is_active"]):
+                cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'Owner' AND is_active = 1")
+                if int(cursor.fetchone()[0]) <= 1:
+                    raise ValueError("Cannot delete the last active Owner account.")
+            cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
+            conn.commit()
+            return cursor.rowcount > 0
 
     def update_user_profile(self, user_id: int, profile_data: Dict[str, Any]) -> Dict[str, Any]:
         with self.get_connection() as conn:
@@ -400,15 +541,22 @@ class DatabaseManager:
         return hashlib.sha256(payload).hexdigest()
 
     def create_password_reset_code(self, email: str, ttl_seconds: int = 900) -> Optional[Dict[str, Any]]:
-        """Creates a one-time hashed 6-digit password reset code for an existing user."""
-        normalized_email = email.strip().lower()
+        """Creates a one-time hashed 6-digit password reset code matched by email or username."""
+        identifier = (email or "").strip().lower()
         now = int(time.time())
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT id, email, full_name FROM users WHERE email = ?", (normalized_email,))
+            cursor.execute(
+                "SELECT id, email, full_name, is_active FROM users WHERE LOWER(email) = ? OR (username IS NOT NULL AND LOWER(username) = ?)",
+                (identifier, identifier)
+            )
             user = cursor.fetchone()
             if not user:
                 return None
+            if "is_active" in user.keys() and not bool(user["is_active"]):
+                return None
+
+            resolved_email = user["email"].strip().lower()
 
             # Invalidate any previously issued unused codes for this user
             cursor.execute(
@@ -417,13 +565,13 @@ class DatabaseManager:
             )
 
             code = f"{secrets.randbelow(1000000):06d}"
-            code_hash = self._hash_reset_code(normalized_email, code)
+            code_hash = self._hash_reset_code(resolved_email, code)
             expires_at = now + ttl_seconds
 
             cursor.execute("""
                 INSERT INTO password_reset_tokens (user_id, email, code_hash, expires_at, used, attempts, created_at)
                 VALUES (?, ?, ?, ?, 0, 0, ?)
-            """, (user["id"], normalized_email, code_hash, expires_at, now))
+            """, (user["id"], resolved_email, code_hash, expires_at, now))
             conn.commit()
 
             return {
@@ -446,18 +594,27 @@ class DatabaseManager:
             conn.commit()
 
     def reset_password_with_code(self, email: str, code: str, new_password: str, max_attempts: int = 5) -> bool:
-        """Verifies a one-time reset code, updates password hash, and invalidates active login tokens."""
-        normalized_email = email.strip().lower()
+        """Verifies a one-time reset code (by email or username), updates password hash, and invalidates active login tokens."""
+        identifier = (email or "").strip().lower()
         clean_code = (code or "").strip()
 
-        if not normalized_email or not clean_code:
-            raise ValueError("Email and verification code are required.")
+        if not identifier or not clean_code:
+            raise ValueError("Email/username and verification code are required.")
         if not new_password or len(new_password) < 6:
             raise ValueError("New password must be at least 6 characters long.")
 
         now = int(time.time())
         with self.get_connection() as conn:
             cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, email FROM users WHERE LOWER(email) = ? OR (username IS NOT NULL AND LOWER(username) = ?)",
+                (identifier, identifier)
+            )
+            user_row = cursor.fetchone()
+            if not user_row:
+                raise ValueError("Invalid or expired verification code. Please request a new code.")
+            normalized_email = user_row["email"].strip().lower()
+
             cursor.execute("""
                 SELECT * FROM password_reset_tokens
                 WHERE email = ? AND used = 0

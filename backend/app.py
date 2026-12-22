@@ -57,7 +57,8 @@ def save_news_data(data: List[Dict[str, Any]]):
 
 rag = RAGSystem(data_dir=DATA_DIR)
 db = DatabaseManager()
-ADMIN_PASSCODE = "admin123"
+ADMIN_PASSCODE = os.environ.get("ADMIN_SETUP_KEY", "admin123")
+TEAM_ROLES = {"Owner", "Editor"}
 
 # -------------------------------------------------------------
 # Request & Response Models
@@ -164,14 +165,55 @@ class RankPredictorRequest(BaseModel):
 class CompareCollegesRequest(BaseModel):
     college_ids: List[str]
 
+class SetupOwnerRequest(BaseModel):
+    setup_key: str
+    username: str
+    email: str
+    full_name: str
+    password: str
+
+class CreateTeamMemberRequest(BaseModel):
+    username: str
+    email: str
+    full_name: str
+    password: str
+    role: Optional[str] = "Editor"
+
+class UpdateTeamMemberRequest(BaseModel):
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+    full_name: Optional[str] = None
+
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov"}
 
 # -------------------------------------------------------------
 # Auth & Security Helpers
 # -------------------------------------------------------------
-def verify_admin(x_admin_key: Optional[str] = Header(None)):
-    if x_admin_key != ADMIN_PASSCODE:
-        raise HTTPException(status_code=403, detail="Admin authorization passcode required for Knowledge Base modification.")
+def verify_admin(
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if current_user and current_user.get("role") in TEAM_ROLES and current_user.get("is_active", True):
+        return current_user
+    if isinstance(x_admin_key, str) and x_admin_key == ADMIN_PASSCODE:
+        return {"role": "Owner", "via_legacy_key": True}
+    raise HTTPException(
+        status_code=403,
+        detail="Team authorization (Owner or Editor login) required for Knowledge Base modification."
+    )
+
+def require_owner(
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+) -> Dict[str, Any]:
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Owner authentication required. Please log in.")
+    if current_user.get("role") != "Owner":
+        raise HTTPException(status_code=403, detail="Full Owner access required. Editors have limited content-only access.")
+    return current_user
 
 def get_current_user(x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)) -> Optional[Dict[str, Any]]:
     token = x_user_token if isinstance(x_user_token, str) else None
@@ -224,12 +266,12 @@ def login_user(req: LoginRequest):
 
 @app.post("/api/auth/forgot-password")
 def forgot_password(req: ForgotPasswordRequest):
-    email = (req.email or "").strip().lower()
-    if not email or "@" not in email or "." not in email.split("@")[-1]:
-        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    identifier = (req.email or "").strip().lower()
+    if not identifier or len(identifier) < 3:
+        raise HTTPException(status_code=400, detail="Please enter your registered email address or username.")
 
     email_configured = is_smtp_configured()
-    reset_info = db.create_password_reset_code(email=email, ttl_seconds=900)
+    reset_info = db.create_password_reset_code(email=identifier, ttl_seconds=900)
 
     if reset_info:
         try:
@@ -240,7 +282,7 @@ def forgot_password(req: ForgotPasswordRequest):
                 expires_in_minutes=reset_info["expires_in_minutes"]
             )
         except Exception as e:
-            db.invalidate_reset_codes(email)
+            db.invalidate_reset_codes(reset_info["email"])
             print(f"[EmailService Error] Failed to send reset email: {e}")
             raise HTTPException(
                 status_code=500,
@@ -578,9 +620,96 @@ def clear_saved_marksheet(x_user_token: Optional[str] = Header(None), authorizat
     updated_profile = db.clear_user_marksheet(current_user["id"])
     return {"message": "Saved marksheet data cleared from profile.", "profile": updated_profile}
 
+# -------------------------------------------------------------
+# Team Access Management Endpoints (Owner Setup + Limited Editors)
+# -------------------------------------------------------------
+@app.get("/api/admin/setup-status")
+def admin_setup_status():
+    return {"has_owner": db.has_owner_account()}
+
+@app.post("/api/admin/setup-owner")
+def setup_owner_account(req: SetupOwnerRequest):
+    if db.has_owner_account():
+        raise HTTPException(status_code=403, detail="An Owner account is already configured. Please log in with your username/email and password.")
+    if (req.setup_key or "").strip() != ADMIN_PASSCODE:
+        raise HTTPException(status_code=403, detail="Invalid first-time Owner setup passcode.")
+    try:
+        owner = db.create_team_member(
+            username=req.username,
+            email=req.email,
+            password=req.password,
+            full_name=req.full_name,
+            role="Owner",
+        )
+        logged_in = db.authenticate_user(owner["username"], req.password)
+        return {"message": "Owner account created with full access!", "user": logged_in}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.get("/api/admin/team")
+def list_team_accounts(x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    require_owner(x_user_token=x_user_token, authorization=authorization)
+    return {"members": db.list_team_members()}
+
+@app.post("/api/admin/team")
+def create_team_account(
+    req: CreateTeamMemberRequest,
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    require_owner(x_user_token=x_user_token, authorization=authorization)
+    try:
+        member = db.create_team_member(
+            username=req.username,
+            email=req.email,
+            password=req.password,
+            full_name=req.full_name,
+            role=req.role or "Editor",
+        )
+        return {"message": f"{member['role']} account '@{member['username']}' created successfully!", "member": member}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.put("/api/admin/team/{user_id}")
+def update_team_account(
+    user_id: int,
+    req: UpdateTeamMemberRequest,
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    require_owner(x_user_token=x_user_token, authorization=authorization)
+    try:
+        updated = db.update_team_member(
+            user_id=user_id,
+            role=req.role,
+            is_active=req.is_active,
+            full_name=req.full_name,
+        )
+        return {"message": "Team member updated successfully!", "member": updated}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.delete("/api/admin/team/{user_id}")
+def delete_team_account(
+    user_id: int,
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    require_owner(x_user_token=x_user_token, authorization=authorization)
+    try:
+        db.delete_team_member(user_id=user_id)
+        return {"message": "Team member account removed successfully!"}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
 @app.post("/api/upload-pdf")
-async def upload_pdf(file: UploadFile = File(...), x_admin_key: Optional[str] = Header(None)):
-    verify_admin(x_admin_key)
+async def upload_pdf(
+    file: UploadFile = File(...),
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file selected.")
 
@@ -606,13 +735,53 @@ async def upload_pdf(file: UploadFile = File(...), x_admin_key: Optional[str] = 
 def list_documents():
     return rag.get_stats()
 
+@app.post("/api/documents/reindex")
+def reindex_documents(
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
+    rag.index_documents()
+    if not rag.chunks:
+        rag.tfidf_matrix = None
+    stats = rag.get_stats()
+    return {
+        "message": f"Re-indexed {stats['total_chunks']} chunks across {stats['total_documents']} documents!",
+        "stats": stats,
+    }
+
+@app.delete("/api/documents/{file_name}")
+def delete_document(
+    file_name: str,
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
+    try:
+        removed = rag.remove_document(file_name)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not removed:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    return {
+        "message": f"Document '{file_name}' removed and vector index rebuilt.",
+        "stats": rag.get_stats(),
+    }
+
 @app.get("/api/faqs")
 def get_faqs():
     return rag.faqs
 
 @app.post("/api/faqs")
-def add_faq(req: FAQRequest, x_admin_key: Optional[str] = Header(None)):
-    verify_admin(x_admin_key)
+def add_faq(
+    req: FAQRequest,
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
     new_faq = rag.add_faq(
         question=req.question,
         answer=req.answer,
@@ -634,9 +803,11 @@ async def upload_video(
     duration: str = Form(""),
     summary: str = Form(""),
     tags: str = Form(""),
-    x_admin_key: Optional[str] = Header(None)
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
 ):
-    verify_admin(x_admin_key)
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
     if not file.filename:
         raise HTTPException(status_code=400, detail="No video selected.")
 
@@ -667,8 +838,13 @@ async def upload_video(
     return {"message": f"Video '{safe_filename}' uploaded by Admin!", "video": new_video}
 
 @app.post("/api/videos")
-def add_video(req: VideoRequest, x_admin_key: Optional[str] = Header(None)):
-    verify_admin(x_admin_key)
+def add_video(
+    req: VideoRequest,
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
     new_video = {
         "id": f"vid_{len(rag.videos) + 1}",
         "title": req.title,
@@ -1075,8 +1251,13 @@ def sync_live_exam_news():
     return fetch_live_exam_updates()
 
 @app.post("/api/news")
-def create_exam_news(req: NewsRequest, x_admin_key: Optional[str] = Header(None)):
-    verify_admin(x_admin_key)
+def create_exam_news(
+    req: NewsRequest,
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
     news_items = load_news_data()
     
     new_item = {
@@ -1101,8 +1282,13 @@ def create_exam_news(req: NewsRequest, x_admin_key: Optional[str] = Header(None)
     return {"message": "Live exam alert published successfully!", "news": new_item}
 
 @app.delete("/api/news/{news_id}")
-def delete_exam_news(news_id: str, x_admin_key: Optional[str] = Header(None)):
-    verify_admin(x_admin_key)
+def delete_exam_news(
+    news_id: str,
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
     news_items = load_news_data()
     filtered = [n for n in news_items if n.get("id") != news_id]
     if len(filtered) == len(news_items):

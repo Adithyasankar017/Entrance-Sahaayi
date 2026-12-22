@@ -471,9 +471,51 @@ document.addEventListener("DOMContentLoaded", () => {
     const landingScreen = document.getElementById("landingScreen");
     const examDetailScreen = document.getElementById("examDetailScreen");
     const adminScreen = document.getElementById("adminScreen");
+    const adminBroadcastScreen = document.getElementById("adminBroadcastScreen");
+    const vectorDbScreen = document.getElementById("vectorDbScreen");
+    const btnOpenVectorDb = document.getElementById("btnOpenVectorDb");
+    const backToAdminFromVectorDb = document.getElementById("backToAdminFromVectorDb");
+    const reindexDocsBtn = document.getElementById("reindexDocsBtn");
+    const vdbSearchInput = document.getElementById("vdbSearchInput");
+    const vdbTypeFilters = document.getElementById("vdbTypeFilters");
+    const vdbSortSelect = document.getElementById("vdbSortSelect");
+    const vdbTableBody = document.getElementById("vdbTableBody");
+    const vdbActionStatus = document.getElementById("vdbActionStatus");
+    const vdbFooterCount = document.getElementById("vdbFooterCount");
+    let cachedDocDetails = [];
+    let activeVdbExt = "ALL";
+    const btnOpenAdminBroadcast = document.getElementById("btnOpenAdminBroadcast");
+    const backToAdminFromBroadcast = document.getElementById("backToAdminFromBroadcast");
+    const rankPredictorScreen = document.getElementById("rankPredictorScreen");
+    const collegePredictorScreen = document.getElementById("collegePredictorScreen");
+    const rankingsScreen = document.getElementById("rankingsScreen");
+    const coursesScreen = document.getElementById("coursesScreen");
     const adminPasscodeModal = document.getElementById("adminPasscodeModal");
-    const adminPasscodeInput = document.getElementById("adminPasscodeInput");
-    const submitAdminPasscode = document.getElementById("submitAdminPasscode");
+    const tabTeamSignIn = document.getElementById("tabTeamSignIn");
+    const tabOwnerSetup = document.getElementById("tabOwnerSetup");
+    const teamLoginForm = document.getElementById("teamLoginForm");
+    const teamLoginIdentifier = document.getElementById("teamLoginIdentifier");
+    const teamLoginPassword = document.getElementById("teamLoginPassword");
+    const teamLoginStatus = document.getElementById("teamLoginStatus");
+    const teamForgotPasswordBtn = document.getElementById("teamForgotPasswordBtn");
+    const ownerSetupForm = document.getElementById("ownerSetupForm");
+    const ownerSetupStatus = document.getElementById("ownerSetupStatus");
+    const cancelOwnerSetup = document.getElementById("cancelOwnerSetup");
+    const adminRolePill = document.getElementById("adminRolePill");
+    const editorAccessNotice = document.getElementById("editorAccessNotice");
+    const teamManagementCard = document.getElementById("teamManagementCard");
+    const teamCountBadge = document.getElementById("teamCountBadge");
+    const createTeamMemberForm = document.getElementById("createTeamMemberForm");
+    const teamMgmtStatus = document.getElementById("teamMgmtStatus");
+    const teamMembersList = document.getElementById("teamMembersList");
+
+    function getAdminAuthHeaders(includeJson = false) {
+        const headers = {};
+        if (includeJson) headers["Content-Type"] = "application/json";
+        if (authToken) headers["X-User-Token"] = authToken;
+        if (adminPasscode) headers["x-admin-key"] = adminPasscode;
+        return headers;
+    }
 
     // Header & Role Elements
     const activeRoleBadge = document.getElementById("activeRoleBadge");
@@ -724,7 +766,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({ email: email })
             });
             const data = await res.json();
-            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
                 pendingResetEmail = email;
                 if (data.email_configured === false) {
@@ -887,48 +928,289 @@ document.addEventListener("DOMContentLoaded", () => {
         // Restore saved college predictor preference list
         restoreUserCollegePreferences(user.profile || {});
 
+        const isTeamUser = user.role === "Owner" || user.role === "Editor";
+        if (adminPanelBtn) {
+            adminPanelBtn.classList.toggle("hidden", !isTeamUser);
+        }
+        updateAdminRoleUI(user.role);
+
         if (autoNavigate) {
-            switchScreen(landingScreen);
+            if (isTeamUser) {
+                fetchDBStats();
+                if (user.role === "Owner") loadTeamMembers();
+                switchScreen(adminScreen);
+            } else {
+                switchScreen(landingScreen);
+            }
         }
         applyLanguage();
         renderLiveNews();
     }
 
-    // Role Cards for Guest Mode & Admin Portal
+    function updateAdminRoleUI(role) {
+        const isOwner = role === "Owner";
+        const isEditor = role === "Editor";
+        if (adminRolePill) {
+            if (isOwner) {
+                adminRolePill.textContent = "Owner • Full Access";
+                adminRolePill.className = "admin-role-pill owner";
+                adminRolePill.classList.remove("hidden");
+            } else if (isEditor) {
+                adminRolePill.textContent = "Editor • Content Access";
+                adminRolePill.className = "admin-role-pill editor";
+                adminRolePill.classList.remove("hidden");
+            } else {
+                adminRolePill.classList.add("hidden");
+            }
+        }
+        if (editorAccessNotice) {
+            editorAccessNotice.classList.toggle("hidden", !isEditor);
+        }
+        if (teamManagementCard) {
+            teamManagementCard.classList.toggle("hidden", !isOwner);
+        }
+    }
+
+    function switchTeamModalTab(mode) {
+        const isSetup = mode === "setup";
+        if (tabTeamSignIn) tabTeamSignIn.classList.toggle("active", !isSetup);
+        if (tabOwnerSetup) tabOwnerSetup.classList.toggle("active", isSetup);
+        if (teamLoginForm) teamLoginForm.classList.toggle("hidden", isSetup);
+        if (ownerSetupForm) ownerSetupForm.classList.toggle("hidden", !isSetup);
+    }
+
+    async function openTeamPortalModal() {
+        if (!adminPasscodeModal) return;
+        adminPasscodeModal.classList.remove("hidden");
+        if (teamLoginStatus) teamLoginStatus.classList.add("hidden");
+        if (ownerSetupStatus) ownerSetupStatus.classList.add("hidden");
+        if (teamLoginIdentifier) teamLoginIdentifier.value = "";
+        if (teamLoginPassword) teamLoginPassword.value = "";
+
+        let hasOwner = true;
+        try {
+            const res = await fetch("/api/admin/setup-status");
+            if (res.ok) {
+                const data = await res.json();
+                hasOwner = Boolean(data.has_owner);
+            }
+        } catch (err) {}
+
+        if (tabOwnerSetup) {
+            tabOwnerSetup.classList.toggle("hidden", hasOwner);
+        }
+        switchTeamModalTab(hasOwner ? "login" : "setup");
+        if (hasOwner && teamLoginIdentifier) teamLoginIdentifier.focus();
+    }
+
+    // Role Cards for Guest Mode & Team Admin Portal
     document.querySelectorAll(".role-card").forEach(card => {
         card.addEventListener("click", () => {
             const role = card.dataset.role;
             if (role === "Admin") {
-                adminPasscodeModal.classList.remove("hidden");
-                adminPasscodeInput.value = "";
-                adminPasscodeInput.focus();
+                openTeamPortalModal();
             } else {
                 loginUserGuest(role);
             }
         });
     });
 
-    document.getElementById("cancelAdminPasscode").addEventListener("click", () => {
-        adminPasscodeModal.classList.add("hidden");
-    });
+    if (tabTeamSignIn) tabTeamSignIn.addEventListener("click", () => switchTeamModalTab("login"));
+    if (tabOwnerSetup) tabOwnerSetup.addEventListener("click", () => switchTeamModalTab("setup"));
+    const cancelBtn = document.getElementById("cancelAdminPasscode");
+    if (cancelBtn) cancelBtn.addEventListener("click", () => adminPasscodeModal.classList.add("hidden"));
+    if (cancelOwnerSetup) cancelOwnerSetup.addEventListener("click", () => adminPasscodeModal.classList.add("hidden"));
 
-    function authenticateAdmin() {
-        const pass = adminPasscodeInput.value.trim();
-        if (pass === "admin123") {
-            adminPasscode = pass;
+    if (teamForgotPasswordBtn) {
+        teamForgotPasswordBtn.addEventListener("click", () => {
             adminPasscodeModal.classList.add("hidden");
-            loginUserGuest("Admin");
-        } else {
-            adminPasscodeInput.value = "";
-            adminPasscodeInput.focus();
-            alert("Invalid Admin Passcode. Please try again.");
-        }
+            const idVal = (teamLoginIdentifier?.value || "").trim();
+            if (forgotEmailInput) forgotEmailInput.value = idVal;
+            if (resetCodeInput) resetCodeInput.value = "";
+            if (resetNewPasswordInput) resetNewPasswordInput.value = "";
+            if (resetConfirmPasswordInput) resetConfirmPasswordInput.value = "";
+            if (forgotResetForm) forgotResetForm.classList.add("hidden");
+            if (forgotStatusMessage) forgotStatusMessage.classList.add("hidden");
+            switchAuthTab("forgot");
+            if (forgotEmailInput) forgotEmailInput.focus();
+        });
     }
 
-    submitAdminPasscode.addEventListener("click", authenticateAdmin);
-    adminPasscodeInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") authenticateAdmin();
-    });
+    if (teamLoginForm) {
+        teamLoginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const identifier = (teamLoginIdentifier?.value || "").trim();
+            const password = teamLoginPassword?.value || "";
+            showAuthStatus(teamLoginStatus, "Verifying team credentials...", "info");
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: identifier, password: password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAuthStatus(teamLoginStatus, data.detail || "Invalid username/email or password.", "error");
+                    return;
+                }
+                if (data.user.role !== "Owner" && data.user.role !== "Editor") {
+                    showAuthStatus(teamLoginStatus, "This account is a Student/Parent profile, not a team Owner/Editor account.", "error");
+                    return;
+                }
+                adminPasscode = "";
+                adminPasscodeModal.classList.add("hidden");
+                onUserAuthenticated(data.user, true);
+            } catch (err) {
+                showAuthStatus(teamLoginStatus, "Server connection error. Please try again.", "error");
+            }
+        });
+    }
+
+    if (ownerSetupForm) {
+        ownerSetupForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                setup_key: document.getElementById("ownerSetupKey").value.trim(),
+                full_name: document.getElementById("ownerFullName").value.trim(),
+                username: document.getElementById("ownerUsername").value.trim(),
+                email: document.getElementById("ownerEmail").value.trim(),
+                password: document.getElementById("ownerPassword").value
+            };
+            showAuthStatus(ownerSetupStatus, "Creating Owner account...", "info");
+            try {
+                const res = await fetch("/api/admin/setup-owner", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAuthStatus(ownerSetupStatus, data.detail || "Owner setup failed.", "error");
+                    return;
+                }
+                adminPasscode = "";
+                adminPasscodeModal.classList.add("hidden");
+                ownerSetupForm.reset();
+                onUserAuthenticated(data.user, true);
+            } catch (err) {
+                showAuthStatus(ownerSetupStatus, "Server connection error.", "error");
+            }
+        });
+    }
+
+    async function loadTeamMembers() {
+        if (!teamMembersList || !currentUser || currentUser.role !== "Owner") return;
+        try {
+            const res = await fetch("/api/admin/team", {
+                headers: getAdminAuthHeaders(false)
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const members = data.members || [];
+            if (teamCountBadge) teamCountBadge.textContent = `${members.length} Member${members.length === 1 ? "" : "s"}`;
+
+            teamMembersList.innerHTML = members.map(m => {
+                const isSelf = currentUser && m.id === currentUser.id;
+                const statusBadge = m.is_active
+                    ? `<span class="team-status-pill active">Active</span>`
+                    : `<span class="team-status-pill inactive">Disabled</span>`;
+                const roleBadge = m.role === "Owner"
+                    ? `<span class="admin-role-pill owner sm">Owner</span>`
+                    : `<span class="admin-role-pill editor sm">Editor</span>`;
+                return `
+                    <div class="team-member-row">
+                        <div class="team-member-info">
+                            <div class="team-member-title">
+                                <strong>${escapeHtmlText(m.full_name)}</strong>
+                                <span class="team-username-tag">@${escapeHtmlText(m.username || "user")}</span>
+                                ${roleBadge}
+                                ${statusBadge}
+                            </div>
+                            <div class="team-member-email"><i class="fa-solid fa-envelope"></i> ${escapeHtmlText(m.email)}</div>
+                        </div>
+                        <div class="team-member-actions">
+                            ${!isSelf ? `
+                                <button type="button" class="btn-pref-action" data-team-toggle="${m.id}" data-next-active="${m.is_active ? "false" : "true"}">
+                                    ${m.is_active ? "Disable" : "Enable"}
+                                </button>
+                                <button type="button" class="btn-pref-action danger" data-team-delete="${m.id}" title="Remove team account">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            ` : `<span style="font-size:0.74rem; color:#94a3b8;">You</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            teamMembersList.querySelectorAll("[data-team-toggle]").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const uid = btn.dataset.teamToggle;
+                    const nextActive = btn.dataset.nextActive === "true";
+                    const res = await fetch(`/api/admin/team/${uid}`, {
+                        method: "PUT",
+                        headers: getAdminAuthHeaders(true),
+                        body: JSON.stringify({ is_active: nextActive })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        if (teamMgmtStatus) teamMgmtStatus.innerHTML = `<span style="color:#10b981;">${escapeHtmlText(data.message)}</span>`;
+                        loadTeamMembers();
+                    } else if (teamMgmtStatus) {
+                        teamMgmtStatus.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || "Update failed.")}</span>`;
+                    }
+                });
+            });
+
+            teamMembersList.querySelectorAll("[data-team-delete]").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    if (!confirm("Remove this team member's account? They will immediately lose portal access.")) return;
+                    const uid = btn.dataset.teamDelete;
+                    const res = await fetch(`/api/admin/team/${uid}`, {
+                        method: "DELETE",
+                        headers: getAdminAuthHeaders(false)
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        if (teamMgmtStatus) teamMgmtStatus.innerHTML = `<span style="color:#10b981;">${escapeHtmlText(data.message)}</span>`;
+                        loadTeamMembers();
+                    } else if (teamMgmtStatus) {
+                        teamMgmtStatus.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || "Remove failed.")}</span>`;
+                    }
+                });
+            });
+        } catch (err) {}
+    }
+
+    if (createTeamMemberForm) {
+        createTeamMemberForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                full_name: document.getElementById("teamFullName").value.trim(),
+                username: document.getElementById("teamUsername").value.trim(),
+                email: document.getElementById("teamEmail").value.trim(),
+                password: document.getElementById("teamPassword").value,
+                role: document.getElementById("teamRole").value
+            };
+            if (teamMgmtStatus) teamMgmtStatus.innerHTML = `<span style="color:#93c5fd;">Creating team account...</span>`;
+            try {
+                const res = await fetch("/api/admin/team", {
+                    method: "POST",
+                    headers: getAdminAuthHeaders(true),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    if (teamMgmtStatus) teamMgmtStatus.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || "Failed to create team member.")}</span>`;
+                    return;
+                }
+                if (teamMgmtStatus) teamMgmtStatus.innerHTML = `<span style="color:#10b981;"><i class="fa-solid fa-check-circle"></i> ${escapeHtmlText(data.message)}</span>`;
+                createTeamMemberForm.reset();
+                loadTeamMembers();
+            } catch (err) {
+                if (teamMgmtStatus) teamMgmtStatus.innerHTML = `<span style="color:#ef4444;">Server connection error.</span>`;
+            }
+        });
+    }
 
     function loginUserGuest(role) {
         currentUserRole = role;
@@ -979,7 +1261,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 examVideoPlayer.pause();
             } catch (e) {}
         }
-        [loginScreen, landingScreen, examDetailScreen, adminScreen].forEach(s => {
+        [loginScreen, landingScreen, rankPredictorScreen, collegePredictorScreen, rankingsScreen, coursesScreen, examDetailScreen, adminScreen, adminBroadcastScreen, vectorDbScreen].forEach(s => {
             if (s) {
                 s.classList.add("hidden");
                 s.classList.remove("active");
@@ -1152,6 +1434,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 renderHistorySessionsList();
                 closeSidebar();
+                setExamDetailMediaVisibility(Boolean(currentExamContext));
                 switchScreen(examDetailScreen);
             }
         } catch (e) {
@@ -1217,8 +1500,26 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    function openExamDetail(examName) {
+    function setExamDetailMediaVisibility(showMedia) {
+        const mediaLayout = document.querySelector("#examDetailScreen .exam-content-layout");
+        if (mediaLayout) {
+            mediaLayout.classList.toggle("hidden", !showMedia);
+        }
+        if (examDetailScreen) {
+            examDetailScreen.classList.toggle("chat-only-mode", !showMedia);
+        }
+        if (!showMedia && examVideoPlayer) {
+            try {
+                examVideoPlayer.pause();
+                examVideoPlayer.removeAttribute("src");
+                examVideoPlayer.load();
+            } catch (e) {}
+        }
+    }
+
+    function openExamDetail(examName, showMedia = true) {
         currentExamContext = examName;
+        setExamDetailMediaVisibility(showMedia);
         const info = EXAM_SUMMARIES[examName] || {
             stream: "General Stream",
             title: `${examName} Overview`,
@@ -1502,7 +1803,6 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const data = await res.json();
-            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
                 if (data.saved_to_profile && data.profile && currentUser) {
                     currentUser.profile = data.profile;
@@ -1554,7 +1854,6 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const data = await res.json();
-            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
                 if (data.saved_to_profile && data.profile && currentUser) {
                     currentUser.profile = data.profile;
@@ -1617,10 +1916,39 @@ document.addEventListener("DOMContentLoaded", () => {
     let rankPredictorConfigs = [];
     let activeRankExam = "JEE Main";
 
-    if (navRankPredictorBtn && rankPredictorSection) {
-        navRankPredictorBtn.addEventListener("click", () => {
-            rankPredictorSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+    function openToolScreen(screenEl) {
+        if (!screenEl) return;
+        switchScreen(screenEl);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const cardOpenRankPredictor = document.getElementById("cardOpenRankPredictor");
+    const cardOpenCollegePredictor = document.getElementById("cardOpenCollegePredictor");
+    const cardOpenRankings = document.getElementById("cardOpenRankings");
+    const backToLandingFromRankPred = document.getElementById("backToLandingFromRankPred");
+    const backToLandingFromCollegePred = document.getElementById("backToLandingFromCollegePred");
+    const backToLandingFromRankings = document.getElementById("backToLandingFromRankings");
+
+    if (navRankPredictorBtn && rankPredictorScreen) {
+        navRankPredictorBtn.addEventListener("click", () => openToolScreen(rankPredictorScreen));
+    }
+    if (cardOpenRankPredictor && rankPredictorScreen) {
+        cardOpenRankPredictor.addEventListener("click", () => openToolScreen(rankPredictorScreen));
+    }
+    if (backToLandingFromRankPred) {
+        backToLandingFromRankPred.addEventListener("click", () => openToolScreen(landingScreen));
+    }
+    if (cardOpenCollegePredictor && collegePredictorScreen) {
+        cardOpenCollegePredictor.addEventListener("click", () => openToolScreen(collegePredictorScreen));
+    }
+    if (backToLandingFromCollegePred) {
+        backToLandingFromCollegePred.addEventListener("click", () => openToolScreen(landingScreen));
+    }
+    if (cardOpenRankings && rankingsScreen) {
+        cardOpenRankings.addEventListener("click", () => openToolScreen(rankingsScreen));
+    }
+    if (backToLandingFromRankings) {
+        backToLandingFromRankings.addEventListener("click", () => openToolScreen(landingScreen));
     }
 
     async function loadRankPredictorMeta() {
@@ -1747,8 +2075,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (typeof populatePredictorFilterOptions === "function") populatePredictorFilterOptions(targetExam);
                         if (predRankEl) predRankEl.value = String(data.estimated_rank_mid);
                         if (predCategoryEl && data.category) predCategoryEl.value = data.category;
-                        if (collegePredictorSection) {
-                            collegePredictorSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                        if (collegePredictorScreen) {
+                            openToolScreen(collegePredictorScreen);
                         }
                         if (collegePredictorForm) {
                             collegePredictorForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
@@ -1793,10 +2121,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let lastPredictorQuery = null;
     let collegePreferences = [];
 
-    if (navPredictorBtn && collegePredictorSection) {
-        navPredictorBtn.addEventListener("click", () => {
-            collegePredictorSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+    if (navPredictorBtn && collegePredictorScreen) {
+        navPredictorBtn.addEventListener("click", () => openToolScreen(collegePredictorScreen));
     }
 
     async function loadCollegePredictorMeta() {
@@ -2202,10 +2528,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let activeRankingCategory = "engineering";
     let rankingsSearchTimer = null;
 
-    if (navRankingsBtn && collegeRankingsSection) {
-        navRankingsBtn.addEventListener("click", () => {
-            collegeRankingsSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+    if (navRankingsBtn && rankingsScreen) {
+        navRankingsBtn.addEventListener("click", () => openToolScreen(rankingsScreen));
     }
 
     async function loadCollegeRankings(category = activeRankingCategory, searchQuery = "") {
@@ -2496,10 +2820,75 @@ document.addEventListener("DOMContentLoaded", () => {
         collegeReviewsExamFilter.addEventListener("change", loadCollegeReviewsList);
     }
 
+    if (btnOpenAdminBroadcast && adminBroadcastScreen) {
+        btnOpenAdminBroadcast.addEventListener("click", () => {
+            switchScreen(adminBroadcastScreen);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+    if (btnOpenVectorDb && vectorDbScreen) {
+        btnOpenVectorDb.addEventListener("click", () => {
+            if (vdbActionStatus) vdbActionStatus.textContent = "";
+            switchScreen(vectorDbScreen);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            fetchDBStats();
+        });
+    }
+    if (backToAdminFromVectorDb && adminScreen) {
+        backToAdminFromVectorDb.addEventListener("click", () => {
+            fetchDBStats();
+            switchScreen(adminScreen);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+    if (vdbSearchInput) vdbSearchInput.addEventListener("input", renderVectorDbTable);
+    if (vdbSortSelect) vdbSortSelect.addEventListener("change", renderVectorDbTable);
+    if (vdbTypeFilters) {
+        vdbTypeFilters.querySelectorAll(".tier-filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                vdbTypeFilters.querySelectorAll(".tier-filter-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeVdbExt = btn.dataset.ext || "ALL";
+                renderVectorDbTable();
+            });
+        });
+    }
+    if (reindexDocsBtn) {
+        reindexDocsBtn.addEventListener("click", async () => {
+            const origHtml = reindexDocsBtn.innerHTML;
+            reindexDocsBtn.disabled = true;
+            reindexDocsBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Re-indexing...</span>`;
+            try {
+                const res = await fetch("/api/documents/reindex", {
+                    method: "POST",
+                    headers: getAdminAuthHeaders(false)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (vdbActionStatus) vdbActionStatus.innerHTML = `<span style="color:#10b981;"><i class="fa-solid fa-check-circle"></i> ${escapeHtmlText(data.message)}</span>`;
+                    applyDBStatsToUI(data.stats);
+                } else if (vdbActionStatus) {
+                    vdbActionStatus.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || "Re-index failed.")}</span>`;
+                }
+            } catch (err) {
+                if (vdbActionStatus) vdbActionStatus.innerHTML = `<span style="color:#ef4444;">Network error while re-indexing.</span>`;
+            } finally {
+                reindexDocsBtn.disabled = false;
+                reindexDocsBtn.innerHTML = origHtml;
+            }
+        });
+    }
+    if (backToAdminFromBroadcast && adminScreen) {
+        backToAdminFromBroadcast.addEventListener("click", () => {
+            fetchDBStats();
+            switchScreen(adminScreen);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+
     // -------------------------------------------------------------
     // 3E. LIST OF COURSES IN INDIA (2-COLUMN FILTERS + CARDS VIEW)
     // -------------------------------------------------------------
-    const coursesScreen = document.getElementById("coursesScreen");
     const btnOpenCoursesList = document.getElementById("btnOpenCoursesList");
     const backToLandingFromCourses = document.getElementById("backToLandingFromCourses");
     const clearCourseFiltersBtn = document.getElementById("clearCourseFiltersBtn");
@@ -3695,7 +4084,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function openSreeOverlay(initialMode = "type") {
+    function openSreeOverlay(initialMode = "type", freshStart = false) {
+        if (freshStart) {
+            stopAllSpeechAudio();
+            currentSessionId = null;
+            if (sreeTypedInput) sreeTypedInput.value = "";
+            if (sreeLiveInterim) sreeLiveInterim.classList.add("hidden");
+            clearOverlayTranscript();
+        }
         if (sreeVoiceOverlay) {
             sreeVoiceOverlay.classList.remove("hidden");
             setSreeModalMode(initialMode);
@@ -3763,7 +4159,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isWakeWordMode) {
             stopWakeWordEngine(true);
         } else {
-            openSreeOverlay("voice");
+            openSreeOverlay("voice", true);
         }
     }
 
@@ -3884,6 +4280,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // -------------------------------------------------------------
     // LANDING PAGE DIRECT AI QUERY SEARCH & CHAT ENGINE
     // -------------------------------------------------------------
+    function detectExamFromQuery(queryText) {
+        const q = (queryText || "").toLowerCase();
+        if (q.includes("keam") || q.includes("കീം") || q.includes("cee kerala")) return "KEAM";
+        if (q.includes("jee") || q.includes("ജെഇഇ") || q.includes("जेईई") || q.includes("iit") || q.includes("nit")) return "JEE Main";
+        if (q.includes("neet") || q.includes("നീറ്റ്") || q.includes("नीट") || q.includes("mbbs")) return "NEET-UG";
+        if (q.includes("cuet") || q.includes("ക്യൂറ്റ്") || q.includes("സിയുഇടി") || q.includes("delhi university") || q.includes("central universit")) return "CUET-UG";
+        if (q.includes("clat") || q.includes("nlu") || q.includes("law")) return "CLAT";
+        if (q.includes("nata") || q.includes("nift") || q.includes("architecture") || q.includes("design")) return "NATA / NIFT";
+        return null;
+    }
+
     async function submitLandingQuery(queryText, wasVoiceInput = false) {
         if (!queryText || !queryText.trim()) return;
         const cleanQuery = queryText.trim();
@@ -3894,18 +4301,34 @@ document.addEventListener("DOMContentLoaded", () => {
             changeLanguage(detectedLang);
         }
 
-        if (landingQueryInput) landingQueryInput.value = cleanQuery;
+        // Start a fresh chat session for a new Welcome page query so prior topics don't bleed into FAQ matching
+        currentSessionId = null;
+
+        // Chat-only redirection page: hide explainer video & official brochure summary (shown only when a course/exam is selected in Path 1)
+        const detectedExam = detectExamFromQuery(cleanQuery);
+        const topicLabel = cleanQuery.length > 44 ? `${cleanQuery.slice(0, 44)}...` : cleanQuery;
+
+        if (landingQueryInput) landingQueryInput.value = "";
+        if (landingQueryResponse) landingQueryResponse.classList.add("hidden");
         if (landingSendBtn) {
             landingSendBtn.disabled = true;
-            landingSendBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Searching...</span>`;
+            landingSendBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Opening...</span>`;
         }
 
-        if (landingQueryResponse) landingQueryResponse.classList.remove("hidden");
-        if (landingUserQueryText) landingUserQueryText.textContent = cleanQuery;
-        if (landingResponseBody) {
-            landingResponseBody.innerHTML = `<div class="sree-bubble-thinking"><i class="fa-solid fa-spinner fa-spin"></i> Sree is analyzing official brochures & preparing your answer...</div>`;
+        currentExamContext = detectedExam;
+        setExamDetailMediaVisibility(false);
+        if (detailExamTitle) detailExamTitle.textContent = detectedExam ? `${detectedExam} — Sree AI Chat` : topicLabel;
+        if (detailExamStream) detailExamStream.textContent = detectedExam ? "AI Chat Mode" : "AI Guidance Topic";
+        if (chatExamContextName) chatExamContextName.textContent = detectedExam || topicLabel;
+        if (chatExamWelcomeName) chatExamWelcomeName.textContent = detectedExam || topicLabel;
+        switchScreen(examDetailScreen);
+
+        if (examChatHistory) {
+            examChatHistory.innerHTML = "";
         }
-        if (landingResponseSources) landingResponseSources.innerHTML = "";
+        appendMessage("user", cleanQuery, currentUserRole);
+        const typingElem = appendTypingIndicator();
+        window.scrollTo({ top: 0, behavior: "smooth" });
 
         try {
             const headers = { "Content-Type": "application/json" };
@@ -3917,53 +4340,34 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({
                     query: cleanQuery,
                     persona: currentUserRole || "Student",
-                    exam_context: null,
+                    exam_context: detectedExam,
                     language: currentLanguage,
                     session_id: currentSessionId
                 })
             });
 
+            if (typingElem) typingElem.remove();
             const data = await res.json();
-            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
                 currentLandingAnswerText = data.answer;
-                if (landingResponseBody) landingResponseBody.innerHTML = formatMarkdown(data.answer);
-
-                if (landingResponseSources) {
-                    if (data.sources && Array.isArray(data.sources) && data.sources.length > 0) {
-                        landingResponseSources.innerHTML = `
-                            <span class="chip-label" style="margin-right:6px;"><i class="fa-solid fa-book-bookmark"></i> Official Sources:</span>
-                            ${data.sources.map(s => `<span class="sree-bubble-badge">${escapeQuotes(typeof s === 'string' ? s : s.title || s.source || 'Official Brochure')}</span>`).join(' ')}
-                        `;
-                    } else {
-                        landingResponseSources.innerHTML = `<span style="font-size:0.75rem; color:#94a3b8; font-style:italic;"><i class="fa-solid fa-shield-halved"></i> Grounded strictly in official entrance brochures.</span>`;
-                    }
-                }
+                appendMessage("bot", data.answer, currentUserRole, data.sources, data.confidence, data.is_faq_short_circuit);
 
                 if (data.session_id) {
                     currentSessionId = data.session_id;
                     if (authToken) fetchUserSessions();
                 }
 
-                // Mirror to Sree overlay transcript so conversation continues seamlessly if full chat is opened
-                appendOverlayUserMessage(cleanQuery);
-                appendOverlayBotMessage(data.answer, data.sources);
-
-                // If user asked via microphone, read aloud answer in regional voice automatically
                 if (wasVoiceInput) {
                     speakAssistantVoice(data.answer);
                 }
-
-                if (landingQueryResponse) {
-                    landingQueryResponse.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                }
             } else {
                 const errDetail = data.detail || "Unable to retrieve information from brochures.";
-                if (landingResponseBody) landingResponseBody.innerHTML = `<p style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeQuotes(errDetail)}</p>`;
+                appendMessage("bot", `⚠️ ${errDetail}`, currentUserRole);
             }
         } catch (err) {
+            if (typingElem) typingElem.remove();
             console.error("Landing query error:", err);
-            if (landingResponseBody) landingResponseBody.innerHTML = `<p style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Error connecting to Entrance Sahaayi AI. Please check your connection.</p>`;
+            appendMessage("bot", "Error connecting to Entrance Sahaayi AI. Please check your connection.", currentUserRole);
         } finally {
             if (landingSendBtn) {
                 landingSendBtn.disabled = false;
@@ -4032,7 +4436,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initLandingSpeech();
 
     // Attach listeners
-    if (navAskSreeBtn) navAskSreeBtn.addEventListener("click", () => openSreeOverlay("type"));
+    if (navAskSreeBtn) navAskSreeBtn.addEventListener("click", () => openSreeOverlay("type", true));
     if (wakeWordToggleBtn) wakeWordToggleBtn.addEventListener("click", toggleWakeWordMode);
     if (stopSiriVoiceBtn) stopSiriVoiceBtn.addEventListener("click", () => stopWakeWordEngine(true));
     if (enableMicBtn) enableMicBtn.addEventListener("click", () => requestMicrophoneAccess());
@@ -4096,7 +4500,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (sreeFloatingWidget) {
         sreeFloatingWidget.addEventListener("click", () => {
-            openSreeOverlay("type");
+            openSreeOverlay("type", true);
         });
     }
 
@@ -4425,7 +4829,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 const res = await fetch("/api/upload-video", {
                     method: "POST",
-                    headers: { "x-admin-key": adminPasscode },
+                    headers: getAdminAuthHeaders(false),
                     body: formData
                 });
                 const data = await res.json();
@@ -4456,12 +4860,11 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const res = await fetch("/api/upload-pdf", {
                 method: "POST",
-                headers: { "x-admin-key": adminPasscode },
+                headers: getAdminAuthHeaders(false),
                 body: formData
             });
 
             const data = await res.json();
-            if (reqVersion !== voiceQueryVersion) return;
             if (res.ok) {
                 uploadStatus.innerHTML = `<span style="color:#00d26a;"><i class="fa-solid fa-check-circle"></i> ${data.message}</span>`;
                 fetchDBStats();
@@ -4483,7 +4886,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 const res = await fetch("/api/faqs", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "x-admin-key": adminPasscode },
+                    headers: getAdminAuthHeaders(true),
                     body: JSON.stringify({ question: q, answer: a, category: cat })
                 });
 
@@ -4496,26 +4899,130 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function formatFileSize(bytes) {
+        const b = Number(bytes || 0);
+        if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+        if (b >= 1024) return `${(b / 1024).toFixed(1)} KB`;
+        return `${b} B`;
+    }
+
+    function applyDBStatsToUI(data) {
+        if (!data) return;
+        const pairs = [
+            ["statDocs", data.total_documents || 0],
+            ["statChunks", data.total_chunks || 0],
+            ["statFaqs", data.total_faqs || 0],
+            ["statVideos", data.total_videos || 0],
+            ["vdbStatDocs", data.total_documents || 0],
+            ["vdbStatChunks", data.total_chunks || 0],
+            ["vdbStatFaqs", data.total_faqs || 0],
+            ["vdbStatVideos", data.total_videos || 0],
+        ];
+        pairs.forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = String(val);
+        });
+
+        if (Array.isArray(data.document_details)) {
+            cachedDocDetails = data.document_details;
+        } else if (data.documents) {
+            cachedDocDetails = Object.entries(data.documents).map(([file_name, chunks]) => ({
+                file_name,
+                extension: (file_name.split(".").pop() || "FILE").toUpperCase(),
+                chunks,
+                size_bytes: 0,
+                modified_at: null,
+            }));
+        } else {
+            cachedDocDetails = [];
+        }
+        renderVectorDbTable();
+    }
+
+    function renderVectorDbTable() {
+        if (!vdbTableBody) return;
+        const q = (vdbSearchInput?.value || "").trim().toLowerCase();
+        const sortMode = vdbSortSelect?.value || "name";
+
+        let rows = cachedDocDetails.filter(d => {
+            if (activeVdbExt !== "ALL" && (d.extension || "").toUpperCase() !== activeVdbExt) return false;
+            if (q && !(d.file_name || "").toLowerCase().includes(q) && !(d.extension || "").toLowerCase().includes(q)) return false;
+            return true;
+        });
+
+        rows = [...rows];
+        if (sortMode === "chunks") {
+            rows.sort((a, b) => (b.chunks || 0) - (a.chunks || 0));
+        } else if (sortMode === "size") {
+            rows.sort((a, b) => (b.size_bytes || 0) - (a.size_bytes || 0));
+        } else if (sortMode === "recent") {
+            rows.sort((a, b) => new Date(b.modified_at || 0).getTime() - new Date(a.modified_at || 0).getTime());
+        } else {
+            rows.sort((a, b) => (a.file_name || "").localeCompare(b.file_name || ""));
+        }
+
+        if (vdbFooterCount) {
+            vdbFooterCount.textContent = `Showing ${rows.length} of ${cachedDocDetails.length} documents`;
+        }
+
+        if (rows.length === 0) {
+            vdbTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:26px; color:#94a3b8;">No documents matched your current filter.</td></tr>`;
+            return;
+        }
+
+        vdbTableBody.innerHTML = rows.map(d => {
+            const ext = (d.extension || "FILE").toUpperCase();
+            const iconClass = ext === "PDF" ? "fa-file-pdf vdb-icon-pdf" : (ext === "MD" ? "fa-file-code vdb-icon-md" : "fa-file-lines vdb-icon-txt");
+            const dateStr = d.modified_at ? new Date(d.modified_at).toLocaleDateString() : "—";
+            return `
+                <tr>
+                    <td>
+                        <div class="vdb-doc-name-cell">
+                            <i class="fa-solid ${iconClass}"></i>
+                            <span>${escapeHtmlText(d.file_name)}</span>
+                        </div>
+                    </td>
+                    <td><span class="vdb-type-badge ${ext.toLowerCase()}">${escapeHtmlText(ext)}</span></td>
+                    <td><span class="source-badge">${Number(d.chunks || 0)} chunks</span></td>
+                    <td>${escapeHtmlText(formatFileSize(d.size_bytes))}</td>
+                    <td>${escapeHtmlText(dateStr)}</td>
+                    <td style="text-align:right;">
+                        <button type="button" class="btn-pref-action danger" data-vdb-delete="${escapeHtmlText(d.file_name)}" title="Delete document and re-index">
+                            <i class="fa-solid fa-trash-can"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        vdbTableBody.querySelectorAll("[data-vdb-delete]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const fname = btn.dataset.vdbDelete;
+                if (!confirm(`Delete '${fname}' from the vector database and rebuild the index?`)) return;
+                try {
+                    const res = await fetch(`/api/documents/${encodeURIComponent(fname)}`, {
+                        method: "DELETE",
+                        headers: getAdminAuthHeaders(false)
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        if (vdbActionStatus) vdbActionStatus.innerHTML = `<span style="color:#10b981;"><i class="fa-solid fa-check-circle"></i> ${escapeHtmlText(data.message)}</span>`;
+                        applyDBStatsToUI(data.stats);
+                    } else if (vdbActionStatus) {
+                        vdbActionStatus.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || "Delete failed.")}</span>`;
+                    }
+                } catch (err) {
+                    if (vdbActionStatus) vdbActionStatus.innerHTML = `<span style="color:#ef4444;">Network error deleting document.</span>`;
+                }
+            });
+        });
+    }
+
     async function fetchDBStats() {
         try {
             const res = await fetch("/api/documents");
             const data = await res.json();
-
-            document.getElementById("statDocs").textContent = data.total_documents || 0;
-            document.getElementById("statChunks").textContent = data.total_chunks || 0;
-            document.getElementById("statFaqs").textContent = data.total_faqs || 0;
-            document.getElementById("statVideos").textContent = data.total_videos || 0;
-
-            const docList = document.getElementById("docList");
-            docList.innerHTML = "";
-            if (data.documents) {
-                for (const [fname, count] of Object.entries(data.documents)) {
-                    const li = document.createElement("li");
-                    li.className = "doc-item";
-                    li.innerHTML = `<span><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> ${fname}</span> <span class="source-badge">${count} chunks</span>`;
-                    docList.appendChild(li);
-                }
-            }
+            applyDBStatsToUI(data);
         } catch (err) { console.error("Error fetching stats:", err); }
     }
 
@@ -4850,7 +5357,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const res = await fetch(`/api/news/${newsId}`, {
                 method: "DELETE",
-                headers: { "x-admin-key": adminPasscode }
+                headers: getAdminAuthHeaders(false)
             });
             if (res.ok) {
                 loadLiveNews();
@@ -4921,10 +5428,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 const res = await fetch("/api/news", {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-admin-key": adminPasscode
-                    },
+                    headers: getAdminAuthHeaders(true),
                     body: JSON.stringify({
                         title, exam, category, date, deadline_date, summary, link, parent_tip, urgent
                     })

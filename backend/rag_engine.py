@@ -1225,15 +1225,53 @@ class RAGSystem:
         return translations.get(language, {}).get(text, text)
 
     def get_stats(self) -> Dict[str, Any]:
-        file_counts = {}
+        from datetime import datetime, timezone
+
+        file_counts: Dict[str, int] = {}
         for c in self.chunks:
             fn = c["file_name"]
             file_counts[fn] = file_counts.get(fn, 0) + 1
+
+        document_details: List[Dict[str, Any]] = []
+        for fn, count in sorted(file_counts.items(), key=lambda x: x[0].lower()):
+            fpath = os.path.join(self.documents_dir, fn)
+            ext = os.path.splitext(fn)[1].lower().lstrip(".") or "file"
+            size_bytes = 0
+            modified_at = None
+            if os.path.isfile(fpath):
+                try:
+                    stat = os.stat(fpath)
+                    size_bytes = stat.st_size
+                    modified_at = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat()
+                except OSError:
+                    pass
+            document_details.append({
+                "file_name": fn,
+                "extension": ext.upper(),
+                "chunks": count,
+                "size_bytes": size_bytes,
+                "modified_at": modified_at,
+            })
 
         return {
             "total_documents": len(file_counts),
             "total_chunks": len(self.chunks),
             "total_faqs": len(self.faqs),
             "total_videos": len(self.videos),
-            "documents": file_counts
+            "documents": file_counts,
+            "document_details": document_details,
         }
+
+    def remove_document(self, file_name: str) -> bool:
+        """Safely deletes a document from documents_dir and cleanly rebuilds the vector index."""
+        safe_name = os.path.basename(file_name or "")
+        if not safe_name or safe_name != file_name:
+            raise ValueError("Invalid document filename.")
+        fpath = os.path.join(self.documents_dir, safe_name)
+        if not os.path.isfile(fpath):
+            return False
+        os.remove(fpath)
+        self.index_documents()
+        if not self.chunks:
+            self.tfidf_matrix = None
+        return True

@@ -11,7 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v23">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v35">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -93,8 +93,8 @@
                 <div id="authLoginForm" class="auth-tab-content active">
                     <form id="loginUserForm">
                         <div class="auth-form-group">
-                            <label><i class="fa-solid fa-envelope"></i> Email Address</label>
-                            <input type="email" id="loginEmail" placeholder="student@example.com" required>
+                            <label for="loginEmail"><i class="fa-solid fa-envelope"></i> Email or Username</label>
+                            <input type="text" id="loginEmail" placeholder="student@example.com or team_username" autocomplete="username" required>
                         </div>
                         <div class="auth-form-group">
                             <div class="auth-label-row">
@@ -117,8 +117,8 @@
 
                     <form id="forgotRequestForm">
                         <div class="auth-form-group">
-                            <label for="forgotEmail"><i class="fa-solid fa-envelope"></i> Registered Email Address</label>
-                            <input type="email" id="forgotEmail" placeholder="student@example.com" required>
+                            <label for="forgotEmail"><i class="fa-solid fa-envelope"></i> Registered Email or Username</label>
+                            <input type="text" id="forgotEmail" placeholder="Enter your registered email or username" required>
                         </div>
                         <button type="submit" id="sendResetCodeBtn" class="btn-primary-lg w-100"><i class="fa-solid fa-paper-plane"></i> Send Verification Code</button>
                     </form>
@@ -450,254 +450,33 @@
                     </div>
                 </section>
 
-                <!-- SECTION 3A: SCORE-TO-RANK PREDICTORS -->
-                <section class="pathway-section card-gradient-rankpred" id="rankPredictorSection">
-                    <div class="section-badge badge-rankpred"><i class="fa-solid fa-chart-line"></i> Rank Predictors</div>
-                    <div class="section-header-box">
-                        <div class="section-icon rankpred-icon"><i class="fa-solid fa-ranking-star"></i></div>
-                        <div>
-                            <h3>Rank Predictors</h3>
-                            <p>Predict your Rank before the actual results based on your performance in the exam and get in-depth insights — then jump directly into matching colleges.</p>
-                        </div>
+                <!-- CLEAN LAUNCHER CARDS FOR PREDICTORS & RANKINGS (DEDICATED PAGES) -->
+                <section class="pathway-section tools-launcher-section" aria-label="Predictors and Rankings">
+                    <div class="tools-launcher-header">
+                        <h3><i class="fa-solid fa-compass-drafting"></i> Explore Predictors &amp; Rankings</h3>
+                        <p>Open any tool on its own full, uncluttered page:</p>
                     </div>
+                    <div class="tools-launcher-grid">
+                        <button type="button" id="cardOpenRankPredictor" class="tool-launcher-card accent-sky">
+                            <span class="tool-launcher-icon"><i class="fa-solid fa-chart-line"></i></span>
+                            <span class="tool-launcher-title">Rank Predictors</span>
+                            <span class="tool-launcher-desc">Estimate your rank, percentile &amp; GATE score from expected marks.</span>
+                            <span class="tool-launcher-cta">Open Tool <i class="fa-solid fa-arrow-right"></i></span>
+                        </button>
 
-                    <!-- Pill-style Exam Selector (matches reference image) -->
-                    <div class="rankpred-pills-row" id="rankPredictorPills">
-                        <button type="button" class="rankpred-exam-pill active" data-exam="JEE Main">JEE Main Rank Predictor</button>
-                        <button type="button" class="rankpred-exam-pill" data-exam="GATE">GATE Score Predictor</button>
-                        <button type="button" class="rankpred-exam-pill" data-exam="NEET-UG">NEET Rank Predictor</button>
-                        <button type="button" class="rankpred-exam-pill" data-exam="NEET PG">NEET PG Rank Predictor</button>
-                        <button type="button" class="rankpred-exam-pill" data-exam="KEAM">KEAM Rank Predictor</button>
-                    </div>
+                        <button type="button" id="cardOpenCollegePredictor" class="tool-launcher-card accent-emerald">
+                            <span class="tool-launcher-icon"><i class="fa-solid fa-building-columns"></i></span>
+                            <span class="tool-launcher-title">College Predictors</span>
+                            <span class="tool-launcher-desc">Check Safe, Target &amp; Reach colleges by rank, domicile, caste &amp; gender.</span>
+                            <span class="tool-launcher-cta">Open Tool <i class="fa-solid fa-arrow-right"></i></span>
+                        </button>
 
-                    <form id="rankPredictorForm" class="rankpred-form-grid">
-                        <div class="form-group">
-                            <label id="rpScoreLabel" for="rpScore"><i class="fa-solid fa-pen-to-square"></i> Expected JEE Main Score (out of 300):</label>
-                            <input type="number" id="rpScore" step="0.5" placeholder="e.g. 165" required>
-                        </div>
-
-                        <div class="form-group" id="rpDifficultyGroup">
-                            <label for="rpDifficulty"><i class="fa-solid fa-gauge-high"></i> Paper Difficulty:</label>
-                            <select id="rpDifficulty">
-                                <option value="moderate" selected>Moderate (Normal Year)</option>
-                                <option value="easy">Easy Shift (Higher Cutoffs)</option>
-                                <option value="tough">Tough Shift (Better Rank per Mark)</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group hidden" id="rpBoardPcmGroup">
-                            <label for="rpBoardPcm"><i class="fa-solid fa-graduation-cap"></i> Class 12 PCM Marks (%):</label>
-                            <input type="number" id="rpBoardPcm" min="0" max="100" step="0.1" value="85" placeholder="e.g. 92.5">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="rpCategory"><i class="fa-solid fa-layer-group"></i> Category:</label>
-                            <select id="rpCategory">
-                                <option value="General">General / SM</option>
-                                <option value="OBC">OBC / SEBC</option>
-                                <option value="EWS">EWS</option>
-                                <option value="SC">SC</option>
-                                <option value="ST">ST</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group predictor-submit-group">
-                            <button type="submit" id="predictRankBtn" class="btn-primary-lg predictor-submit-btn">
-                                <i class="fa-solid fa-bolt"></i> Predict My Rank
-                            </button>
-                        </div>
-                    </form>
-
-                    <div id="rpExamNote" class="rankpred-exam-note">
-                        <i class="fa-solid fa-circle-info"></i> Based on 300-mark CBT pattern (~13–14 Lakh unique candidates indicative baseline).
-                    </div>
-
-                    <div id="rankPredictorOutput" class="rankpred-output hidden"></div>
-                </section>
-
-                <!-- SECTION 3B: RANK-BASED COLLEGE PREDICTORS & PREFERENCE PLANNER -->
-                <section class="pathway-section card-gradient-predictor" id="collegePredictorSection">
-                    <div class="section-badge badge-predictor"><i class="fa-solid fa-ranking-star"></i> Path 3: College Predictors &amp; Option Planner</div>
-                    <div class="section-header-box">
-                        <div class="section-icon predictor-icon"><i class="fa-solid fa-building-columns"></i></div>
-                        <div>
-                            <h3>College Predictors</h3>
-                            <p>Know your College Admission chances at the course-level based on <strong>rank, domicile, caste category, gender pool</strong>, and preferred branch — and build your ordered preference list.</p>
-                        </div>
-                    </div>
-
-                    <!-- Pill-style Exam Predictor Selector (matches reference image) -->
-                    <div class="predictor-pills-row" id="predictorExamPills">
-                        <button type="button" class="predictor-exam-pill active" data-exam="KEAM">KEAM College Predictor</button>
-                        <button type="button" class="predictor-exam-pill" data-exam="JEE Main">JEE Main College Predictor</button>
-                        <button type="button" class="predictor-exam-pill" data-exam="GATE">GATE College Predictor with PSU Chances</button>
-                        <button type="button" class="predictor-exam-pill" data-exam="NEET-UG">NEET College Predictor</button>
-                        <button type="button" class="predictor-exam-pill" data-exam="NEET PG">NEET PG College Predictor</button>
-                        <button type="button" class="predictor-exam-pill" data-exam="MHT CET">MHT CET College Predictor</button>
-                        <button type="button" class="predictor-exam-pill" data-exam="TS EAMCET">TS EAMCET College Predictor</button>
-                        <button type="button" class="predictor-exam-pill" data-exam="AP EAMCET">AP EAMCET College Predictor</button>
-                        <button type="button" class="predictor-exam-pill" data-exam="CLAT">CLAT College Predictor</button>
-                    </div>
-
-                    <form id="collegePredictorForm" class="predictor-form-grid">
-                        <div class="form-group">
-                            <label for="predExam"><i class="fa-solid fa-graduation-cap"></i> Entrance Exam:</label>
-                            <select id="predExam" required>
-                                <option value="KEAM">KEAM (Kerala Engineering &amp; Pharmacy)</option>
-                                <option value="JEE Main">JEE Main (NITs / IIITs)</option>
-                                <option value="GATE">GATE (M.Tech &amp; PSU Chances)</option>
-                                <option value="NEET-UG">NEET-UG (Medical, Dental &amp; AYUSH)</option>
-                                <option value="NEET PG">NEET PG (MD / MS)</option>
-                                <option value="MHT CET">MHT CET (Maharashtra Engg)</option>
-                                <option value="TS EAMCET">TS EAMCET (Telangana Engg)</option>
-                                <option value="AP EAMCET">AP EAMCET (Andhra Pradesh Engg)</option>
-                                <option value="CLAT">CLAT (National Law Universities)</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="predRank"><i class="fa-solid fa-hashtag"></i> Your Rank:</label>
-                            <input type="number" id="predRank" min="1" step="1" placeholder="e.g. 4500" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="predCategory"><i class="fa-solid fa-layer-group"></i> Caste / Category:</label>
-                            <select id="predCategory">
-                                <option value="General">General / State Merit (SM)</option>
-                                <option value="OBC">OBC / SEBC</option>
-                                <option value="EWS">EWS</option>
-                                <option value="SC">SC</option>
-                                <option value="ST">ST</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="predDomicile"><i class="fa-solid fa-map-location-dot"></i> Domicile / Quota:</label>
-                            <select id="predDomicile">
-                                <option value="All">All Quotas (Home + All India)</option>
-                                <option value="Home State">Home State / State Merit</option>
-                                <option value="All India">All India / Other State / AIQ</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="predGender"><i class="fa-solid fa-venus-mars"></i> Gender Pool:</label>
-                            <select id="predGender">
-                                <option value="Gender-Neutral">Gender-Neutral</option>
-                                <option value="Female-Only">Female-Only (Supernumerary)</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="predBranch"><i class="fa-solid fa-code-branch"></i> Branch / Course:</label>
-                            <select id="predBranch">
-                                <option value="All">All Branches</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="predCollegeType"><i class="fa-solid fa-landmark"></i> College Type:</label>
-                            <select id="predCollegeType">
-                                <option value="All">All Types</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group predictor-submit-group predictor-submit-span">
-                            <button type="submit" id="predictCollegesBtn" class="btn-primary-lg predictor-submit-btn">
-                                <i class="fa-solid fa-magnifying-glass-chart"></i> Predict Admission Chances
-                            </button>
-                        </div>
-                    </form>
-
-                    <div id="predictorDisclaimerBanner" class="predictor-disclaimer-banner">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span>Closing ranks, fees, and Home State / Female-Only pool adjustments shown are <strong>indicative previous-year reference trends</strong> for planning only. Always verify official allotment cutoffs on CEE Kerala, JoSAA/CSAB, MCC, GATE/PSU, MHT CET, EAMCET, or CLAT Consortium portals.</span>
-                    </div>
-
-                    <div class="predictor-workspace-grid">
-                        <!-- Results List -->
-                        <div class="guidance-card predictor-results-card">
-                            <div class="predictor-results-header">
-                                <h4><i class="fa-solid fa-list-ul"></i> Predicted Colleges</h4>
-                                <div id="predictorTierFilters" class="predictor-tier-filters hidden">
-                                    <button type="button" class="tier-filter-btn active" data-tier="all">All (<span id="countAllTier">0</span>)</button>
-                                    <button type="button" class="tier-filter-btn tier-safe" data-tier="safe">Safe (<span id="countSafeTier">0</span>)</button>
-                                    <button type="button" class="tier-filter-btn tier-target" data-tier="target">Target (<span id="countTargetTier">0</span>)</button>
-                                    <button type="button" class="tier-filter-btn tier-reach" data-tier="reach">Reach (<span id="countReachTier">0</span>)</button>
-                                </div>
-                            </div>
-                            <div id="predictorTipBox" class="predictor-tip-box hidden"></div>
-                            <div id="predictorResultsOutput" class="predictor-results-list">
-                                <div class="empty-state-box">
-                                    <i class="fa-solid fa-chart-simple empty-icon"></i>
-                                    <p>Enter your exam rank above and click <strong>Predict Colleges</strong> to explore your admission chances and compare fees.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Preference List Builder -->
-                        <div class="guidance-card predictor-pref-card">
-                            <div class="predictor-pref-header">
-                                <h4><i class="fa-solid fa-star"></i> My Preference List (<span id="prefListCount">0</span>)</h4>
-                                <div class="pref-header-actions">
-                                    <button type="button" id="copyPrefListBtn" class="btn-pref-action" title="Copy ordered preference list"><i class="fa-solid fa-copy"></i> Copy</button>
-                                    <button type="button" id="downloadPrefListBtn" class="btn-pref-action" title="Download preference list as text file"><i class="fa-solid fa-download"></i> Export</button>
-                                    <button type="button" id="clearPrefListBtn" class="btn-pref-action danger" title="Clear preference list"><i class="fa-solid fa-trash-can"></i></button>
-                                </div>
-                            </div>
-                            <div id="prefSaveNotice" class="pref-save-notice">
-                                <i class="fa-solid fa-circle-info"></i> Guest mode: list is kept only until you refresh. Log in to save your preference order permanently.
-                            </div>
-                            <div id="prefListContainer" class="pref-list-container">
-                                <div class="empty-state-box compact">
-                                    <i class="fa-regular fa-rectangle-list empty-icon"></i>
-                                    <p>Click <strong>+ Add</strong> on predicted colleges to build and reorder your counselling option list.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- SECTION 4: TOP COLLEGE RANKINGS & INTERNET REVIEWS -->
-                <section class="pathway-section card-gradient-rankings" id="collegeRankingsSection">
-                    <div class="section-badge badge-rankings"><i class="fa-solid fa-trophy"></i> Top Colleges &amp; Rankings (NIRF 2025)</div>
-                    <div class="section-header-box">
-                        <div class="section-icon rankings-icon"><i class="fa-solid fa-award"></i></div>
-                        <div>
-                            <h3>Rankings — Top Colleges in India</h3>
-                            <p>Colleges ranked based on transparent, government-approved <strong>NIRF 2025</strong> data from the Ministry of Education, with direct one-click links to live student reviews across the internet.</p>
-                        </div>
-                    </div>
-
-                    <!-- Pill-style Category Selector (inspired by user reference) -->
-                    <div class="rankings-pills-row" id="rankingsCategoryPills">
-                        <button type="button" class="ranking-cat-pill active" data-category="engineering">Top Engineering Colleges in India</button>
-                        <button type="button" class="ranking-cat-pill" data-category="mba">Top MBA Colleges in India</button>
-                        <button type="button" class="ranking-cat-pill" data-category="law">Top Law Colleges in India</button>
-                        <button type="button" class="ranking-cat-pill" data-category="medical">Top Medical Colleges in India</button>
-                        <button type="button" class="ranking-cat-pill" data-category="universities">Top Universities in India</button>
-                    </div>
-
-                    <div class="rankings-toolbar">
-                        <div class="rankings-active-meta">
-                            <strong id="rankingsActiveHeading">Top Engineering Colleges in India</strong>
-                            <span id="rankingsExamBadge" class="rankings-exam-badge">JEE Main / JEE Advanced</span>
-                        </div>
-                        <div class="rankings-search-box">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="rankingsSearchInput" placeholder="Filter by college, city, state or exam...">
-                        </div>
-                    </div>
-
-                    <div id="rankingsListContainer" class="rankings-list-grid">
-                        <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading official NIRF 2025 rankings...</div>
-                    </div>
-
-                    <div class="rankings-source-footer">
-                        <span><i class="fa-solid fa-circle-check"></i> <span id="rankingsSourceText">Source: NIRF 2025 India Rankings (10th Edition) — Ministry of Education, Govt. of India.</span></span>
-                        <a href="https://www.nirfindia.org/" target="_blank" rel="noopener noreferrer" class="rankings-source-link">
-                            Official NIRF Portal <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                        </a>
+                        <button type="button" id="cardOpenRankings" class="tool-launcher-card accent-amber">
+                            <span class="tool-launcher-icon"><i class="fa-solid fa-trophy"></i></span>
+                            <span class="tool-launcher-title">College Rankings</span>
+                            <span class="tool-launcher-desc">Browse Top 10 NIRF 2025 colleges &amp; jump straight to web reviews.</span>
+                            <span class="tool-launcher-cta">View Rankings <i class="fa-solid fa-arrow-right"></i></span>
+                        </button>
                     </div>
                 </section>
                 </div>
@@ -908,6 +687,285 @@
             </div>
         </div>
 
+        <!-- SCREEN 2B: DEDICATED RANK PREDICTORS PAGE -->
+        <div id="rankPredictorScreen" class="screen-view hidden">
+            <div class="screen-header tool-page-header">
+                <button class="back-btn" id="backToLandingFromRankPred"><i class="fa-solid fa-arrow-left"></i> Back to Welcome Page</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>Rank Predictors</h2>
+                    <p>Estimate your rank, percentile, or GATE score before official results.</p>
+                </div>
+                <div class="courses-header-spacer"></div>
+            </div>
+
+            <section class="pathway-section card-gradient-rankpred" id="rankPredictorSection">
+                <div class="section-badge badge-rankpred"><i class="fa-solid fa-chart-line"></i> Score-to-Rank Estimators</div>
+                <div class="section-header-box">
+                    <div class="section-icon rankpred-icon"><i class="fa-solid fa-ranking-star"></i></div>
+                    <div>
+                        <h3>Rank Predictors</h3>
+                        <p>Predict your Rank before the actual results based on your performance in the exam and get in-depth insights — then jump directly into matching colleges.</p>
+                    </div>
+                </div>
+
+                <div class="rankpred-pills-row" id="rankPredictorPills">
+                    <button type="button" class="rankpred-exam-pill active" data-exam="JEE Main">JEE Main Rank Predictor</button>
+                    <button type="button" class="rankpred-exam-pill" data-exam="GATE">GATE Score Predictor</button>
+                    <button type="button" class="rankpred-exam-pill" data-exam="NEET-UG">NEET Rank Predictor</button>
+                    <button type="button" class="rankpred-exam-pill" data-exam="NEET PG">NEET PG Rank Predictor</button>
+                    <button type="button" class="rankpred-exam-pill" data-exam="KEAM">KEAM Rank Predictor</button>
+                </div>
+
+                <form id="rankPredictorForm" class="rankpred-form-grid">
+                    <div class="form-group">
+                        <label id="rpScoreLabel" for="rpScore"><i class="fa-solid fa-pen-to-square"></i> Expected JEE Main Score (out of 300):</label>
+                        <input type="number" id="rpScore" step="0.5" placeholder="e.g. 165" required>
+                    </div>
+
+                    <div class="form-group" id="rpDifficultyGroup">
+                        <label for="rpDifficulty"><i class="fa-solid fa-gauge-high"></i> Paper Difficulty:</label>
+                        <select id="rpDifficulty">
+                            <option value="moderate" selected>Moderate (Normal Year)</option>
+                            <option value="easy">Easy Shift (Higher Cutoffs)</option>
+                            <option value="tough">Tough Shift (Better Rank per Mark)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group hidden" id="rpBoardPcmGroup">
+                        <label for="rpBoardPcm"><i class="fa-solid fa-graduation-cap"></i> Class 12 PCM Marks (%):</label>
+                        <input type="number" id="rpBoardPcm" min="0" max="100" step="0.1" value="85" placeholder="e.g. 92.5">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rpCategory"><i class="fa-solid fa-layer-group"></i> Category:</label>
+                        <select id="rpCategory">
+                            <option value="General">General / SM</option>
+                            <option value="OBC">OBC / SEBC</option>
+                            <option value="EWS">EWS</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group predictor-submit-group">
+                        <button type="submit" id="predictRankBtn" class="btn-primary-lg predictor-submit-btn">
+                            <i class="fa-solid fa-bolt"></i> Predict My Rank
+                        </button>
+                    </div>
+                </form>
+
+                <div id="rpExamNote" class="rankpred-exam-note">
+                    <i class="fa-solid fa-circle-info"></i> Based on 300-mark CBT pattern (~13–14 Lakh unique candidates indicative baseline).
+                </div>
+
+                <div id="rankPredictorOutput" class="rankpred-output hidden"></div>
+            </section>
+        </div>
+
+        <!-- SCREEN 2C: DEDICATED COLLEGE PREDICTORS & OPTION PLANNER PAGE -->
+        <div id="collegePredictorScreen" class="screen-view hidden">
+            <div class="screen-header tool-page-header">
+                <button class="back-btn" id="backToLandingFromCollegePred"><i class="fa-solid fa-arrow-left"></i> Back to Welcome Page</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>College Predictors</h2>
+                    <p>Check admission chances by rank, domicile, caste category, gender pool &amp; branch.</p>
+                </div>
+                <div class="courses-header-spacer"></div>
+            </div>
+
+            <section class="pathway-section card-gradient-predictor" id="collegePredictorSection">
+                <div class="section-badge badge-predictor"><i class="fa-solid fa-ranking-star"></i> Course-Level Option Planner</div>
+                <div class="section-header-box">
+                    <div class="section-icon predictor-icon"><i class="fa-solid fa-building-columns"></i></div>
+                    <div>
+                        <h3>College Predictors</h3>
+                        <p>Know your College Admission chances at the course-level based on <strong>rank, domicile, caste category, gender pool</strong>, and preferred branch — and build your ordered preference list.</p>
+                    </div>
+                </div>
+
+                <div class="predictor-pills-row" id="predictorExamPills">
+                    <button type="button" class="predictor-exam-pill active" data-exam="KEAM">KEAM College Predictor</button>
+                    <button type="button" class="predictor-exam-pill" data-exam="JEE Main">JEE Main College Predictor</button>
+                    <button type="button" class="predictor-exam-pill" data-exam="GATE">GATE College Predictor with PSU Chances</button>
+                    <button type="button" class="predictor-exam-pill" data-exam="NEET-UG">NEET College Predictor</button>
+                    <button type="button" class="predictor-exam-pill" data-exam="NEET PG">NEET PG College Predictor</button>
+                    <button type="button" class="predictor-exam-pill" data-exam="MHT CET">MHT CET College Predictor</button>
+                    <button type="button" class="predictor-exam-pill" data-exam="TS EAMCET">TS EAMCET College Predictor</button>
+                    <button type="button" class="predictor-exam-pill" data-exam="AP EAMCET">AP EAMCET College Predictor</button>
+                    <button type="button" class="predictor-exam-pill" data-exam="CLAT">CLAT College Predictor</button>
+                </div>
+
+                <form id="collegePredictorForm" class="predictor-form-grid">
+                    <div class="form-group">
+                        <label for="predExam"><i class="fa-solid fa-graduation-cap"></i> Entrance Exam:</label>
+                        <select id="predExam" required>
+                            <option value="KEAM">KEAM (Kerala Engineering &amp; Pharmacy)</option>
+                            <option value="JEE Main">JEE Main (NITs / IIITs)</option>
+                            <option value="GATE">GATE (M.Tech &amp; PSU Chances)</option>
+                            <option value="NEET-UG">NEET-UG (Medical, Dental &amp; AYUSH)</option>
+                            <option value="NEET PG">NEET PG (MD / MS)</option>
+                            <option value="MHT CET">MHT CET (Maharashtra Engg)</option>
+                            <option value="TS EAMCET">TS EAMCET (Telangana Engg)</option>
+                            <option value="AP EAMCET">AP EAMCET (Andhra Pradesh Engg)</option>
+                            <option value="CLAT">CLAT (National Law Universities)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="predRank"><i class="fa-solid fa-hashtag"></i> Your Rank:</label>
+                        <input type="number" id="predRank" min="1" step="1" placeholder="e.g. 4500" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="predCategory"><i class="fa-solid fa-layer-group"></i> Caste / Category:</label>
+                        <select id="predCategory">
+                            <option value="General">General / State Merit (SM)</option>
+                            <option value="OBC">OBC / SEBC</option>
+                            <option value="EWS">EWS</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="predDomicile"><i class="fa-solid fa-map-location-dot"></i> Domicile / Quota:</label>
+                        <select id="predDomicile">
+                            <option value="All">All Quotas (Home + All India)</option>
+                            <option value="Home State">Home State / State Merit</option>
+                            <option value="All India">All India / Other State / AIQ</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="predGender"><i class="fa-solid fa-venus-mars"></i> Gender Pool:</label>
+                        <select id="predGender">
+                            <option value="Gender-Neutral">Gender-Neutral</option>
+                            <option value="Female-Only">Female-Only (Supernumerary)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="predBranch"><i class="fa-solid fa-code-branch"></i> Branch / Course:</label>
+                        <select id="predBranch">
+                            <option value="All">All Branches</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="predCollegeType"><i class="fa-solid fa-landmark"></i> College Type:</label>
+                        <select id="predCollegeType">
+                            <option value="All">All Types</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group predictor-submit-group predictor-submit-span">
+                        <button type="submit" id="predictCollegesBtn" class="btn-primary-lg predictor-submit-btn">
+                            <i class="fa-solid fa-magnifying-glass-chart"></i> Predict Admission Chances
+                        </button>
+                    </div>
+                </form>
+
+                <div id="predictorDisclaimerBanner" class="predictor-disclaimer-banner">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Closing ranks, fees, and Home State / Female-Only pool adjustments shown are <strong>indicative previous-year reference trends</strong> for planning only. Always verify official allotment cutoffs on CEE Kerala, JoSAA/CSAB, MCC, GATE/PSU, MHT CET, EAMCET, or CLAT Consortium portals.</span>
+                </div>
+
+                <div class="predictor-workspace-grid">
+                    <div class="guidance-card predictor-results-card">
+                        <div class="predictor-results-header">
+                            <h4><i class="fa-solid fa-list-ul"></i> Predicted Colleges</h4>
+                            <div id="predictorTierFilters" class="predictor-tier-filters hidden">
+                                <button type="button" class="tier-filter-btn active" data-tier="all">All (<span id="countAllTier">0</span>)</button>
+                                <button type="button" class="tier-filter-btn tier-safe" data-tier="safe">Safe (<span id="countSafeTier">0</span>)</button>
+                                <button type="button" class="tier-filter-btn tier-target" data-tier="target">Target (<span id="countTargetTier">0</span>)</button>
+                                <button type="button" class="tier-filter-btn tier-reach" data-tier="reach">Reach (<span id="countReachTier">0</span>)</button>
+                            </div>
+                        </div>
+                        <div id="predictorTipBox" class="predictor-tip-box hidden"></div>
+                        <div id="predictorResultsOutput" class="predictor-results-list">
+                            <div class="empty-state-box">
+                                <i class="fa-solid fa-chart-simple empty-icon"></i>
+                                <p>Enter your exam rank above and click <strong>Predict Admission Chances</strong> to explore colleges and compare fees.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guidance-card predictor-pref-card">
+                        <div class="predictor-pref-header">
+                            <h4><i class="fa-solid fa-star"></i> My Preference List (<span id="prefListCount">0</span>)</h4>
+                            <div class="pref-header-actions">
+                                <button type="button" id="copyPrefListBtn" class="btn-pref-action" title="Copy ordered preference list"><i class="fa-solid fa-copy"></i> Copy</button>
+                                <button type="button" id="downloadPrefListBtn" class="btn-pref-action" title="Download preference list as text file"><i class="fa-solid fa-download"></i> Export</button>
+                                <button type="button" id="clearPrefListBtn" class="btn-pref-action danger" title="Clear preference list"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </div>
+                        <div id="prefSaveNotice" class="pref-save-notice">
+                            <i class="fa-solid fa-circle-info"></i> Guest mode: list is kept only until you refresh. Log in to save your preference order permanently.
+                        </div>
+                        <div id="prefListContainer" class="pref-list-container">
+                            <div class="empty-state-box compact">
+                                <i class="fa-regular fa-rectangle-list empty-icon"></i>
+                                <p>Click <strong>+ Add</strong> on predicted colleges to build and reorder your counselling option list.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- SCREEN 2D: DEDICATED TOP COLLEGE RANKINGS PAGE -->
+        <div id="rankingsScreen" class="screen-view hidden">
+            <div class="screen-header tool-page-header">
+                <button class="back-btn" id="backToLandingFromRankings"><i class="fa-solid fa-arrow-left"></i> Back to Welcome Page</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>Rankings — Top Colleges in India</h2>
+                    <p>Official NIRF 2025 rankings with one-click links to live internet reviews.</p>
+                </div>
+                <div class="courses-header-spacer"></div>
+            </div>
+
+            <section class="pathway-section card-gradient-rankings" id="collegeRankingsSection">
+                <div class="section-badge badge-rankings"><i class="fa-solid fa-trophy"></i> Official NIRF 2025 Data</div>
+                <div class="section-header-box">
+                    <div class="section-icon rankings-icon"><i class="fa-solid fa-award"></i></div>
+                    <div>
+                        <h3>Rankings — Top Colleges in India</h3>
+                        <p>Colleges ranked based on transparent, government-approved <strong>NIRF 2025</strong> data from the Ministry of Education, with direct one-click links to live student reviews across the internet.</p>
+                    </div>
+                </div>
+
+                <div class="rankings-pills-row" id="rankingsCategoryPills">
+                    <button type="button" class="ranking-cat-pill active" data-category="engineering">Top Engineering Colleges in India</button>
+                    <button type="button" class="ranking-cat-pill" data-category="mba">Top MBA Colleges in India</button>
+                    <button type="button" class="ranking-cat-pill" data-category="law">Top Law Colleges in India</button>
+                    <button type="button" class="ranking-cat-pill" data-category="medical">Top Medical Colleges in India</button>
+                    <button type="button" class="ranking-cat-pill" data-category="universities">Top Universities in India</button>
+                </div>
+
+                <div class="rankings-toolbar">
+                    <div class="rankings-active-meta">
+                        <strong id="rankingsActiveHeading">Top Engineering Colleges in India</strong>
+                        <span id="rankingsExamBadge" class="rankings-exam-badge">JEE Main / JEE Advanced</span>
+                    </div>
+                    <div class="rankings-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="rankingsSearchInput" placeholder="Filter by college, city, state or exam...">
+                    </div>
+                </div>
+
+                <div id="rankingsListContainer" class="rankings-list-grid">
+                    <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading official NIRF 2025 rankings...</div>
+                </div>
+
+                <div class="rankings-source-footer">
+                    <span><i class="fa-solid fa-circle-check"></i> <span id="rankingsSourceText">Source: NIRF 2025 India Rankings (10th Edition) — Ministry of Education, Govt. of India.</span></span>
+                    <a href="https://www.nirfindia.org/" target="_blank" rel="noopener noreferrer" class="rankings-source-link">
+                        Official NIRF Portal <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                </div>
+            </section>
+        </div>
+
         <!-- SCREEN 2B: LIST OF COURSES IN INDIA (2-COLUMN FILTERS + CARDS VIEW) -->
         <div id="coursesScreen" class="screen-view hidden">
             <div class="screen-header courses-screen-header">
@@ -930,12 +988,16 @@
                     <div class="courses-filter-group">
                         <div class="courses-filter-label">Sort By</div>
                         <label class="courses-radio-option">
-                            <input type="radio" name="courseSort" value="popularity" checked>
-                            <span>Popularity</span>
+                            <span class="radio-left">
+                                <input type="radio" name="courseSort" value="popularity" checked>
+                                <span>Popularity</span>
+                            </span>
                         </label>
                         <label class="courses-radio-option">
-                            <input type="radio" name="courseSort" value="alphabetical">
-                            <span>Alphabetical</span>
+                            <span class="radio-left">
+                                <input type="radio" name="courseSort" value="alphabetical">
+                                <span>Alphabetical</span>
+                            </span>
                         </label>
                     </div>
 
@@ -1055,7 +1117,12 @@
         <div id="adminScreen" class="screen-view hidden">
             <div class="screen-header">
                 <button class="back-btn" id="backToLandingFromAdmin"><i class="fa-solid fa-right-from-bracket"></i> Exit to Login Portal</button>
-                <h2><i class="fa-solid fa-user-shield"></i> Programmer & Admin Knowledge Control Panel</h2>
+                <h2><i class="fa-solid fa-user-shield"></i> Team Content &amp; Admin Control Panel</h2>
+                <span id="adminRolePill" class="admin-role-pill hidden">Owner • Full Access</span>
+            </div>
+            <div id="editorAccessNotice" class="editor-access-notice hidden">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span><strong>Limited Content Access (Editor):</strong> You can upload official brochures, explainer videos, FAQs, and manage exam news. Team accounts and project settings are restricted to the Owner.</span>
             </div>
             <!-- Admin Live News Preview Banner -->
             <div class="admin-news-preview-banner">
@@ -1115,88 +1182,238 @@
                     </form>
                 </div>
 
-                <!-- Database Stats -->
-                <div class="kb-card stats-card">
-                    <h3><i class="fa-solid fa-database"></i> Live Vector Database Index</h3>
-                    <div class="stats-grid">
-                        <div class="stat-box"><span class="stat-number" id="statDocs">0</span><span class="stat-label">Official Files</span></div>
-                        <div class="stat-box"><span class="stat-number" id="statChunks">0</span><span class="stat-label">Vector Chunks</span></div>
-                        <div class="stat-box"><span class="stat-number" id="statFaqs">0</span><span class="stat-label">Cached FAQs</span></div>
-                        <div class="stat-box"><span class="stat-number" id="statVideos">0</span><span class="stat-label">Video Guides</span></div>
+                <!-- Right Column: Database Stats + Manage Active Live Announcements -->
+                <div class="kb-right-col">
+                    <!-- Compact Vector DB Summary & Launcher Button -->
+                    <div class="kb-card stats-card">
+                        <div class="vdb-summary-header">
+                            <h3><i class="fa-solid fa-database"></i> Live Vector Database Index</h3>
+                            <button type="button" id="btnOpenVectorDb" class="btn-open-vdb">
+                                Open Full Index <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-box"><span class="stat-number" id="statDocs">0</span><span class="stat-label">Official Files</span></div>
+                            <div class="stat-box"><span class="stat-number" id="statChunks">0</span><span class="stat-label">Vector Chunks</span></div>
+                            <div class="stat-box"><span class="stat-number" id="statFaqs">0</span><span class="stat-label">Cached FAQs</span></div>
+                            <div class="stat-box"><span class="stat-number" id="statVideos">0</span><span class="stat-label">Video Guides</span></div>
+                        </div>
+                        <p class="vdb-summary-hint"><i class="fa-solid fa-circle-info"></i> Manage, search, filter, re-index, or delete uploaded brochures on the dedicated Vector Database page.</p>
                     </div>
 
-                    <h4 class="mt-4"><i class="fa-solid fa-file-lines"></i> Ingested Brochure Files</h4>
-                    <ul class="doc-list" id="docList"></ul>
+                    <!-- Manage Active Live Announcements (Moved to Right Column) -->
+                    <div class="kb-card admin-manage-news-card">
+                        <h4><i class="fa-solid fa-list-check"></i> Manage Active Live Announcements</h4>
+                        <div id="adminNewsList" class="admin-active-news-list">
+                            <!-- Populated dynamically with delete buttons -->
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Live Exam News & Notification Broadcaster Card (ONLY AT BOTTOM) -->
-                <div class="kb-card news-broadcast-card">
-                    <!-- Automated Sync Engine Live Banner -->
-                    <div class="sync-engine-banner">
-                        <div class="sync-engine-left">
-                            <div class="sync-status-indicator">
-                                <span class="live-pulse-dot"></span>
-                                <strong>AUTOMATED LIVE EXAM WIRE ACTIVE</strong>
-                            </div>
-                            <p class="sync-engine-desc">Official notifications, dates & circulars are automatically tracked and updated in real-time from NTA, CEE Kerala & national education wires so no exam news is missed.</p>
-                            <div class="sync-meta-info">
-                                <span id="adminLastSyncTime"><i class="fa-regular fa-clock"></i> Last Synced: Just now</span>
-                                <span id="adminLiveCountBadge" class="sync-count-badge"><i class="fa-solid fa-satellite-dish"></i> Continuous Auto-Sync Active</span>
-                            </div>
+                <!-- Clean Launcher Button for Live Exam News Sync & Broadcaster Page -->
+                <div class="kb-card admin-broadcast-launcher">
+                    <button type="button" id="btnOpenAdminBroadcast" class="admin-broadcast-launch-btn">
+                        <span class="tool-launcher-icon broadcast-accent"><i class="fa-solid fa-bullhorn"></i></span>
+                        <span class="admin-broadcast-launch-copy">
+                            <strong>Sync &amp; Broadcast Exam News</strong>
+                            <span>Trigger live exam news sync or post a missed official circular / urgent announcement.</span>
+                        </span>
+                        <span class="tool-launcher-cta">Open Broadcaster <i class="fa-solid fa-arrow-right"></i></span>
+                    </button>
+                </div>
+
+                <!-- Owner-Only Team Access Management Panel (Hidden for Editors) -->
+                <div id="teamManagementCard" class="kb-card team-management-card hidden">
+                    <div class="team-mgmt-header">
+                        <div>
+                            <h3><i class="fa-solid fa-users-gear"></i> Team Access Management (Owner Only)</h3>
+                            <p class="card-desc">Create individual username &amp; password profiles for your teammates. <strong>Editor</strong> accounts can upload videos, documents, FAQs, and exam news only — they cannot manage team access or backend settings.</p>
                         </div>
-                        <div class="sync-engine-actions">
-                            <button type="button" id="adminSyncLiveNewsBtn" class="btn-sync-live"><i class="fa-solid fa-arrows-rotate"></i> Sync Live Exam News Now</button>
-                        </div>
+                        <span class="team-count-badge" id="teamCountBadge">0 Members</span>
                     </div>
 
-                    <hr class="divider">
-
-                    <h3><i class="fa-solid fa-bullhorn"></i> Broadcast Missed Exam News / Circular (Admin Fallback)</h3>
-                    <p class="card-desc">All entrance exams are automatically updated above. Use this form <strong>strictly as a fallback</strong> if an urgent announcement or regional circular was missed out.</p>
-                    <form id="adminNewsForm" class="faq-form">
-                        <input type="text" id="newsTitle" placeholder="Notification Title (e.g. KEAM 2027 Registration Open)" required>
-                        <div class="form-row">
-                            <select id="newsExam" required>
-                                <option value="KEAM">KEAM (Kerala)</option>
-                                <option value="JEE Main">JEE Main (Engineering)</option>
-                                <option value="NEET-UG">NEET-UG (Medical)</option>
-                                <option value="CUET-UG">CUET-UG (Central Univs)</option>
-                                <option value="All">All Exams</option>
-                            </select>
-                            <select id="newsCategory" required>
-                                <option value="Registration">Registration Window</option>
-                                <option value="Admit Card">Admit Card / Hall Ticket</option>
-                                <option value="Exam Date">Exam Date & Shifts</option>
-                                <option value="Results">Results & Scorecard</option>
-                                <option value="Counseling">Counseling & Seat Allotment</option>
-                                <option value="General">General Notification</option>
-                            </select>
-                        </div>
-                        <div class="form-row">
-                            <input type="text" id="newsDate" placeholder="Published Date (e.g. Nov 13, 2026)">
-                            <input type="date" id="newsDeadlineDate" placeholder="Deadline Date for Countdown" title="Target Deadline Date">
-                        </div>
-                        <textarea id="newsSummary" placeholder="Summary of announcement & key dates for students..." rows="3" required></textarea>
-                        <input type="url" id="newsLink" placeholder="Official Government Portal Link (e.g. https://cee.kerala.gov.in/)">
-                        <textarea id="newsParentTip" placeholder="Parent Advisory Tip (e.g. Keep income/caste certificates ready for fee concessions...)" rows="2"></textarea>
-                        <div class="form-row-checkbox">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="newsUrgent">
-                                <span><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i> Mark as Urgent / Breaking Announcement (Glowing Red Badge)</span>
-                            </label>
-                        </div>
-                        <button type="submit" class="btn-primary"><i class="fa-solid fa-paper-plane"></i> Broadcast Live Announcement</button>
+                    <form id="createTeamMemberForm" class="team-create-grid">
+                        <input type="text" id="teamFullName" placeholder="Full Name (e.g. Rahul Menon)" required>
+                        <input type="text" id="teamUsername" placeholder="Username (e.g. rahul_editor)" pattern="[A-Za-z0-9._-]{3,30}" required>
+                        <input type="email" id="teamEmail" placeholder="Connected Email (for password reset)" required>
+                        <input type="password" id="teamPassword" placeholder="Initial Password (min 6 chars)" minlength="6" required>
+                        <select id="teamRole">
+                            <option value="Editor" selected>Editor (Limited Content Access)</option>
+                            <option value="Owner">Owner (Full Access)</option>
+                        </select>
+                        <button type="submit" class="btn-primary"><i class="fa-solid fa-user-plus"></i> Add Team Member</button>
                     </form>
-                    <div id="adminNewsStatus" class="status-msg"></div>
+                    <div id="teamMgmtStatus" class="status-msg"></div>
 
-                    <hr class="divider">
-
-                    <h4><i class="fa-solid fa-list-check"></i> Manage Active Live Announcements</h4>
-                    <div id="adminNewsList" class="admin-active-news-list">
-                        <!-- Populated dynamically with delete buttons -->
+                    <div id="teamMembersList" class="team-members-list">
+                        <!-- Loaded dynamically -->
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- SCREEN 4B: DEDICATED ADMIN LIVE EXAM NEWS SYNC & BROADCASTER PAGE -->
+        <div id="adminBroadcastScreen" class="screen-view hidden">
+            <div class="screen-header tool-page-header">
+                <button type="button" class="back-btn" id="backToAdminFromBroadcast"><i class="fa-solid fa-arrow-left"></i> Back to Admin Panel</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>Live Exam News Sync &amp; Broadcaster</h2>
+                    <p>Sync official NTA / CEE circulars or broadcast missed urgent announcements.</p>
+                </div>
+                <div class="courses-header-spacer"></div>
+            </div>
+
+            <div class="kb-card news-broadcast-card">
+                <!-- Automated Sync Engine Live Banner -->
+                <div class="sync-engine-banner">
+                    <div class="sync-engine-left">
+                        <div class="sync-status-indicator">
+                            <span class="live-pulse-dot"></span>
+                            <strong>AUTOMATED LIVE EXAM WIRE ACTIVE</strong>
+                        </div>
+                        <p class="sync-engine-desc">Official notifications, dates &amp; circulars are automatically tracked and updated in real-time from NTA, CEE Kerala &amp; national education wires so no exam news is missed.</p>
+                        <div class="sync-meta-info">
+                            <span id="adminLastSyncTime"><i class="fa-regular fa-clock"></i> Last Synced: Just now</span>
+                            <span id="adminLiveCountBadge" class="sync-count-badge"><i class="fa-solid fa-satellite-dish"></i> Continuous Auto-Sync Active</span>
+                        </div>
+                    </div>
+                    <div class="sync-engine-actions">
+                        <button type="button" id="adminSyncLiveNewsBtn" class="btn-sync-live"><i class="fa-solid fa-arrows-rotate"></i> Sync Live Exam News Now</button>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <h3><i class="fa-solid fa-bullhorn"></i> Broadcast Missed Exam News / Circular (Admin Fallback)</h3>
+                <p class="card-desc">All entrance exams are automatically updated above. Use this form <strong>strictly as a fallback</strong> if an urgent announcement or regional circular was missed out.</p>
+                <form id="adminNewsForm" class="faq-form admin-broadcast-form">
+                    <input type="text" id="newsTitle" placeholder="Notification Title (e.g. KEAM 2027 Registration Open)" required>
+                    <div class="form-row">
+                        <select id="newsExam" required>
+                            <option value="KEAM">KEAM (Kerala)</option>
+                            <option value="JEE Main">JEE Main (Engineering)</option>
+                            <option value="NEET-UG">NEET-UG (Medical)</option>
+                            <option value="CUET-UG">CUET-UG (Central Univs)</option>
+                            <option value="All">All Exams</option>
+                        </select>
+                        <select id="newsCategory" required>
+                            <option value="Registration">Registration Window</option>
+                            <option value="Admit Card">Admit Card / Hall Ticket</option>
+                            <option value="Exam Date">Exam Date &amp; Shifts</option>
+                            <option value="Results">Results &amp; Scorecard</option>
+                            <option value="Counseling">Counseling &amp; Seat Allotment</option>
+                            <option value="General">General Notification</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="newsDate" placeholder="Published Date (e.g. Nov 13, 2026)">
+                        <input type="date" id="newsDeadlineDate" placeholder="Deadline Date for Countdown" title="Target Deadline Date">
+                    </div>
+                    <textarea id="newsSummary" placeholder="Summary of announcement &amp; key dates for students..." rows="3" required></textarea>
+                    <input type="url" id="newsLink" placeholder="Official Government Portal Link (e.g. https://cee.kerala.gov.in/)">
+                    <textarea id="newsParentTip" placeholder="Parent Advisory Tip (e.g. Keep income/caste certificates ready for fee concessions...)" rows="2"></textarea>
+                    <div class="form-row-checkbox">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="newsUrgent">
+                            <span><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i> Mark as Urgent / Breaking Announcement (Glowing Red Badge)</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary"><i class="fa-solid fa-paper-plane"></i> Broadcast Live Announcement</button>
+                </form>
+                <div id="adminNewsStatus" class="status-msg"></div>
+            </div>
+        </div>
+
+        <!-- SCREEN 4C: DEDICATED LIVE VECTOR DATABASE & DOCUMENTS MANAGER PAGE -->
+        <div id="vectorDbScreen" class="screen-view hidden">
+            <div class="screen-header tool-page-header">
+                <button type="button" class="back-btn" id="backToAdminFromVectorDb"><i class="fa-solid fa-arrow-left"></i> Back to Admin Panel</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>Live Vector Database Index</h2>
+                    <p>Inspect, search, filter, re-index, and manage all official brochures powering Sree AI.</p>
+                </div>
+                <button type="button" id="reindexDocsBtn" class="btn-reindex-db" title="Rebuild TF-IDF vector index cleanly from disk">
+                    <i class="fa-solid fa-arrows-rotate"></i> <span>Re-index All</span>
+                </button>
+            </div>
+
+            <div class="vdb-kpi-row">
+                <div class="vdb-kpi-card">
+                    <span class="vdb-kpi-icon sky"><i class="fa-solid fa-file-lines"></i></span>
+                    <div>
+                        <div class="vdb-kpi-value" id="vdbStatDocs">0</div>
+                        <div class="vdb-kpi-label">Official Files</div>
+                    </div>
+                </div>
+                <div class="vdb-kpi-card">
+                    <span class="vdb-kpi-icon amber"><i class="fa-solid fa-cubes"></i></span>
+                    <div>
+                        <div class="vdb-kpi-value" id="vdbStatChunks">0</div>
+                        <div class="vdb-kpi-label">Vector Chunks</div>
+                    </div>
+                </div>
+                <div class="vdb-kpi-card">
+                    <span class="vdb-kpi-icon emerald"><i class="fa-solid fa-circle-question"></i></span>
+                    <div>
+                        <div class="vdb-kpi-value" id="vdbStatFaqs">0</div>
+                        <div class="vdb-kpi-label">Cached FAQs</div>
+                    </div>
+                </div>
+                <div class="vdb-kpi-card">
+                    <span class="vdb-kpi-icon violet"><i class="fa-solid fa-video"></i></span>
+                    <div>
+                        <div class="vdb-kpi-value" id="vdbStatVideos">0</div>
+                        <div class="vdb-kpi-label">Video Guides</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kb-card vdb-manager-card">
+                <div class="vdb-toolbar">
+                    <div class="rankings-search-box vdb-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="vdbSearchInput" placeholder="Search indexed documents by filename...">
+                    </div>
+
+                    <div class="vdb-type-pills" id="vdbTypeFilters">
+                        <button type="button" class="tier-filter-btn active" data-ext="ALL">All</button>
+                        <button type="button" class="tier-filter-btn" data-ext="PDF">PDF</button>
+                        <button type="button" class="tier-filter-btn" data-ext="TXT">TXT</button>
+                        <button type="button" class="tier-filter-btn" data-ext="MD">MD</button>
+                    </div>
+
+                    <select id="vdbSortSelect" class="reviews-exam-filter">
+                        <option value="name">Sort: Name (A–Z)</option>
+                        <option value="chunks">Sort: Most Chunks</option>
+                        <option value="size">Sort: Largest Size</option>
+                        <option value="recent">Sort: Recently Updated</option>
+                    </select>
+                </div>
+
+                <div id="vdbActionStatus" class="status-msg" style="margin-bottom:10px;"></div>
+
+                <div class="vdb-table-wrap">
+                    <table class="vdb-table">
+                        <thead>
+                            <tr>
+                                <th>Document Name</th>
+                                <th>Type</th>
+                                <th>Chunks</th>
+                                <th>Size</th>
+                                <th>Last Updated</th>
+                                <th style="text-align:right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vdbTableBody">
+                            <tr><td colspan="6" style="text-align:center; padding:24px; color:#94a3b8;">Loading indexed documents...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="vdb-footer">
+                    <span id="vdbFooterCount">Showing 0 documents</span>
+                    <span><i class="fa-solid fa-shield-halved"></i> Changes apply immediately to Sree AI answers.</span>
+                </div>
             </div>
         </div>
 
@@ -1315,20 +1532,49 @@
         </div>
     </div>
 
-    <!-- Admin Passcode Dialog -->
+    <!-- Team & Owner Admin Sign-In Modal -->
     <div id="adminPasscodeModal" class="modal-backdrop hidden">
-        <div class="modal-content">
-            <h3><i class="fa-solid fa-lock"></i> Admin Passcode Verification</h3>
-            <p>Enter programmer passcode to access Admin Control Panel:</p>
-            <input type="password" id="adminPasscodeInput" placeholder="Passcode (Default: admin123)" autocomplete="off">
-            <div class="modal-buttons">
-                <button id="cancelAdminPasscode" class="btn-secondary">Cancel</button>
-                <button id="submitAdminPasscode" class="btn-primary">Authenticate</button>
+        <div class="modal-content team-auth-modal">
+            <h3 id="teamModalTitle"><i class="fa-solid fa-user-shield"></i> Team Portal Sign In</h3>
+            <p id="teamModalSubtitle">Sign in with your individual <strong>Owner</strong> or <strong>Editor</strong> username/email and password.</p>
+
+            <div class="team-modal-tabs" id="teamModalTabs">
+                <button type="button" id="tabTeamSignIn" class="team-modal-tab active">Team Login</button>
+                <button type="button" id="tabOwnerSetup" class="team-modal-tab hidden">First-Time Owner Setup</button>
             </div>
+
+            <!-- Team Member Login Form -->
+            <form id="teamLoginForm" class="team-modal-form">
+                <input type="text" id="teamLoginIdentifier" placeholder="Username or Email" autocomplete="username" required>
+                <input type="password" id="teamLoginPassword" placeholder="Password" autocomplete="current-password" required>
+                <div class="auth-label-row" style="margin-top:-2px;">
+                    <span style="font-size:0.75rem; color:#94a3b8;">Forgot your team password?</span>
+                    <button type="button" id="teamForgotPasswordBtn" class="auth-inline-link">Forgot Password?</button>
+                </div>
+                <div id="teamLoginStatus" class="auth-status-msg hidden"></div>
+                <div class="modal-buttons">
+                    <button type="button" id="cancelAdminPasscode" class="btn-secondary">Cancel</button>
+                    <button type="submit" id="submitAdminPasscode" class="btn-primary">Sign In</button>
+                </div>
+            </form>
+
+            <!-- First-Time Owner Account Setup Form (Only visible when no Owner exists yet) -->
+            <form id="ownerSetupForm" class="team-modal-form hidden">
+                <input type="password" id="ownerSetupKey" placeholder="One-time setup passcode (default: admin123)" required>
+                <input type="text" id="ownerFullName" placeholder="Your Full Name" required>
+                <input type="text" id="ownerUsername" placeholder="Choose your Username (e.g. sree_owner)" pattern="[A-Za-z0-9._-]{3,30}" required>
+                <input type="email" id="ownerEmail" placeholder="Your Email (for Forgot Password recovery)" required>
+                <input type="password" id="ownerPassword" placeholder="Create strong password (min 6 chars)" minlength="6" required>
+                <div id="ownerSetupStatus" class="auth-status-msg hidden"></div>
+                <div class="modal-buttons">
+                    <button type="button" id="cancelOwnerSetup" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Owner Account</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v23"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v35"></script>
 </body>
 </html>
