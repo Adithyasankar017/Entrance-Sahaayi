@@ -11,7 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v18">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v21">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -264,6 +264,19 @@
                 </div>
 
                 <div class="header-controls">
+                    <!-- Admin Button (visible ONLY when logged in as Admin) -->
+                    <button id="adminPanelBtn" class="btn-admin-nav hidden"><i class="fa-solid fa-sliders"></i> Knowledge Base Control</button>
+                    
+                    <!-- Logout / Switch Account -->
+                    <button id="logoutBtn" class="logout-btn" title="Sign Out / Switch User"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+                </div>
+            </header>
+
+            <!-- Welcoming Banner -->
+            <div class="hero-welcome">
+                <h2 id="welcomeHeading">Welcome! 👋</h2>
+                <p>Navigating entrance exams and career choices after Class 12 made easy. Choose how you would like to proceed today:</p>
+                <div class="hero-quick-nav-bar">
                     <span class="user-role-badge" id="activeRoleBadge"><i class="fa-solid fa-user"></i> Student Mode</span>
                     
                     <!-- Ask Sree (Type & Voice) Main Navigation Button -->
@@ -272,12 +285,13 @@
                         <span id="navAskSreeLabel">Ask Sree AI (Type / Voice)</span>
                     </button>
 
-                    <!-- Quick Jump to Rank-Based College Predictor -->
+                    <!-- Quick Jump to Score-to-Rank Predictor -->
                     <button id="navRankPredictorBtn" class="btn-rankpred-nav" title="Predict your exam rank from your expected score">
                         <i class="fa-solid fa-chart-line"></i>
                         <span>Rank Predictor</span>
                     </button>
 
+                    <!-- Quick Jump to Rank-Based College Predictor -->
                     <button id="navPredictorBtn" class="btn-predictor-nav" title="Predict colleges based on your entrance exam rank">
                         <i class="fa-solid fa-building-columns"></i>
                         <span>College Predictor</span>
@@ -306,172 +320,14 @@
                             <option value="te-IN">Telugu</option>
                         </select>
                     </div>
-
-                    <!-- Admin Button (visible ONLY when logged in as Admin) -->
-                    <button id="adminPanelBtn" class="btn-admin-nav hidden"><i class="fa-solid fa-sliders"></i> Knowledge Base Control</button>
-                    
-                    <!-- Logout / Switch Account -->
-                    <button id="logoutBtn" class="logout-btn" title="Sign Out / Switch User"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
                 </div>
-            </header>
-
-            <!-- Welcoming Banner -->
-            <div class="hero-welcome">
-                <h2 id="welcomeHeading">Welcome! 👋</h2>
-                <p>Navigating entrance exams and career choices after Class 12 made easy. Choose how you would like to proceed today:</p>
             </div>
-
-            <!-- QUICK FEATURE CARD BUTTONS: COLLEGE COMPARE & COLLEGE REVIEWS (matches reference) -->
-            <section class="college-hub-launcher" aria-label="College Compare and Reviews">
-                <div class="college-hub-cards-row">
-                    <button type="button" id="btnOpenCollegeCompare" class="college-hub-card-btn" aria-expanded="false">
-                        <span class="college-hub-icon compare-accent">
-                            <i class="fa-solid fa-scale-balanced"></i>
-                        </span>
-                        <span class="college-hub-label">College Compare</span>
-                        <span class="college-hub-sub">Compare fees, cutoffs &amp; NIRF side by side</span>
-                    </button>
-
-                    <button type="button" id="btnOpenCollegeReviews" class="college-hub-card-btn" aria-expanded="false">
-                        <span class="college-hub-icon reviews-accent">
-                            <i class="fa-solid fa-building-columns"></i>
-                            <i class="fa-solid fa-thumbs-up hub-sub-icon"></i>
-                        </span>
-                        <span class="college-hub-label">College Reviews</span>
-                        <span class="college-hub-sub">Search colleges &amp; read real web reviews</span>
-                    </button>
-                </div>
-
-                <!-- Interactive Panel: College Compare -->
-                <div id="collegeComparePanel" class="college-hub-panel hidden">
-                    <div class="college-hub-panel-header">
-                        <div>
-                            <h3><i class="fa-solid fa-scale-balanced"></i> College Compare</h3>
-                            <p>Select 2 or 3 colleges to compare exams, fees, indicative closing ranks, branches, and NIRF 2025 rank side by side.</p>
-                        </div>
-                        <button type="button" class="hub-close-btn" data-close-hub="compare" title="Close Compare Panel"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                    <div class="compare-selectors-grid">
-                        <div class="form-group">
-                            <label for="compareCollege1">College 1:</label>
-                            <select id="compareCollege1"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="compareCollege2">College 2:</label>
-                            <select id="compareCollege2"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="compareCollege3">College 3 (Optional):</label>
-                            <select id="compareCollege3"></select>
-                        </div>
-                        <div class="form-group predictor-submit-group">
-                            <button type="button" id="runCompareCollegesBtn" class="btn-primary-lg predictor-submit-btn">
-                                <i class="fa-solid fa-scale-balanced"></i> Compare Now
-                            </button>
-                        </div>
-                    </div>
-                    <div id="collegeCompareOutput" class="compare-output-wrap"></div>
-                </div>
-
-                <!-- Interactive Panel: College Reviews -->
-                <div id="collegeReviewsPanel" class="college-hub-panel hidden">
-                    <div class="college-hub-panel-header">
-                        <div>
-                            <h3><i class="fa-solid fa-building-columns"></i> College Reviews</h3>
-                            <p>Search any college in our database to view its overview and jump directly to live student reviews, placement feedback, and forum discussions online.</p>
-                        </div>
-                        <button type="button" class="hub-close-btn" data-close-hub="reviews" title="Close Reviews Panel"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                    <div class="reviews-search-bar-row">
-                        <div class="rankings-search-box reviews-search-input-wrap">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="collegeReviewsSearchInput" placeholder="Search college name, city, state or exam (e.g. CET, NIT, AIIMS, DU)...">
-                        </div>
-                        <select id="collegeReviewsExamFilter" class="reviews-exam-filter">
-                            <option value="All">All Exams</option>
-                            <option value="KEAM">KEAM</option>
-                            <option value="JEE Main">JEE Main</option>
-                            <option value="NEET-UG">NEET-UG</option>
-                            <option value="GATE">GATE</option>
-                            <option value="CLAT">CLAT</option>
-                            <option value="CAT">MBA / CAT</option>
-                            <option value="CUET">CUET / Universities</option>
-                        </select>
-                    </div>
-                    <div id="collegeReviewsOutput" class="reviews-cards-grid">
-                        <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading colleges...</div>
-                    </div>
-                </div>
-            </section>
 
             <!-- Main Content Container with 3 Sections -->
                         <!-- Main Dashboard Layout: Left Guidance Workspace + Right Live Exam News Sidebar -->
             <div class="landing-dashboard-layout">
-                <!-- LEFT COLUMN: Instant AI Query Assistant & Dual Career Pathways -->
+                <!-- LEFT COLUMN: Career Pathways, Predictors & Rankings -->
                 <div class="landing-main-col">
-                    <!-- SECTION 0: INSTANT AI QUERY ASSISTANT (DIRECT TYPE & VOICE GUIDANCE) -->
-                <section class="pathway-section card-gradient-ai" id="landingQuerySection">
-                    <div class="section-badge badge-ai"><i class="fa-solid fa-keyboard"></i> Instant AI Query Assistant — Type or Speak (No Mic Required)</div>
-                    <div class="section-header-box">
-                        <div class="section-icon ai-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                        <div>
-                            <h3 id="landingAskSreeTitle">Ask Sree AI Any Entrance Exam Question</h3>
-                            <p id="landingAskSreeSubtitle">Need help with eligibility, cutoffs, syllabus, or rank formulas? Type your query below. Sree searches official brochures for JEE, NEET, KEAM, CUET, and career roadmaps.</p>
-                        </div>
-                    </div>
-
-                    <!-- Main Hero Query Form for Typing -->
-                    <form id="landingQueryForm" class="landing-query-form hero-query-form">
-                        <div class="landing-query-input-box hero-search-box">
-                            <i class="fa-solid fa-keyboard input-type-icon"></i>
-                            <input type="text" id="landingQueryInput" placeholder="Type your entrance query here (e.g. What is the KEAM rank formula?)..." autocomplete="off" required>
-                            <button type="button" id="landingMicBtn" class="landing-mic-toggle-btn" title="Speak question with microphone (Optional)">
-                                <i class="fa-solid fa-microphone"></i>
-                            </button>
-                            <button type="submit" id="landingSendBtn" class="landing-query-submit-btn">
-                                <span>Ask Sree AI</span> <i class="fa-solid fa-paper-plane"></i>
-                            </button>
-                        </div>
-                        <div class="landing-input-caption">
-                            <span><i class="fa-solid fa-circle-check"></i> <strong id="captionNoMicLabel">Microphone NOT required</strong> — type freely at any time.</span>
-                            <span class="caption-divider">•</span>
-                            <span><i class="fa-solid fa-book-bookmark"></i> Answers verified strictly from official brochures.</span>
-                        </div>
-                    </form>
-
-                    <!-- Popular Suggestion Chips directly below search box -->
-                    <div class="landing-quick-chips">
-                        <span class="chip-label"><i class="fa-solid fa-bolt"></i> Popular Queries:</span>
-                        <button type="button" class="landing-chip" data-query="What is the KEAM rank calculation formula?"><i class="fa-solid fa-calculator"></i> KEAM Rank Formula</button>
-                        <button type="button" class="landing-chip" data-query="What are the eligibility criteria for JEE Main?"><i class="fa-solid fa-graduation-cap"></i> JEE Main Eligibility</button>
-                        <button type="button" class="landing-chip" data-query="What is the NEET-UG exam pattern and total marks?"><i class="fa-solid fa-stethoscope"></i> NEET Pattern & Marks</button>
-                        <button type="button" class="landing-chip" data-query="Which universities admit through CUET-UG?"><i class="fa-solid fa-building-columns"></i> CUET-UG Universities</button>
-                        <button type="button" class="landing-chip" data-query="Can a PCB student get admission to engineering courses?"><i class="fa-solid fa-arrows-split-up-and-left"></i> PCB to Engineering?</button>
-                    </div>
-
-                    <!-- Response Display Area for Landing Page Query -->
-                    <div id="landingQueryResponse" class="landing-query-response hidden">
-                        <div class="landing-response-card">
-                            <div class="response-header">
-                                <div class="response-title">
-                                    <i class="fa-solid fa-robot"></i> <span>Sree AI Answer</span>
-                                </div>
-                                <div class="response-actions">
-                                    <button type="button" id="landingListenBtn" class="btn-response-action" title="Listen to Answer Aloud"><i class="fa-solid fa-volume-high"></i> <span>Listen</span></button>
-                                    <button type="button" id="landingCopyBtn" class="btn-response-action" title="Copy Answer"><i class="fa-solid fa-copy"></i> <span>Copy</span></button>
-                                    <button type="button" id="landingOpenChatBtn" class="btn-response-action highlight" title="Continue in Full Chat"><i class="fa-solid fa-comments"></i> <span>Open Full Chat</span></button>
-                                    <button type="button" id="landingDismissBtn" class="btn-response-action close" title="Dismiss"><i class="fa-solid fa-xmark"></i></button>
-                                </div>
-                            </div>
-                            <div id="landingResponseUserQuery" class="response-user-query">
-                                <i class="fa-solid fa-user"></i> <span id="landingUserQueryText"></span>
-                            </div>
-                            <div id="landingResponseBody" class="response-body"></div>
-                            <div id="landingResponseSources" class="response-sources"></div>
-                        </div>
-                    </div>
-                </section>
-                
                 <!-- SECTION 1: ENTRANCE EXAM DECISION FINALIZED -->
                 <section class="pathway-section card-gradient-primary">
                     <div class="section-badge"><i class="fa-solid fa-circle-check"></i> Path 1: Finalized Entrance Selection</div>
@@ -846,8 +702,71 @@
                 </section>
                 </div>
 
-                <!-- RIGHT COLUMN: Organized Live Exam News & Deadlines Sidebar -->
+                <!-- RIGHT COLUMN: Instant AI Query Box + Live Exam News & Deadlines Sidebar -->
                 <aside class="landing-sidebar-col">
+                    <!-- INSTANT AI QUERY ASSISTANT (MOVED ABOVE EXAM NEWS) -->
+                    <section class="pathway-section card-gradient-ai sidebar-query-panel" id="landingQuerySection">
+                        <div class="section-badge badge-ai"><i class="fa-solid fa-keyboard"></i> Instant AI Query Assistant</div>
+                        <div class="section-header-box">
+                            <div class="section-icon ai-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            <div>
+                                <h3 id="landingAskSreeTitle">Ask Sree AI Any Entrance Exam Question</h3>
+                                <p id="landingAskSreeSubtitle">Need help with eligibility, cutoffs, syllabus, or rank formulas? Type your query below. Sree searches official brochures for JEE, NEET, KEAM, CUET, and career roadmaps.</p>
+                            </div>
+                        </div>
+
+                        <!-- Main Query Form for Typing / Optional Voice -->
+                        <form id="landingQueryForm" class="landing-query-form hero-query-form">
+                            <div class="landing-query-input-box hero-search-box">
+                                <i class="fa-solid fa-keyboard input-type-icon"></i>
+                                <input type="text" id="landingQueryInput" placeholder="Type your entrance query here (e.g. KEAM rank formula)..." autocomplete="off" required>
+                                <button type="button" id="landingMicBtn" class="landing-mic-toggle-btn" title="Speak question with microphone (Optional)">
+                                    <i class="fa-solid fa-microphone"></i>
+                                </button>
+                                <button type="submit" id="landingSendBtn" class="landing-query-submit-btn">
+                                    <span>Ask Sree</span> <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            <div class="landing-input-caption">
+                                <span><i class="fa-solid fa-circle-check"></i> <strong id="captionNoMicLabel">Microphone NOT required</strong> — type freely.</span>
+                                <span class="caption-divider">•</span>
+                                <span><i class="fa-solid fa-book-bookmark"></i> Verified from official brochures.</span>
+                            </div>
+                        </form>
+
+                        <!-- Popular Suggestion Chips directly below search box -->
+                        <div class="landing-quick-chips">
+                            <span class="chip-label"><i class="fa-solid fa-bolt"></i> Popular Queries:</span>
+                            <button type="button" class="landing-chip" data-query="What is the KEAM rank calculation formula?"><i class="fa-solid fa-calculator"></i> KEAM Rank Formula</button>
+                            <button type="button" class="landing-chip" data-query="What are the eligibility criteria for JEE Main?"><i class="fa-solid fa-graduation-cap"></i> JEE Main Eligibility</button>
+                            <button type="button" class="landing-chip" data-query="What is the NEET-UG exam pattern and total marks?"><i class="fa-solid fa-stethoscope"></i> NEET Pattern &amp; Marks</button>
+                            <button type="button" class="landing-chip" data-query="Which universities admit through CUET-UG?"><i class="fa-solid fa-building-columns"></i> CUET-UG Universities</button>
+                            <button type="button" class="landing-chip" data-query="Can a PCB student get admission to engineering courses?"><i class="fa-solid fa-arrows-split-up-and-left"></i> PCB to Engineering?</button>
+                        </div>
+
+                        <!-- Response Display Area for Landing Page Query -->
+                        <div id="landingQueryResponse" class="landing-query-response hidden">
+                            <div class="landing-response-card">
+                                <div class="response-header">
+                                    <div class="response-title">
+                                        <i class="fa-solid fa-robot"></i> <span>Sree AI Answer</span>
+                                    </div>
+                                    <div class="response-actions">
+                                        <button type="button" id="landingListenBtn" class="btn-response-action" title="Listen to Answer Aloud"><i class="fa-solid fa-volume-high"></i> <span>Listen</span></button>
+                                        <button type="button" id="landingCopyBtn" class="btn-response-action" title="Copy Answer"><i class="fa-solid fa-copy"></i> <span>Copy</span></button>
+                                        <button type="button" id="landingOpenChatBtn" class="btn-response-action highlight" title="Continue in Full Chat"><i class="fa-solid fa-comments"></i> <span>Open Full Chat</span></button>
+                                        <button type="button" id="landingDismissBtn" class="btn-response-action close" title="Dismiss"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </div>
+                                <div id="landingResponseUserQuery" class="response-user-query">
+                                    <i class="fa-solid fa-user"></i> <span id="landingUserQueryText"></span>
+                                </div>
+                                <div id="landingResponseBody" class="response-body"></div>
+                                <div id="landingResponseSources" class="response-sources"></div>
+                            </div>
+                        </div>
+                    </section>
+
                     <section class="live-news-calendar-section sidebar-news-panel" id="liveNewsCalendarSection">
                         <div class="news-section-header">
                             <div class="news-header-title">
@@ -892,6 +811,89 @@
                         <!-- VIEW 2: INTERACTIVE CALENDAR & DEADLINE TIMELINE -->
                         <div id="examCalendarContainer" class="exam-calendar-timeline sidebar-calendar-feed hidden">
                             <!-- Populated dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- QUICK FEATURE CARD BUTTONS: COLLEGE COMPARE & COLLEGE REVIEWS (BELOW EXAM NEWS) -->
+                    <section class="college-hub-launcher sidebar-college-hub" aria-label="College Compare and Reviews">
+                        <div class="college-hub-cards-row">
+                            <button type="button" id="btnOpenCollegeCompare" class="college-hub-card-btn" aria-expanded="false">
+                                <span class="college-hub-icon compare-accent">
+                                    <i class="fa-solid fa-scale-balanced"></i>
+                                </span>
+                                <span class="college-hub-label">College Compare</span>
+                                <span class="college-hub-sub">Compare fees, cutoffs &amp; NIRF side by side</span>
+                            </button>
+
+                            <button type="button" id="btnOpenCollegeReviews" class="college-hub-card-btn" aria-expanded="false">
+                                <span class="college-hub-icon reviews-accent">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                    <i class="fa-solid fa-thumbs-up hub-sub-icon"></i>
+                                </span>
+                                <span class="college-hub-label">College Reviews</span>
+                                <span class="college-hub-sub">Search colleges &amp; read real web reviews</span>
+                            </button>
+                        </div>
+
+                        <!-- Interactive Panel: College Compare -->
+                        <div id="collegeComparePanel" class="college-hub-panel hidden">
+                            <div class="college-hub-panel-header">
+                                <div>
+                                    <h3><i class="fa-solid fa-scale-balanced"></i> College Compare</h3>
+                                    <p>Select 2 or 3 colleges to compare exams, fees, indicative closing ranks, branches, and NIRF 2025 rank side by side.</p>
+                                </div>
+                                <button type="button" class="hub-close-btn" data-close-hub="compare" title="Close Compare Panel"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <div class="compare-selectors-grid">
+                                <div class="form-group">
+                                    <label for="compareCollege1">College 1:</label>
+                                    <select id="compareCollege1"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="compareCollege2">College 2:</label>
+                                    <select id="compareCollege2"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="compareCollege3">College 3 (Optional):</label>
+                                    <select id="compareCollege3"></select>
+                                </div>
+                                <div class="form-group predictor-submit-group">
+                                    <button type="button" id="runCompareCollegesBtn" class="btn-primary-lg predictor-submit-btn">
+                                        <i class="fa-solid fa-scale-balanced"></i> Compare Now
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="collegeCompareOutput" class="compare-output-wrap"></div>
+                        </div>
+
+                        <!-- Interactive Panel: College Reviews -->
+                        <div id="collegeReviewsPanel" class="college-hub-panel hidden">
+                            <div class="college-hub-panel-header">
+                                <div>
+                                    <h3><i class="fa-solid fa-building-columns"></i> College Reviews</h3>
+                                    <p>Search any college in our database to view its overview and jump directly to live student reviews, placement feedback, and forum discussions online.</p>
+                                </div>
+                                <button type="button" class="hub-close-btn" data-close-hub="reviews" title="Close Reviews Panel"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <div class="reviews-search-bar-row">
+                                <div class="rankings-search-box reviews-search-input-wrap">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="collegeReviewsSearchInput" placeholder="Search college name, city, state or exam (e.g. CET, NIT, AIIMS, DU)...">
+                                </div>
+                                <select id="collegeReviewsExamFilter" class="reviews-exam-filter">
+                                    <option value="All">All Exams</option>
+                                    <option value="KEAM">KEAM</option>
+                                    <option value="JEE Main">JEE Main</option>
+                                    <option value="NEET-UG">NEET-UG</option>
+                                    <option value="GATE">GATE</option>
+                                    <option value="CLAT">CLAT</option>
+                                    <option value="CAT">MBA / CAT</option>
+                                    <option value="CUET">CUET / Universities</option>
+                                </select>
+                            </div>
+                            <div id="collegeReviewsOutput" class="reviews-cards-grid">
+                                <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading colleges...</div>
+                            </div>
                         </div>
                     </section>
                 </aside>
@@ -1260,6 +1262,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v18"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v21"></script>
 </body>
 </html>
