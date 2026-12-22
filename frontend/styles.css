@@ -319,7 +319,7 @@ body.admin-mode #landingScreen {
     background: var(--bg-card);
     border: 1px solid var(--bg-card-border);
     border-radius: var(--radius-lg);
-    padding: 24px 32px;
+    padding: 30px 36px 26px;
     text-align: center;
     box-shadow: var(--shadow-glow);
 }
@@ -4928,7 +4928,7 @@ body.admin-mode #landingScreen {
    ========================================================================== */
 .landing-dashboard-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.72fr) minmax(330px, 0.95fr);
+    grid-template-columns: minmax(0, 1.55fr) minmax(380px, 1fr);
     gap: 28px;
     align-items: start;
     width: 100%;
@@ -5057,10 +5057,42 @@ body.admin-mode #landingScreen {
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin-top: 18px;
+    gap: 12px 14px;
+    margin: 22px auto 0;
+    padding-top: 18px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    max-width: 1120px;
 }
 
+.hero-quick-nav-bar > * {
+    flex: 0 0 auto;
+    width: auto;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.hero-quick-nav-bar .lang-selector {
+    width: auto;
+    padding: 0 14px;
+    border-radius: 999px;
+}
+
+.hero-quick-nav-bar .btn-wakeword-toggle {
+    padding: 0 16px;
+}
+
+.hero-quick-nav-bar .user-role-badge,
+.hero-quick-nav-bar .btn-sree-nav,
+.hero-quick-nav-bar .btn-rankpred-nav,
+.hero-quick-nav-bar .btn-predictor-nav,
+.hero-quick-nav-bar .btn-rankings-nav {
+    padding: 0 16px;
+    font-size: 0.84rem;
+}
 .sidebar-news-panel {
     background: var(--bg-card);
     border: 1px solid var(--bg-card-border);
