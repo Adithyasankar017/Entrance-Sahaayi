@@ -156,6 +156,46 @@ class TestCollegePredictor(unittest.TestCase):
         for p in hs_res["predictions"]:
             self.assertIn("home", p["quota"].lower())
 
+    def test_rank_predictor_all_exams_and_validation(self):
+        from rank_predictor import get_rank_predictor_metadata, predict_rank
+
+        meta = get_rank_predictor_metadata()
+        exam_ids = [e["id"] for e in meta["exams"]]
+        for expected in ["JEE Main", "GATE", "NEET-UG", "NEET PG", "KEAM"]:
+            self.assertIn(expected, exam_ids)
+
+        # JEE Main difficulty shift: tough paper gives better (lower) rank than easy paper for same raw score
+        easy_jee = predict_rank(exam="JEE Main", score=160, difficulty="easy")
+        tough_jee = predict_rank(exam="JEE Main", score=160, difficulty="tough")
+        self.assertLess(tough_jee["estimated_rank_mid"], easy_jee["estimated_rank_mid"])
+        self.assertGreater(tough_jee["estimated_percentile"], easy_jee["estimated_percentile"])
+
+        # GATE returns normalized score out of 1000 and rank band
+        gate_res = predict_rank(exam="GATE", score=65, difficulty="moderate")
+        self.assertIsNotNone(gate_res["estimated_gate_score"])
+        self.assertTrue(700 <= gate_res["estimated_gate_score"] <= 820)
+        self.assertLessEqual(gate_res["estimated_rank_low"], gate_res["estimated_rank_mid"])
+        self.assertLessEqual(gate_res["estimated_rank_mid"], gate_res["estimated_rank_high"])
+
+        # NEET-UG, NEET PG, KEAM return valid rank predictions that flow into predict_colleges()
+        neet_res = predict_rank(exam="NEET-UG", score=640)
+        self.assertGreater(predict_colleges(exam=neet_res["college_predictor_exam"], rank=neet_res["estimated_rank_mid"])["summary"]["total"], 0)
+
+        neetpg_res = predict_rank(exam="NEET PG", score=600)
+        self.assertGreater(predict_colleges(exam=neetpg_res["college_predictor_exam"], rank=neetpg_res["estimated_rank_mid"])["summary"]["total"], 0)
+
+        keam_res = predict_rank(exam="KEAM", score=210, board_pcm_pct=92)
+        self.assertAlmostEqual(keam_res["composite_score"], 210 + (92 * 3), places=1)
+        self.assertGreater(predict_colleges(exam=keam_res["college_predictor_exam"], rank=keam_res["estimated_rank_mid"])["summary"]["total"], 0)
+
+        # Out-of-range scores raise ValueError
+        with self.assertRaises(ValueError):
+            predict_rank(exam="JEE Main", score=350)
+        with self.assertRaises(ValueError):
+            predict_rank(exam="GATE", score=120)
+        with self.assertRaises(ValueError):
+            predict_rank(exam="NEET-UG", score=750)
+
 
 if __name__ == "__main__":
     unittest.main()

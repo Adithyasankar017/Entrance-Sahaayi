@@ -21,6 +21,7 @@ from rag_engine import RAGSystem
 from database import DatabaseManager
 from email_service import is_smtp_configured, send_password_reset_email
 from college_predictor import get_predictor_metadata, predict_colleges
+from rank_predictor import get_rank_predictor_metadata, predict_rank
 from live_news_service import (
     fetch_live_exam_updates,
     get_sync_metadata,
@@ -152,6 +153,13 @@ class CollegePredictorRequest(BaseModel):
 class SavePreferencesRequest(BaseModel):
     preferences: List[Dict[str, Any]]
     last_query: Optional[Dict[str, Any]] = None
+
+class RankPredictorRequest(BaseModel):
+    exam: str
+    score: float
+    difficulty: Optional[str] = "moderate"
+    board_pcm_pct: Optional[float] = None
+    category: Optional[str] = "General"
 
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogg", ".mov"}
 
@@ -672,6 +680,26 @@ def add_video(req: VideoRequest, x_admin_key: Optional[str] = Header(None)):
     with open(rag.videos_file, "w", encoding="utf-8") as f:
         json.dump(rag.videos, f, indent=2)
     return {"message": "Video added by Admin!", "video": new_video}
+
+# -------------------------------------------------------------
+# Rank Predictor (Score -> Estimated Rank / Percentile / GATE Score)
+# -------------------------------------------------------------
+@app.get("/api/rank-predictor/meta")
+def rank_predictor_meta():
+    return get_rank_predictor_metadata()
+
+@app.post("/api/rank-predictor")
+def rank_predictor_endpoint(req: RankPredictorRequest):
+    try:
+        return predict_rank(
+            exam=req.exam,
+            score=req.score,
+            difficulty=req.difficulty or "moderate",
+            board_pcm_pct=req.board_pcm_pct,
+            category=req.category or "General",
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 # -------------------------------------------------------------
 # Rank-Based College Predictor & Preference List Endpoints

@@ -689,6 +689,179 @@ body.admin-mode #landingScreen {
     line-height: 1.4;
 }
 
+/* RANK PREDICTORS SECTION */
+.btn-rankpred-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(14, 165, 233, 0.14);
+    color: #7dd3fc;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-rankpred-nav:hover {
+    background: rgba(14, 165, 233, 0.28);
+    color: #e0f2fe;
+    transform: translateY(-1px);
+}
+
+.card-gradient-rankpred {
+    border-color: rgba(56, 189, 248, 0.34);
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(12, 74, 110, 0.24));
+}
+
+.badge-rankpred {
+    background: rgba(14, 165, 233, 0.18);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+.rankpred-icon {
+    background: linear-gradient(135deg, #0284c7, #6366f1);
+}
+
+.rankpred-pills-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.rankpred-exam-pill {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.38);
+    background: rgba(15, 23, 42, 0.65);
+    color: #e2e8f0;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rankpred-exam-pill:hover {
+    border-color: rgba(56, 189, 248, 0.7);
+    background: rgba(14, 165, 233, 0.14);
+    color: #e0f2fe;
+    transform: translateY(-1px);
+}
+
+.rankpred-exam-pill.active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(99, 102, 241, 0.32));
+    border-color: rgba(56, 189, 248, 0.85);
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.24);
+}
+
+.rankpred-form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.rankpred-exam-note {
+    font-size: 0.76rem;
+    color: #bae6fd;
+    margin-bottom: 14px;
+}
+
+.rankpred-output {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+}
+
+.rankpred-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.rankpred-metric-card {
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.rankpred-metric-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    margin-bottom: 4px;
+}
+
+.rankpred-metric-value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #f8fafc;
+}
+
+.rankpred-metric-value.accent {
+    color: #38bdf8;
+}
+
+.rankpred-insights-list {
+    margin: 8px 0 14px;
+    padding-left: 18px;
+    color: #cbd5e1;
+    font-size: 0.83rem;
+    line-height: 1.55;
+}
+
+.rankpred-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.btn-use-rank {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(52, 211, 153, 0.65);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(2, 132, 199, 0.3));
+    color: #ecfdf5;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.btn-use-rank:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.32);
+}
+
+@media (max-width: 980px) {
+    .rankpred-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .rankpred-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* COLLEGE PREDICTOR & PREFERENCE PLANNER */
 .btn-predictor-nav {
     display: inline-flex;

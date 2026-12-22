@@ -11,7 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v16">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v17">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -273,6 +273,11 @@
                     </button>
 
                     <!-- Quick Jump to Rank-Based College Predictor -->
+                    <button id="navRankPredictorBtn" class="btn-rankpred-nav" title="Predict your exam rank from your expected score">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Rank Predictor</span>
+                    </button>
+
                     <button id="navPredictorBtn" class="btn-predictor-nav" title="Predict colleges based on your entrance exam rank">
                         <i class="fa-solid fa-building-columns"></i>
                         <span>College Predictor</span>
@@ -506,7 +511,72 @@
                     </div>
                 </section>
 
-                <!-- SECTION 3: RANK-BASED COLLEGE PREDICTORS & PREFERENCE PLANNER -->
+                <!-- SECTION 3A: SCORE-TO-RANK PREDICTORS -->
+                <section class="pathway-section card-gradient-rankpred" id="rankPredictorSection">
+                    <div class="section-badge badge-rankpred"><i class="fa-solid fa-chart-line"></i> Rank Predictors</div>
+                    <div class="section-header-box">
+                        <div class="section-icon rankpred-icon"><i class="fa-solid fa-ranking-star"></i></div>
+                        <div>
+                            <h3>Rank Predictors</h3>
+                            <p>Predict your Rank before the actual results based on your performance in the exam and get in-depth insights — then jump directly into matching colleges.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pill-style Exam Selector (matches reference image) -->
+                    <div class="rankpred-pills-row" id="rankPredictorPills">
+                        <button type="button" class="rankpred-exam-pill active" data-exam="JEE Main">JEE Main Rank Predictor</button>
+                        <button type="button" class="rankpred-exam-pill" data-exam="GATE">GATE Score Predictor</button>
+                        <button type="button" class="rankpred-exam-pill" data-exam="NEET-UG">NEET Rank Predictor</button>
+                        <button type="button" class="rankpred-exam-pill" data-exam="NEET PG">NEET PG Rank Predictor</button>
+                        <button type="button" class="rankpred-exam-pill" data-exam="KEAM">KEAM Rank Predictor</button>
+                    </div>
+
+                    <form id="rankPredictorForm" class="rankpred-form-grid">
+                        <div class="form-group">
+                            <label id="rpScoreLabel" for="rpScore"><i class="fa-solid fa-pen-to-square"></i> Expected JEE Main Score (out of 300):</label>
+                            <input type="number" id="rpScore" step="0.5" placeholder="e.g. 165" required>
+                        </div>
+
+                        <div class="form-group" id="rpDifficultyGroup">
+                            <label for="rpDifficulty"><i class="fa-solid fa-gauge-high"></i> Paper Difficulty:</label>
+                            <select id="rpDifficulty">
+                                <option value="moderate" selected>Moderate (Normal Year)</option>
+                                <option value="easy">Easy Shift (Higher Cutoffs)</option>
+                                <option value="tough">Tough Shift (Better Rank per Mark)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group hidden" id="rpBoardPcmGroup">
+                            <label for="rpBoardPcm"><i class="fa-solid fa-graduation-cap"></i> Class 12 PCM Marks (%):</label>
+                            <input type="number" id="rpBoardPcm" min="0" max="100" step="0.1" value="85" placeholder="e.g. 92.5">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rpCategory"><i class="fa-solid fa-layer-group"></i> Category:</label>
+                            <select id="rpCategory">
+                                <option value="General">General / SM</option>
+                                <option value="OBC">OBC / SEBC</option>
+                                <option value="EWS">EWS</option>
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group predictor-submit-group">
+                            <button type="submit" id="predictRankBtn" class="btn-primary-lg predictor-submit-btn">
+                                <i class="fa-solid fa-bolt"></i> Predict My Rank
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="rpExamNote" class="rankpred-exam-note">
+                        <i class="fa-solid fa-circle-info"></i> Based on 300-mark CBT pattern (~13–14 Lakh unique candidates indicative baseline).
+                    </div>
+
+                    <div id="rankPredictorOutput" class="rankpred-output hidden"></div>
+                </section>
+
+                <!-- SECTION 3B: RANK-BASED COLLEGE PREDICTORS & PREFERENCE PLANNER -->
                 <section class="pathway-section card-gradient-predictor" id="collegePredictorSection">
                     <div class="section-badge badge-predictor"><i class="fa-solid fa-ranking-star"></i> Path 3: College Predictors &amp; Option Planner</div>
                     <div class="section-header-box">
@@ -1107,6 +1177,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v16"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v17"></script>
 </body>
 </html>

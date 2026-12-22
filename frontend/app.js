@@ -1598,6 +1598,172 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // -------------------------------------------------------------
+    // 3A. SCORE-TO-RANK PREDICTORS (INTEGRATED WITH COLLEGE PREDICTOR)
+    // -------------------------------------------------------------
+    const navRankPredictorBtn = document.getElementById("navRankPredictorBtn");
+    const rankPredictorSection = document.getElementById("rankPredictorSection");
+    const rankPredictorPills = document.getElementById("rankPredictorPills");
+    const rankPredictorForm = document.getElementById("rankPredictorForm");
+    const rpScoreLabel = document.getElementById("rpScoreLabel");
+    const rpScoreInput = document.getElementById("rpScore");
+    const rpDifficultyGroup = document.getElementById("rpDifficultyGroup");
+    const rpDifficultyEl = document.getElementById("rpDifficulty");
+    const rpBoardPcmGroup = document.getElementById("rpBoardPcmGroup");
+    const rpBoardPcmInput = document.getElementById("rpBoardPcm");
+    const rpCategoryEl = document.getElementById("rpCategory");
+    const rpExamNote = document.getElementById("rpExamNote");
+    const rankPredictorOutput = document.getElementById("rankPredictorOutput");
+
+    let rankPredictorConfigs = [];
+    let activeRankExam = "JEE Main";
+
+    if (navRankPredictorBtn && rankPredictorSection) {
+        navRankPredictorBtn.addEventListener("click", () => {
+            rankPredictorSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    }
+
+    async function loadRankPredictorMeta() {
+        try {
+            const res = await fetch("/api/rank-predictor/meta");
+            if (!res.ok) return;
+            const data = await res.json();
+            rankPredictorConfigs = data.exams || [];
+            applyRankExamConfig(activeRankExam);
+        } catch (err) {
+            console.log("Could not load rank predictor metadata.");
+        }
+    }
+
+    function applyRankExamConfig(examId) {
+        activeRankExam = examId;
+        const cfg = rankPredictorConfigs.find(e => e.id === examId);
+        if (!cfg) return;
+        if (rpScoreLabel) {
+            rpScoreLabel.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> ${escapeHtmlText(cfg.score_label)}:`;
+        }
+        if (rpScoreInput) {
+            rpScoreInput.min = String(cfg.min_score ?? 0);
+            rpScoreInput.max = String(cfg.max_score ?? 300);
+            rpScoreInput.placeholder = cfg.placeholder || "";
+        }
+        if (rpDifficultyGroup) {
+            rpDifficultyGroup.classList.toggle("hidden", !cfg.supports_difficulty);
+        }
+        if (rpBoardPcmGroup) {
+            rpBoardPcmGroup.classList.toggle("hidden", !cfg.supports_board_pct);
+        }
+        if (rpExamNote && cfg.note) {
+            rpExamNote.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${escapeHtmlText(cfg.note)}`;
+        }
+    }
+
+    if (rankPredictorPills) {
+        rankPredictorPills.querySelectorAll(".rankpred-exam-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                rankPredictorPills.querySelectorAll(".rankpred-exam-pill").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                const examId = btn.dataset.exam || "JEE Main";
+                applyRankExamConfig(examId);
+                if (rankPredictorOutput) rankPredictorOutput.classList.add("hidden");
+                if (rpScoreInput) {
+                    rpScoreInput.value = "";
+                    rpScoreInput.focus();
+                }
+            });
+        });
+    }
+
+    if (rankPredictorForm) {
+        rankPredictorForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const score = parseFloat(rpScoreInput ? rpScoreInput.value : "");
+            if (Number.isNaN(score)) return;
+
+            const payload = {
+                exam: activeRankExam,
+                score: score,
+                difficulty: rpDifficultyEl ? rpDifficultyEl.value : "moderate",
+                category: rpCategoryEl ? rpCategoryEl.value : "General",
+                board_pcm_pct: activeRankExam === "KEAM" && rpBoardPcmInput ? parseFloat(rpBoardPcmInput.value || "85") : null
+            };
+
+            if (rankPredictorOutput) {
+                rankPredictorOutput.classList.remove("hidden");
+                rankPredictorOutput.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Estimating rank band for ${escapeHtmlText(activeRankExam)}...</div>`;
+            }
+
+            try {
+                const res = await fetch("/api/rank-predictor", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    rankPredictorOutput.innerHTML = `<span style="color:#ef4444;">${escapeHtmlText(data.detail || "Could not predict rank.")}</span>`;
+                    return;
+                }
+
+                const extraMetric = data.estimated_gate_score !== null && data.estimated_gate_score !== undefined
+                    ? `<div class="rankpred-metric-card"><div class="rankpred-metric-label">Est. GATE Score</div><div class="rankpred-metric-value accent">~${Number(data.estimated_gate_score)} / 1000</div></div>`
+                    : (data.estimated_percentile !== null && data.estimated_percentile !== undefined
+                        ? `<div class="rankpred-metric-card"><div class="rankpred-metric-label">Est. Percentile</div><div class="rankpred-metric-value accent">~${Number(data.estimated_percentile).toFixed(2)}%ile</div></div>`
+                        : (data.composite_score !== undefined
+                            ? `<div class="rankpred-metric-card"><div class="rankpred-metric-label">50:50 Composite</div><div class="rankpred-metric-value accent">${Number(data.composite_score).toFixed(1)} / 600</div></div>`
+                            : ""));
+
+                const insightsHtml = (data.insights || [])
+                    .map(line => `<li>${formatMarkdown(escapeHtmlText(line))}</li>`)
+                    .join("");
+
+                rankPredictorOutput.innerHTML = `
+                    <div class="rankpred-metrics-grid">
+                        <div class="rankpred-metric-card">
+                            <div class="rankpred-metric-label">Estimated Rank Range</div>
+                            <div class="rankpred-metric-value">${Number(data.estimated_rank_low).toLocaleString()} – ${Number(data.estimated_rank_high).toLocaleString()}</div>
+                        </div>
+                        <div class="rankpred-metric-card">
+                            <div class="rankpred-metric-label">Midpoint Rank</div>
+                            <div class="rankpred-metric-value accent">#${Number(data.estimated_rank_mid).toLocaleString()}</div>
+                        </div>
+                        ${extraMetric}
+                    </div>
+                    <ul class="rankpred-insights-list">${insightsHtml}</ul>
+                    <div class="rankpred-action-row">
+                        <span style="font-size:0.74rem; color:#94a3b8; max-width:560px;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtmlText(data.disclaimer || "")}</span>
+                        <button type="button" id="usePredictedRankBtn" class="btn-use-rank">
+                            <i class="fa-solid fa-arrow-down-right"></i> Use Rank #${Number(data.estimated_rank_mid).toLocaleString()} in College Predictor
+                        </button>
+                    </div>
+                `;
+
+                const useRankBtn = document.getElementById("usePredictedRankBtn");
+                if (useRankBtn) {
+                    useRankBtn.addEventListener("click", () => {
+                        const targetExam = data.college_predictor_exam || activeRankExam;
+                        if (predExamEl) predExamEl.value = targetExam;
+                        if (typeof syncPredictorExamPills === "function") syncPredictorExamPills(targetExam);
+                        if (typeof populatePredictorFilterOptions === "function") populatePredictorFilterOptions(targetExam);
+                        if (predRankEl) predRankEl.value = String(data.estimated_rank_mid);
+                        if (predCategoryEl && data.category) predCategoryEl.value = data.category;
+                        if (collegePredictorSection) {
+                            collegePredictorSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }
+                        if (collegePredictorForm) {
+                            collegePredictorForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+                        }
+                    });
+                }
+            } catch (err) {
+                rankPredictorOutput.innerHTML = `<span style="color:#ef4444;">Network error connecting to Rank Predictor API.</span>`;
+            }
+        });
+    }
+
+    loadRankPredictorMeta();
+
+    // -------------------------------------------------------------
     // 3B. RANK-BASED COLLEGE PREDICTOR & PREFERENCE LIST PLANNER
     // -------------------------------------------------------------
     const navPredictorBtn = document.getElementById("navPredictorBtn");
