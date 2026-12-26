@@ -1,0 +1,27 @@
+SECTION 1: JEE ADVANCED (IIT ADMISSIONS)
+- Conducting Body: Rotational IITs (under Joint Admission Board - JAB).
+- Purpose: Admission to B.Tech, B.S., B.Arch, and Dual Degree programs across all 23 Indian Institutes of Technology (IITs) and select institutes (IISc, IIST, IISERs, RGIPT, IIPE).
+- Eligibility: Must rank among the top 2,50,000 successful candidates (across categories) in JEE Main Paper 1. Maximum 2 attempts in 2 consecutive years.
+- Pattern: Two compulsory 3-hour papers (Paper 1 & Paper 2) covering Physics, Chemistry, and Mathematics in CBT mode with varied question types (single/multiple correct, numerical, matrix match).
+- Counselling: JoSAA (Joint Seat Allocation Authority).
+
+SECTION 2: BITSAT (BITS PILANI, GOA & HYDERABAD)
+- Conducting Body: Birla Institute of Technology and Science (BITS) Pilani.
+- Eligibility: Class 12 with PCM (or PCB for B.Pharm) with min 75% aggregate in PCM/PCB and at least 60% in each individual subject. No reservation policy (pure merit).
+- Pattern: Online CBT of 130 questions (3 hours): Physics (30), Chemistry (30), English Proficiency (10), Logical Reasoning (20), Mathematics/Biology (40). +3 / -1 marking. Bonus 12 questions if all 130 are answered within time.
+- Special Route: First-rank board toppers from central/state boards receive direct admission offers.
+
+SECTION 3: VITEEE, SRMJEEE & MET (TOP PRIVATE ENGINEERING EXAMS)
+- VITEEE (VIT Vellore, Chennai, AP, Bhopal): Computer Based Test of 125 MCQs (2.5 hours) covering Maths/Bio, Physics, Chemistry, Aptitude, and English. No negative marking. Fee slabs depend on rank category (Categories 1–5).
+- SRMJEEE (SRMIST Kattankulathur & sister campuses): Remote-proctored or CBT exam in multiple phases. 125–130 MCQs, no negative marking.
+- MET (Manipal Entrance Test — MIT Manipal, Jaipur, Bengaluru): Online CBT with Physics, Chemistry, Maths, and English. Final rank blends MET score and Class 12 board marks.
+
+SECTION 4: STATE ENGINEERING ENTRANCE EXAMS ACROSS INDIA
+- MHT CET (Maharashtra): Conducted by State CET Cell Maharashtra. Engineering admissions to COEP Pune, VJTI Mumbai, SPIT, PICT, ICT Mumbai. PCM score scaled to 200 marks (Maths carries 100 marks, 2 marks/question; Physics & Chemistry 50 each). No negative marking. 85% seats reserved for Maharashtra domicile.
+- KCET (Karnataka): Conducted by KEA for B.Tech, B.Pharm, B.Sc Agriculture, and Veterinary in Karnataka colleges (RVCE, BMSCE, MSRIT, UVCE). 50:50 weightage between KCET and Class 12 board marks for Engineering.
+- COMEDK UGET (Karnataka Private Colleges): Open to students from all states across India for 150+ private Karnataka engineering colleges (RVCE, MSRIT, BMSCE, PESIT). 180 MCQs, 180 minutes, no negative marking.
+- TS EAMCET / TG EAPCET (Telangana): Conducted by JNTUH on behalf of TGCHE. Engineering (160 MCQs: Maths 80, Physics 40, Chemistry 40), Agriculture & Pharmacy. No negative marking.
+- AP EAMCET / AP EAPCET (Andhra Pradesh): Conducted by JNTUK/JNTUA for APSCHE. Engineering, Agriculture, and Pharmacy colleges in Andhra Pradesh. No negative marking.
+- WBJEE (West Bengal): Conducted by WBJEEB for Jadavpur University, Calcutta University, and WB engineering/pharmacy colleges. Paper 1 (Maths, 100 marks) & Paper 2 (Physics + Chemistry, 100 marks). Differential negative marking in Categories 1 & 2.
+- CUSAT CAT (Kerala): Conducted by Cochin University of Science and Technology for B.Tech (SOE Thrikkakara, CUCEK), Integrated M.Sc, and Marine Engineering. 225 MCQs (+3 / -1 marking). Open to All India & Kerala candidates.
+- Other Key State Exams: GUJCET (Gujarat), OJEE (Odisha), HPCET (Himachal Pradesh), ASSAM CEE, UKSEE/UTU, MP DTE counselling (via JEE Main), UPTAC (UP colleges via JEE Main).

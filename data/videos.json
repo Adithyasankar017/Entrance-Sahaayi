@@ -64,5 +64,93 @@
     "duration": "Pending (Final Stage)",
     "summary": "Briefing on B.Arch drawing and aptitude tests and B.Des fashion technology entrances. (Video file to be provided by programmer at final stage).",
     "tags": ["NATA", "NIFT", "Design", "Architecture"]
+  },
+  {
+    "id": "vid_7",
+    "title": "JEE Advanced (IIT Admissions) Explainer Video",
+    "exam": "JEE Advanced",
+    "stream": "Engineering (PCM)",
+    "video_url": "/static/videos/jee_advanced_briefing.mp4",
+    "poster": "/static/images/video_placeholder.png",
+    "duration": "Pending (Final Stage)",
+    "summary": "Overview of IIT entrance eligibility (top 2.5L JEE Main qualifiers), Paper 1 & 2 pattern, and JoSAA counselling.",
+    "tags": ["JEE Advanced", "IIT", "Engineering"]
+  },
+  {
+    "id": "vid_8",
+    "title": "BITSAT (BITS Pilani / Goa / Hyderabad) Briefing",
+    "exam": "BITSAT",
+    "stream": "Engineering & Pharmacy",
+    "video_url": "/static/videos/bitsat_briefing.mp4",
+    "poster": "/static/images/video_placeholder.png",
+    "duration": "Pending (Final Stage)",
+    "summary": "Explainer covering BITSAT 130-question CBT, English/Logical Reasoning sections, bonus questions, and merit admissions.",
+    "tags": ["BITSAT", "BITS", "Engineering"]
+  },
+  {
+    "id": "vid_9",
+    "title": "MHT CET, KCET & COMEDK State Engineering Guide",
+    "exam": "MHT CET",
+    "stream": "State Engineering",
+    "video_url": "/static/videos/mht_cet_briefing.mp4",
+    "poster": "/static/images/video_placeholder.png",
+    "duration": "Pending (Final Stage)",
+    "summary": "Guide to Maharashtra & Karnataka state engineering entrance exams, cutoffs, and counselling.",
+    "tags": ["MHT CET", "Maharashtra", "Engineering"]
+  },
+  {
+    "id": "vid_10",
+    "title": "IISER IAT & NEST Research Careers Briefing",
+    "exam": "IISER IAT",
+    "stream": "Pure Sciences & Research",
+    "video_url": "/static/videos/iiser_iat_briefing.mp4",
+    "poster": "/static/images/video_placeholder.png",
+    "duration": "Pending (Final Stage)",
+    "summary": "Roadmap to BS-MS dual degrees at IISERs, IISc, IIT Madras, and NISER.",
+    "tags": ["IISER", "IAT", "NEST", "Research"]
+  },
+  {
+    "id": "vid_11",
+    "title": "NDA & NA Defence Officer Entry Briefing",
+    "exam": "NDA & NA",
+    "stream": "Defence (Army / Navy / Air Force)",
+    "video_url": "/static/videos/nda_briefing.mp4",
+    "poster": "/static/images/video_placeholder.png",
+    "duration": "Pending (Final Stage)",
+    "summary": "Written exam structure, eligibility for Army/Navy/Air Force wings, and 5-day SSB interview overview.",
+    "tags": ["NDA", "UPSC", "Defence", "SSB"]
+  },
+  {
+    "id": "vid_12",
+    "title": "IPMAT / JIPMAT Integrated IIM Programs Briefing",
+    "exam": "IPMAT / JIPMAT",
+    "stream": "Management (After Class 12)",
+    "video_url": "/static/videos/ipmat_briefing.mp4",
+    "poster": "/static/images/video_placeholder.png",
+    "duration": "Pending (Final Stage)",
+    "summary": "How Class 12 students from any stream can enter IIM Indore, Rohtak, Ranchi, Bodh Gaya, and Jammu.",
+    "tags": ["IPMAT", "JIPMAT", "IIM", "Management"]
+  },
+  {
+    "id": "vid_13",
+    "title": "GATE (M.Tech & PSU Recruitment) Briefing",
+    "exam": "GATE",
+    "stream": "Postgraduate Engineering & Science",
+    "video_url": "/static/videos/gate_briefing.mp4",
+    "poster": "/static/images/video_placeholder.png",
+    "duration": "Pending (Final Stage)",
+    "summary": "GATE score calculation, IIT/NIT CCMT & COAP admissions, and Maharatna PSU hiring overview.",
+    "tags": ["GATE", "MTech", "PSU", "Postgraduate"]
+  },
+  {
+    "id": "vid_14",
+    "title": "UCEED & NID Design Entrance Briefing",
+    "exam": "UCEED",
+    "stream": "Design (B.Des)",
+    "video_url": "/static/videos/uceed_briefing.mp4",
+    "poster": "/static/images/video_placeholder.png",
+    "duration": "Pending (Final Stage)",
+    "summary": "Guide to B.Des admissions at IIT Bombay/Delhi/Guwahati/Hyderabad and NID campuses.",
+    "tags": ["UCEED", "NID", "Design", "B.Des"]
   }
 ]

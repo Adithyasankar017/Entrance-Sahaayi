@@ -110,6 +110,16 @@ class RAGSystem:
             expansions.append("JEE Main engineering NTA CBT NIT IIIT mathematics")
         if "ക്യൂറ്റ്" in user_query or "സിയുഇടി" in user_query or "cuet" in q_lower:
             expansions.append("CUET-UG Central Universities DU domain general test")
+        if "ഗേറ്റ്" in user_query or "gate" in q_lower:
+            expansions.append("GATE M.Tech IIT NIT PSU recruitment")
+        if "ക്ലാറ്റ്" in user_query or "clat" in q_lower:
+            expansions.append("CLAT NLU law BA LLB")
+        if "എൻഡിഎ" in user_query or "nda" in q_lower:
+            expansions.append("NDA UPSC defence army navy air force SSB")
+        if "ഐസർ" in user_query or "iiser" in q_lower or "iat" in q_lower:
+            expansions.append("IISER IAT BS-MS research science")
+        if "ബിറ്റ്സാറ്റ്" in user_query or "bitsat" in q_lower:
+            expansions.append("BITSAT BITS Pilani Goa Hyderabad engineering")
 
         # 2. Key Educational Concepts
         if any(w in user_query or w in q_lower for w in ["പരീക്ഷ", "pareeksha", "pariksha", "परीक्षा", "தேர்வு", "పరీక్ష"]):

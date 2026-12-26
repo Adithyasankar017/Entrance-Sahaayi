@@ -422,6 +422,305 @@ document.addEventListener("DOMContentLoaded", () => {
                 <p><strong>NIFT:</strong> National Institute of Fashion Technology Entrance for B.Des & B.FTech.</p>
                 <p><strong>Eligibility:</strong> Class 12 PCM / Mathematics required for Architecture; Any stream for B.Des.</p>
             `
+        },
+        "JEE Advanced": {
+            stream: "Engineering (IITs)",
+            title: "JEE Advanced IIT Admissions Roadmap",
+            videoUrl: "/static/videos/jee_advanced_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> Rotational IITs (under JAB)</p>
+                <p><strong>Eligibility:</strong> Rank among top 2,50,000 qualifiers in JEE Main Paper 1. Max 2 attempts in 2 consecutive years.</p>
+                <p><strong>Exam Pattern:</strong> Two compulsory 3-hour CBT papers (PCM) for admission to all 23 IITs.</p>
+                <p><strong>Counselling:</strong> JoSAA (Joint Seat Allocation Authority).</p>
+            `
+        },
+        "BITSAT": {
+            stream: "Engineering & Pharmacy (BITS)",
+            title: "BITSAT Entrance & Merit Admissions Guide",
+            videoUrl: "/static/videos/bitsat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> BITS Pilani (Pilani, Goa & Hyderabad campuses)</p>
+                <p><strong>Eligibility:</strong> Min 75% aggregate in Class 12 PCM/PCB (at least 60% in each subject). Pure merit (no reservation).</p>
+                <p><strong>Exam Pattern:</strong> 130 online MCQs (Physics, Chemistry, Maths/Bio, English & Logical Reasoning) + 12 bonus questions.</p>
+            `
+        },
+        "VITEEE": {
+            stream: "Private Engineering (VIT)",
+            title: "VITEEE Entrance Briefing",
+            videoUrl: "/static/videos/jee_main_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> Vellore Institute of Technology (Vellore, Chennai, AP, Bhopal)</p>
+                <p><strong>Exam Pattern:</strong> 125 MCQs (2.5 hours) covering Maths/Bio, Physics, Chemistry, Aptitude & English. No negative marking.</p>
+                <p><strong>Admissions:</strong> Rank-based fee slabs (Categories 1 to 5).</p>
+            `
+        },
+        "SRMJEEE": {
+            stream: "Private Engineering (SRM)",
+            title: "SRMJEEE Entrance Briefing",
+            videoUrl: "/static/videos/jee_main_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> SRM Institute of Science & Technology</p>
+                <p><strong>Exam Pattern:</strong> Multi-phase online exam (125–130 MCQs). No negative marking.</p>
+                <p><strong>Campuses:</strong> Kattankulathur, Ramapuram, NCR, Amaravati & more.</p>
+            `
+        },
+        "MET": {
+            stream: "Private Engineering (Manipal)",
+            title: "MET Manipal Entrance Test Guide",
+            videoUrl: "/static/videos/jee_main_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> Manipal Academy of Higher Education (MAHE)</p>
+                <p><strong>Exam Pattern:</strong> Online CBT (Physics, Chemistry, Maths, English); final rank blends MET score & Class 12 board marks.</p>
+            `
+        },
+        "CUSAT CAT": {
+            stream: "State University Engineering (Kerala)",
+            title: "CUSAT CAT Admissions Guide",
+            videoUrl: "/static/videos/keam_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> Cochin University of Science & Technology (Kochi)</p>
+                <p><strong>Programs:</strong> B.Tech (SOE & CUCEK), Integrated M.Sc, Marine Engineering.</p>
+                <p><strong>Exam Pattern:</strong> 225 MCQs (+3 / -1 marking). Open to All India & Kerala candidates.</p>
+            `
+        },
+        "MHT CET": {
+            stream: "State Engineering & Pharmacy (Maharashtra)",
+            title: "MHT CET Maharashtra Entrance Guide",
+            videoUrl: "/static/videos/mht_cet_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> State CET Cell, Maharashtra</p>
+                <p><strong>Top Colleges:</strong> COEP Pune, VJTI Mumbai, SPIT, PICT, ICT Mumbai.</p>
+                <p><strong>Exam Pattern:</strong> 200-mark PCM CBT (Maths 100, Physics 50, Chemistry 50). No negative marking.</p>
+            `
+        },
+        "KCET": {
+            stream: "State Engineering & Allied (Karnataka)",
+            title: "KCET Karnataka Common Entrance Guide",
+            videoUrl: "/static/videos/keam_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> Karnataka Examinations Authority (KEA)</p>
+                <p><strong>Rank Formula:</strong> 50:50 weightage between KCET score and Class 12 board marks for Engineering.</p>
+                <p><strong>Courses:</strong> B.Tech, B.Pharm, B.Sc Agriculture, Veterinary.</p>
+            `
+        },
+        "COMEDK UGET": {
+            stream: "Private Engineering (Karnataka — All India)",
+            title: "COMEDK UGET Entrance Guide",
+            videoUrl: "/static/videos/jee_main_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Scope:</strong> Open nationwide for 150+ private Karnataka colleges (RVCE, BMSCE, MSRIT, PESIT).</p>
+                <p><strong>Exam Pattern:</strong> 180 MCQs in 180 minutes. No negative marking.</p>
+            `
+        },
+        "TS EAMCET": {
+            stream: "State Engineering & Pharmacy (Telangana)",
+            title: "TS EAMCET / TG EAPCET Guide",
+            videoUrl: "/static/videos/keam_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> JNTUH on behalf of TGCHE</p>
+                <p><strong>Exam Pattern:</strong> 160 MCQs (Maths 80, Physics 40, Chemistry 40). No negative marking.</p>
+            `
+        },
+        "AP EAMCET": {
+            stream: "State Engineering & Pharmacy (Andhra Pradesh)",
+            title: "AP EAMCET / AP EAPCET Guide",
+            videoUrl: "/static/videos/keam_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> JNTUK / JNTUA for APSCHE</p>
+                <p><strong>Exam Pattern:</strong> 160 MCQs covering Engineering, Agriculture & Pharmacy streams. No negative marking.</p>
+            `
+        },
+        "WBJEE": {
+            stream: "State Engineering (West Bengal)",
+            title: "WBJEE Entrance Guide",
+            videoUrl: "/static/videos/keam_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> WBJEEB (West Bengal Joint Entrance Examinations Board)</p>
+                <p><strong>Top Colleges:</strong> Jadavpur University, Calcutta University & state engineering colleges.</p>
+                <p><strong>Exam Pattern:</strong> Paper 1 (Maths, 100 marks) + Paper 2 (Physics & Chemistry, 100 marks).</p>
+            `
+        },
+        "AIIMS B.Sc Nursing": {
+            stream: "Nursing & Paramedical (Medical)",
+            title: "AIIMS B.Sc Nursing & Paramedical Guide",
+            videoUrl: "/static/videos/neet_ug_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> AIIMS New Delhi (separate from NEET-UG)</p>
+                <p><strong>Eligibility:</strong> Class 12 PCB (female candidates for B.Sc Hons Nursing; all eligible for Paramedical).</p>
+            `
+        },
+        "NEET PG": {
+            stream: "Postgraduate Medical (MD / MS / DNB)",
+            title: "NEET PG & INI-CET Postgraduate Guide",
+            videoUrl: "/static/videos/neet_ug_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> NBEMS (NEET PG) & AIIMS New Delhi (INI-CET for AIIMS/JIPMER/PGIMER)</p>
+                <p><strong>Counselling:</strong> 50% AIQ via MCC + 50% State PG Quota + DNB seats.</p>
+            `
+        },
+        "IISER IAT": {
+            stream: "Pure Sciences & Research (BS-MS)",
+            title: "IISER Aptitude Test (IAT) Research Guide",
+            videoUrl: "/static/videos/iiser_iat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Institutes:</strong> 7 IISERs, IISc Bengaluru (BS) & IIT Madras (BS programs).</p>
+                <p><strong>Exam Pattern:</strong> 60 MCQs (15 each: Physics, Chemistry, Maths, Biology). 240 marks (+4 / -1).</p>
+            `
+        },
+        "NEST": {
+            stream: "Pure Sciences & Research (Integrated M.Sc)",
+            title: "NEST (NISER & CEBS) Entrance Guide",
+            videoUrl: "/static/videos/iiser_iat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Institutes:</strong> NISER Bhubaneswar & UM-DAE CEBS Mumbai (5-year Integrated M.Sc).</p>
+                <p><strong>Benefit:</strong> DISHA scholarship & research fellowships for selected scholars.</p>
+            `
+        },
+        "ISI Admission Test": {
+            stream: "Mathematics, Statistics & Data Science",
+            title: "ISI Admission Test (B.Stat / B.Math) Guide",
+            videoUrl: "/static/videos/iiser_iat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> Indian Statistical Institute (Kolkata, Bengaluru, Delhi)</p>
+                <p><strong>Exam Pattern:</strong> Objective MCQ paper + subjective proof-based Mathematics paper. Zero tuition fee + stipend.</p>
+            `
+        },
+        "AILET": {
+            stream: "Integrated Law (NLU Delhi)",
+            title: "AILET NLU Delhi Entrance Guide",
+            videoUrl: "/static/videos/clat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> National Law University (NLU) Delhi (does NOT accept CLAT)</p>
+                <p><strong>Programs:</strong> 5-year BA LLB (Hons) & LLM. Tests English, Current Affairs & Logical Reasoning.</p>
+            `
+        },
+        "MH CET Law / SLAT": {
+            stream: "State & Private Law (5-Yr / 3-Yr LLB)",
+            title: "MH CET Law & SLAT Entrance Guide",
+            videoUrl: "/static/videos/clat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>MH CET Law:</strong> GLC Mumbai, ILS Pune & Maharashtra law colleges (no negative marking).</p>
+                <p><strong>SLAT:</strong> Symbiosis Law Schools (Pune, Noida, Hyderabad, Nagpur) with written test + interview.</p>
+            `
+        },
+        "UCEED": {
+            stream: "Design (IIT B.Des)",
+            title: "UCEED IIT Design Entrance Guide",
+            videoUrl: "/static/videos/uceed_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> IIT Bombay</p>
+                <p><strong>Institutes:</strong> IIT Bombay, Delhi, Guwahati, Hyderabad, Indore, Roorkee & IIITDM Jabalpur.</p>
+                <p><strong>Exam Pattern:</strong> Part A (spatial/visual/analytical aptitude) + Part B (sketching).</p>
+            `
+        },
+        "NID DAT": {
+            stream: "Design (B.Des / M.Des)",
+            title: "NID DAT Design Aptitude Guide",
+            videoUrl: "/static/videos/uceed_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> National Institute of Design (Ahmedabad & regional campuses)</p>
+                <p><strong>Stages:</strong> DAT Prelims (written/sketching) followed by DAT Mains (Studio Test).</p>
+            `
+        },
+        "IPMAT / JIPMAT": {
+            stream: "Management (5-Year Integrated MBA)",
+            title: "IPMAT & JIPMAT Integrated IIM Roadmap",
+            videoUrl: "/static/videos/ipmat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Institutes:</strong> IIM Indore, IIM Rohtak, IIM Ranchi, IIM Bodh Gaya, IIM Jammu & IIFT Kakinada.</p>
+                <p><strong>Eligibility:</strong> Class 12 passed in any stream. Sections: Quantitative Ability, Verbal Ability & Logical Reasoning.</p>
+            `
+        },
+        "CAT": {
+            stream: "Postgraduate Management (MBA / PGDM)",
+            title: "CAT & XAT B-School Admissions Guide",
+            videoUrl: "/static/videos/ipmat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Institutes:</strong> 21 IIMs, FMS Delhi, MDI, SPJIMR, IIT DoMS (CAT) and XLRI Jamshedpur (XAT).</p>
+                <p><strong>Exam Pattern:</strong> 2-hour CBT covering VARC, DILR & Quantitative Ability.</p>
+            `
+        },
+        "CA / CS / CMA Foundation": {
+            stream: "Commerce & Professional Accounting",
+            title: "CA, CS & CMA Foundation Guide",
+            videoUrl: "/static/videos/cuet_ug_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Bodies:</strong> ICAI (Chartered Accountant), ICSI (Company Secretary), ICMAI (Cost & Management Accountant).</p>
+                <p><strong>Eligibility:</strong> Any stream after Class 12; commonly pursued alongside a B.Com degree.</p>
+            `
+        },
+        "NCHM JEE": {
+            stream: "Hospitality & Hotel Management",
+            title: "NCHM JEE Hotel Management Guide",
+            videoUrl: "/static/videos/cuet_ug_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> NTA for 70+ Institutes of Hotel Management (IHM Pusa, Mumbai, Bengaluru, Kovalam).</p>
+                <p><strong>Exam Pattern:</strong> Numerical Ability, Reasoning, GK, English & Service Sector Aptitude.</p>
+            `
+        },
+        "NDA & NA": {
+            stream: "Defence (Army, Navy & Air Force)",
+            title: "NDA & NA Officer Entry Roadmap",
+            videoUrl: "/static/videos/nda_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> UPSC (twice a year)</p>
+                <p><strong>Eligibility:</strong> Unmarried male & female candidates (approx. 16.5–19.5 yrs). Army: any stream; Navy/Air Force: PCM.</p>
+                <p><strong>Stages:</strong> Written (900 marks: Maths + GAT) + 5-day SSB Interview (900 marks) + Medicals.</p>
+            `
+        },
+        "IMU CET": {
+            stream: "Maritime & Merchant Navy",
+            title: "IMU CET Marine Engineering & Nautical Guide",
+            videoUrl: "/static/videos/nda_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> Indian Maritime University (IMU)</p>
+                <p><strong>Programs:</strong> B.Tech Marine Engineering, B.Sc Nautical Science & BBA Logistics.</p>
+            `
+        },
+        "GATE": {
+            stream: "Postgraduate Engineering & PSUs",
+            title: "GATE M.Tech & PSU Recruitment Guide",
+            videoUrl: "/static/videos/gate_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> IISc Bengaluru & 7 IITs (30 subject papers; valid for 3 years).</p>
+                <p><strong>Opportunities:</strong> M.Tech/MS/PhD at IITs/NITs (CCMT/COAP) + PSU hiring (ONGC, IOCL, NTPC, POWERGRID, BHEL).</p>
+            `
+        },
+        "IIT JAM": {
+            stream: "Postgraduate Science (M.Sc)",
+            title: "IIT JAM Master's Admissions Guide",
+            videoUrl: "/static/videos/iiser_iat_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Institutes:</strong> IITs, IISc & NITs (via CCMN) for M.Sc and Joint M.Sc-PhD programs.</p>
+                <p><strong>Subjects:</strong> Physics, Chemistry, Mathematics, Statistics, Biotechnology, Economics & Geology.</p>
+            `
+        },
+        "CUET-PG": {
+            stream: "Postgraduate Central Universities",
+            title: "CUET-PG Master's Admissions Guide",
+            videoUrl: "/static/videos/cuet_ug_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Conducting Body:</strong> NTA</p>
+                <p><strong>Programs:</strong> MA, M.Sc, M.Com, MBA, MCA & 3-year LLB at DU, JNU, BHU, CUK & Central Universities.</p>
+            `
+        },
+        "UPSC CSE": {
+            stream: "Civil Services (IAS / IPS / IFS)",
+            title: "UPSC Civil Services Roadmap",
+            videoUrl: "/static/videos/cuet_ug_briefing.mp4",
+            summaryHtml: `
+                <p><strong>Eligibility:</strong> Bachelor's degree in any discipline (min age 21).</p>
+                <p><strong>Stages:</strong> Prelims (GS + CSAT), Mains (9 descriptive papers) & Personality Test (Interview).</p>
+            `
+        },
+        "SSC CHSL / CGL": {
+            stream: "Central Government Jobs",
+            title: "SSC CHSL (12th) & CGL (Graduate) Guide",
+            videoUrl: "/static/videos/cuet_ug_briefing.mp4",
+            summaryHtml: `
+                <p><strong>SSC CHSL:</strong> Central Govt posts open right after Class 12.</p>
+                <p><strong>SSC CGL:</strong> Group B & C central ministry posts after graduation.</p>
+            `
         }
     };
 
@@ -529,6 +828,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const collegePredictorScreen = document.getElementById("collegePredictorScreen");
     const rankingsScreen = document.getElementById("rankingsScreen");
     const coursesScreen = document.getElementById("coursesScreen");
+    const collegeCompareScreen = document.getElementById("collegeCompareScreen");
+    const collegeReviewsScreen = document.getElementById("collegeReviewsScreen");
     const adminPasscodeModal = document.getElementById("adminPasscodeModal");
     const tabTeamSignIn = document.getElementById("tabTeamSignIn");
     const tabOwnerSetup = document.getElementById("tabOwnerSetup");
@@ -1292,7 +1593,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 examVideoPlayer.pause();
             } catch (e) {}
         }
-        [loginScreen, landingScreen, rankPredictorScreen, collegePredictorScreen, rankingsScreen, coursesScreen, examDetailScreen, adminScreen, adminBroadcastScreen, vectorDbScreen, profileScreen].forEach(s => {
+        [loginScreen, landingScreen, rankPredictorScreen, collegePredictorScreen, rankingsScreen, coursesScreen, collegeCompareScreen, collegeReviewsScreen, examDetailScreen, adminScreen, adminBroadcastScreen, vectorDbScreen, profileScreen].forEach(s => {
             if (s) {
                 s.classList.add("hidden");
                 s.classList.remove("active");
@@ -2651,8 +2952,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // -------------------------------------------------------------
     const btnOpenCollegeCompare = document.getElementById("btnOpenCollegeCompare");
     const btnOpenCollegeReviews = document.getElementById("btnOpenCollegeReviews");
-    const collegeComparePanel = document.getElementById("collegeComparePanel");
-    const collegeReviewsPanel = document.getElementById("collegeReviewsPanel");
+    const backToLandingFromCompare = document.getElementById("backToLandingFromCompare");
+    const backToLandingFromReviews = document.getElementById("backToLandingFromReviews");
     const compareCollege1 = document.getElementById("compareCollege1");
     const compareCollege2 = document.getElementById("compareCollege2");
     const compareCollege3 = document.getElementById("compareCollege3");
@@ -2665,46 +2966,34 @@ document.addEventListener("DOMContentLoaded", () => {
     let unifiedCollegeCatalog = [];
     let reviewsSearchTimer = null;
 
-    function toggleCollegeHubPanel(panelName) {
-        const openCompare = panelName === "compare" && collegeComparePanel?.classList.contains("hidden");
-        const openReviews = panelName === "reviews" && collegeReviewsPanel?.classList.contains("hidden");
-
-        [collegeComparePanel, collegeReviewsPanel].forEach(p => { if (p) p.classList.add("hidden"); });
-        [btnOpenCollegeCompare, btnOpenCollegeReviews].forEach(b => {
-            if (b) {
-                b.classList.remove("active");
-                b.setAttribute("aria-expanded", "false");
-            }
-        });
-
-        if (openCompare && collegeComparePanel) {
-            collegeComparePanel.classList.remove("hidden");
-            btnOpenCollegeCompare?.classList.add("active");
-            btnOpenCollegeCompare?.setAttribute("aria-expanded", "true");
+    if (btnOpenCollegeCompare && collegeCompareScreen) {
+        btnOpenCollegeCompare.addEventListener("click", () => {
+            switchScreen(collegeCompareScreen);
+            window.scrollTo({ top: 0, behavior: "smooth" });
             ensureCollegeCatalogLoaded().then(() => {
                 if (collegeCompareOutput && !collegeCompareOutput.innerHTML.trim()) {
                     executeCollegeComparison();
                 }
             });
-            collegeComparePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        } else if (openReviews && collegeReviewsPanel) {
-            collegeReviewsPanel.classList.remove("hidden");
-            btnOpenCollegeReviews?.classList.add("active");
-            btnOpenCollegeReviews?.setAttribute("aria-expanded", "true");
+        });
+    }
+    if (btnOpenCollegeReviews && collegeReviewsScreen) {
+        btnOpenCollegeReviews.addEventListener("click", () => {
+            switchScreen(collegeReviewsScreen);
+            window.scrollTo({ top: 0, behavior: "smooth" });
             loadCollegeReviewsList();
-            collegeReviewsPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+        });
     }
-
-    if (btnOpenCollegeCompare) {
-        btnOpenCollegeCompare.addEventListener("click", () => toggleCollegeHubPanel("compare"));
+    if (backToLandingFromCompare) {
+        backToLandingFromCompare.addEventListener("click", () => {
+            switchScreen(landingScreen);
+        });
     }
-    if (btnOpenCollegeReviews) {
-        btnOpenCollegeReviews.addEventListener("click", () => toggleCollegeHubPanel("reviews"));
+    if (backToLandingFromReviews) {
+        backToLandingFromReviews.addEventListener("click", () => {
+            switchScreen(landingScreen);
+        });
     }
-    document.querySelectorAll("[data-close-hub]").forEach(btn => {
-        btn.addEventListener("click", () => toggleCollegeHubPanel("none"));
-    });
 
     async function ensureCollegeCatalogLoaded() {
         if (unifiedCollegeCatalog.length > 0) return unifiedCollegeCatalog;
@@ -4747,11 +5036,42 @@ document.addEventListener("DOMContentLoaded", () => {
     function detectExamFromQuery(queryText) {
         const q = (queryText || "").toLowerCase();
         if (q.includes("keam") || q.includes("കീം") || q.includes("cee kerala")) return "KEAM";
-        if (q.includes("jee") || q.includes("ജെഇഇ") || q.includes("जेईई") || q.includes("iit") || q.includes("nit")) return "JEE Main";
+        if (q.includes("cusat")) return "CUSAT CAT";
+        if (q.includes("jee advanced") || q.includes("iit admission")) return "JEE Advanced";
+        if (q.includes("bitsat") || q.includes("bits pilani")) return "BITSAT";
+        if (q.includes("viteee") || q.includes("vit vellore")) return "VITEEE";
+        if (q.includes("srmjeee")) return "SRMJEEE";
+        if (q.includes("mht cet") || q.includes("mhtcet")) return "MHT CET";
+        if (q.includes("comedk")) return "COMEDK UGET";
+        if (q.includes("kcet")) return "KCET";
+        if (q.includes("ts eamcet") || q.includes("tg eapcet")) return "TS EAMCET";
+        if (q.includes("ap eamcet") || q.includes("ap eapcet")) return "AP EAMCET";
+        if (q.includes("wbjee")) return "WBJEE";
+        if (q.includes("jee") || q.includes("ജെഇഇ") || q.includes("जेईई") || q.includes("nit")) return "JEE Main";
+        if (q.includes("neet pg") || q.includes("ini-cet") || q.includes("inicet")) return "NEET PG";
+        if (q.includes("aiims") && q.includes("nursing")) return "AIIMS B.Sc Nursing";
         if (q.includes("neet") || q.includes("നീറ്റ്") || q.includes("नीट") || q.includes("mbbs")) return "NEET-UG";
+        if (q.includes("iiser") || q.includes("iat")) return "IISER IAT";
+        if (q.includes("nest") || q.includes("niser")) return "NEST";
+        if (q.includes("isi ") || q.includes("b.stat") || q.includes("b.math")) return "ISI Admission Test";
+        if (q.includes("cuet pg") || q.includes("cuet-pg")) return "CUET-PG";
         if (q.includes("cuet") || q.includes("ക്യൂറ്റ്") || q.includes("സിയുഇടി") || q.includes("delhi university") || q.includes("central universit")) return "CUET-UG";
+        if (q.includes("ailet") || q.includes("nlu delhi")) return "AILET";
+        if (q.includes("slat") || q.includes("mh cet law")) return "MH CET Law / SLAT";
         if (q.includes("clat") || q.includes("nlu") || q.includes("law")) return "CLAT";
-        if (q.includes("nata") || q.includes("nift") || q.includes("architecture") || q.includes("design")) return "NATA / NIFT";
+        if (q.includes("uceed")) return "UCEED";
+        if (q.includes("nid dat") || q.includes("nid ")) return "NID DAT";
+        if (q.includes("nata") || q.includes("nift") || q.includes("architecture")) return "NATA / NIFT";
+        if (q.includes("ipmat") || q.includes("jipmat")) return "IPMAT / JIPMAT";
+        if (q.includes("cat ") || q.includes("xat ") || q.includes("mba")) return "CAT";
+        if (q.includes("ca foundation") || q.includes("cseet") || q.includes("cma foundation")) return "CA / CS / CMA Foundation";
+        if (q.includes("nchm")) return "NCHM JEE";
+        if (q.includes("nda") || q.includes("ssb")) return "NDA & NA";
+        if (q.includes("imu cet") || q.includes("merchant navy")) return "IMU CET";
+        if (q.includes("iit jam")) return "IIT JAM";
+        if (q.includes("gate") || q.includes("psu")) return "GATE";
+        if (q.includes("upsc") || q.includes("ias") || q.includes("ips")) return "UPSC CSE";
+        if (q.includes("ssc chsl") || q.includes("ssc cgl")) return "SSC CHSL / CGL";
         return null;
     }
 

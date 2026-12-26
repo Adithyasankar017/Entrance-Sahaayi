@@ -1,0 +1,19 @@
+SECTION 1: LAW ENTRANCE EXAMS (5-YEAR INTEGRATED & 3-YEAR LLB)
+- CLAT (Common Law Admission Test): Conducted by the Consortium of National Law Universities (24 NLUs across India including NLSIU Bengaluru, NALSAR Hyderabad, WBNUJS Kolkata, NLU Jodhpur, and NUALS Kochi).
+  * Eligibility: Class 12 any stream with min 45% marks (40% for SC/ST). No upper age limit.
+  * Pattern: 120 passage-based MCQs in 2 hours (English, Current Affairs & GK, Legal Reasoning, Logical Reasoning, Quantitative Techniques). +1 / -0.25 marking.
+- AILET (All India Law Entrance Test): Conducted separately by National Law University (NLU) Delhi for BA LLB (Hons) & LLM. (NLU Delhi does NOT accept CLAT scores.)
+- SLAT (Symbiosis Law Admission Test): For Symbiosis Law Schools (Pune, Noida, Hyderabad, Nagpur). Includes written test + Personal Interaction (PI).
+- MH CET Law (Maharashtra): Conducted for 5-year integrated and 3-year LLB admissions including GLC Mumbai and ILS Pune. No negative marking.
+- Other Law Entrances: KLEE (Kerala Law Entrance Exam by CEE Kerala), AP/TS LAWCET, DU LLB / BHU LLB (via CUET-PG for 3-year LLB), NLAT / LNAT-UK (select private universities).
+
+SECTION 2: ARCHITECTURE ENTRANCE EXAMS (B.ARCH & B.PLAN)
+- NATA (National Aptitude Test in Architecture): Conducted by the Council of Architecture (CoA) for B.Arch admissions nationwide (except IITs/NITs/SPAs which use AAT/JEE Main Paper 2). Tests Drawing & Composition plus Aptitude (visual perception, logical reasoning, architectural awareness).
+- JEE Main Paper 2A (B.Arch) & Paper 2B (B.Planning): Conducted by NTA for NITs, IIITs, CFTIs, and School of Planning and Architecture (SPA Delhi/Bhopal/Vijayawada).
+- AAT (Architecture Aptitude Test): Required specifically for B.Arch programs at IIT Roorkee, IIT Kharagpur, and IIT BHU (only after qualifying JEE Advanced).
+
+SECTION 3: DESIGN & FASHION ENTRANCE EXAMS (B.DES / B.FTECH / M.DES)
+- UCEED (Undergraduate Common Entrance Examination for Design): Conducted by IIT Bombay for B.Des admissions at IIT Bombay, IIT Delhi, IIT Guwahati, IIT Hyderabad, IIT Indore, IIT Roorkee, and IIITDM Jabalpur. Tests visual/spatial ability, analytical reasoning, and sketching.
+- NID DAT (National Institute of Design — Design Aptitude Test): Two-stage exam (Prelims + Mains Studio Test) for B.Des & M.Des at NID Ahmedabad and regional NID campuses.
+- NIFT Entrance Exam: Conducted by NTA for B.Des (Fashion, Accessory, Textile, Communication Design) and B.FTech (Apparel Production) across 18 NIFT campuses. Includes CAT (Creative Ability Test), GAT (General Ability Test), and Situation Test.
+- CEED: Postgraduate design entrance conducted by IIT Bombay for M.Des at IITs and IISc.

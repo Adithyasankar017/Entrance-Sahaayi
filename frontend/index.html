@@ -11,7 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v37">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v39">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -345,12 +345,64 @@
                         <div class="select-action-row">
                             <select id="examDropdown">
                                 <option value="" disabled selected>-- Select an Entrance Exam --</option>
-                                <option value="JEE Main">JEE Main / Advanced (Engineering & Tech)</option>
-                                <option value="NEET-UG">NEET-UG (Medical & Healthcare)</option>
-                                <option value="CUET-UG">CUET-UG (Central Universities - DU, BHU, JNU)</option>
-                                <option value="KEAM">KEAM (State Engineering & Pharmacy - Kerala)</option>
-                                <option value="CLAT">CLAT (Integrated Law Programs)</option>
-                                <option value="NATA / NIFT">NATA / NIFT (Architecture & Design)</option>
+                                <optgroup label="Engineering & Technology (National & Private)">
+                                    <option value="JEE Main">JEE Main (NITs, IIITs & CFTIs)</option>
+                                    <option value="JEE Advanced">JEE Advanced (IIT Admissions)</option>
+                                    <option value="BITSAT">BITSAT (BITS Pilani, Goa & Hyderabad)</option>
+                                    <option value="VITEEE">VITEEE (VIT Campuses)</option>
+                                    <option value="SRMJEEE">SRMJEEE (SRMIST Campuses)</option>
+                                    <option value="MET">MET (Manipal Institute of Technology)</option>
+                                </optgroup>
+                                <optgroup label="State Engineering & Pharmacy">
+                                    <option value="KEAM">KEAM (Kerala Engineering & Pharmacy)</option>
+                                    <option value="CUSAT CAT">CUSAT CAT (Cochin University, Kerala)</option>
+                                    <option value="MHT CET">MHT CET (Maharashtra — COEP, VJTI)</option>
+                                    <option value="KCET">KCET (Karnataka Govt & Aided)</option>
+                                    <option value="COMEDK UGET">COMEDK UGET (Karnataka Private Colleges)</option>
+                                    <option value="TS EAMCET">TS EAMCET / TG EAPCET (Telangana)</option>
+                                    <option value="AP EAMCET">AP EAMCET / AP EAPCET (Andhra Pradesh)</option>
+                                    <option value="WBJEE">WBJEE (West Bengal — Jadavpur Univ)</option>
+                                </optgroup>
+                                <optgroup label="Medical, Dental, Nursing & Allied Health">
+                                    <option value="NEET-UG">NEET-UG (MBBS, BDS, AYUSH & Veterinary)</option>
+                                    <option value="AIIMS B.Sc Nursing">AIIMS B.Sc Nursing & Paramedical</option>
+                                    <option value="NEET PG">NEET PG / INI-CET (MD, MS & DNB)</option>
+                                </optgroup>
+                                <optgroup label="Central Universities & Pure Sciences">
+                                    <option value="CUET-UG">CUET-UG (Central Universities — DU, BHU, JNU)</option>
+                                    <option value="IISER IAT">IISER Aptitude Test / IAT (BS-MS Research)</option>
+                                    <option value="NEST">NEST (NISER & CEBS Integrated M.Sc)</option>
+                                    <option value="ISI Admission Test">ISI Admission Test (B.Stat & B.Math)</option>
+                                </optgroup>
+                                <optgroup label="Law (Integrated & 3-Year LLB)">
+                                    <option value="CLAT">CLAT (24 National Law Universities)</option>
+                                    <option value="AILET">AILET (NLU Delhi)</option>
+                                    <option value="MH CET Law / SLAT">MH CET Law / SLAT (State & Private Law)</option>
+                                </optgroup>
+                                <optgroup label="Architecture & Design">
+                                    <option value="NATA / NIFT">NATA / NIFT (B.Arch & Fashion Design)</option>
+                                    <option value="UCEED">UCEED (IIT B.Des Programs)</option>
+                                    <option value="NID DAT">NID DAT (National Institute of Design)</option>
+                                </optgroup>
+                                <optgroup label="Management, Commerce & Hospitality">
+                                    <option value="IPMAT / JIPMAT">IPMAT / JIPMAT (IIM 5-Yr Integrated MBA)</option>
+                                    <option value="CAT">CAT / XAT (IIMs & Top B-Schools MBA)</option>
+                                    <option value="CA / CS / CMA Foundation">CA / CS / CMA Foundation (Commerce)</option>
+                                    <option value="NCHM JEE">NCHM JEE (Hotel Management — IHMs)</option>
+                                </optgroup>
+                                <optgroup label="Defence & Maritime">
+                                    <option value="NDA & NA">NDA & NA (Army, Navy & Air Force)</option>
+                                    <option value="IMU CET">IMU CET (Marine Engg & Nautical Science)</option>
+                                </optgroup>
+                                <optgroup label="Postgraduate & Research">
+                                    <option value="GATE">GATE (M.Tech at IITs/NITs & PSUs)</option>
+                                    <option value="IIT JAM">IIT JAM (M.Sc at IITs / IISc / NITs)</option>
+                                    <option value="CUET-PG">CUET-PG (Master's at Central Universities)</option>
+                                </optgroup>
+                                <optgroup label="Civil Services & Government Jobs">
+                                    <option value="UPSC CSE">UPSC CSE (IAS, IPS, IFS)</option>
+                                    <option value="SSC CHSL / CGL">SSC CHSL / CGL (Central Govt Jobs)</option>
+                                </optgroup>
                             </select>
                             <button id="goToExamBtn" class="btn-pathway btn-accent" disabled>
                                 <span>Proceed to Video Briefing</span> <i class="fa-solid fa-arrow-right"></i>
@@ -597,7 +649,7 @@
                     <!-- QUICK FEATURE CARD BUTTONS: COLLEGE COMPARE & COLLEGE REVIEWS (BELOW EXAM NEWS) -->
                     <section class="college-hub-launcher sidebar-college-hub" aria-label="College Compare and Reviews">
                         <div class="college-hub-cards-row">
-                            <button type="button" id="btnOpenCollegeCompare" class="college-hub-card-btn" aria-expanded="false">
+                            <button type="button" id="btnOpenCollegeCompare" class="college-hub-card-btn">
                                 <span class="college-hub-icon compare-accent">
                                     <i class="fa-solid fa-scale-balanced"></i>
                                 </span>
@@ -605,7 +657,7 @@
                                 <span class="college-hub-sub">Compare fees, cutoffs &amp; NIRF side by side</span>
                             </button>
 
-                            <button type="button" id="btnOpenCollegeReviews" class="college-hub-card-btn" aria-expanded="false">
+                            <button type="button" id="btnOpenCollegeReviews" class="college-hub-card-btn">
                                 <span class="college-hub-icon reviews-accent">
                                     <i class="fa-solid fa-building-columns"></i>
                                     <i class="fa-solid fa-thumbs-up hub-sub-icon"></i>
@@ -621,67 +673,6 @@
                                 <span class="college-hub-label">List of Courses</span>
                                 <span class="college-hub-sub">Browse UG &amp; PG courses by interest, exams &amp; career scope</span>
                             </button>
-                        </div>
-
-                        <!-- Interactive Panel: College Compare -->
-                        <div id="collegeComparePanel" class="college-hub-panel hidden">
-                            <div class="college-hub-panel-header">
-                                <div>
-                                    <h3><i class="fa-solid fa-scale-balanced"></i> College Compare</h3>
-                                    <p>Select 2 or 3 colleges to compare exams, fees, indicative closing ranks, branches, and NIRF 2025 rank side by side.</p>
-                                </div>
-                                <button type="button" class="hub-close-btn" data-close-hub="compare" title="Close Compare Panel"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            <div class="compare-selectors-grid">
-                                <div class="form-group">
-                                    <label for="compareCollege1">College 1:</label>
-                                    <select id="compareCollege1"></select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="compareCollege2">College 2:</label>
-                                    <select id="compareCollege2"></select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="compareCollege3">College 3 (Optional):</label>
-                                    <select id="compareCollege3"></select>
-                                </div>
-                                <div class="form-group predictor-submit-group">
-                                    <button type="button" id="runCompareCollegesBtn" class="btn-primary-lg predictor-submit-btn">
-                                        <i class="fa-solid fa-scale-balanced"></i> Compare Now
-                                    </button>
-                                </div>
-                            </div>
-                            <div id="collegeCompareOutput" class="compare-output-wrap"></div>
-                        </div>
-
-                        <!-- Interactive Panel: College Reviews -->
-                        <div id="collegeReviewsPanel" class="college-hub-panel hidden">
-                            <div class="college-hub-panel-header">
-                                <div>
-                                    <h3><i class="fa-solid fa-building-columns"></i> College Reviews</h3>
-                                    <p>Search any college in our database to view its overview and jump directly to live student reviews, placement feedback, and forum discussions online.</p>
-                                </div>
-                                <button type="button" class="hub-close-btn" data-close-hub="reviews" title="Close Reviews Panel"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            <div class="reviews-search-bar-row">
-                                <div class="rankings-search-box reviews-search-input-wrap">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                    <input type="text" id="collegeReviewsSearchInput" placeholder="Search college name, city, state or exam (e.g. CET, NIT, AIIMS, DU)...">
-                                </div>
-                                <select id="collegeReviewsExamFilter" class="reviews-exam-filter">
-                                    <option value="All">All Exams</option>
-                                    <option value="KEAM">KEAM</option>
-                                    <option value="JEE Main">JEE Main</option>
-                                    <option value="NEET-UG">NEET-UG</option>
-                                    <option value="GATE">GATE</option>
-                                    <option value="CLAT">CLAT</option>
-                                    <option value="CAT">MBA / CAT</option>
-                                    <option value="CUET">CUET / Universities</option>
-                                </select>
-                            </div>
-                            <div id="collegeReviewsOutput" class="reviews-cards-grid">
-                                <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading colleges...</div>
-                            </div>
                         </div>
                     </section>
                 </aside>
@@ -1030,6 +1021,75 @@
             </div>
         </div>
 
+        <!-- SCREEN 2C: DEDICATED COLLEGE COMPARE PAGE -->
+        <div id="collegeCompareScreen" class="screen-view hidden">
+            <div class="screen-header tool-page-header">
+                <button type="button" class="back-btn" id="backToLandingFromCompare"><i class="fa-solid fa-arrow-left"></i> Back to Welcome Page</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>College Compare</h2>
+                    <p>Select 2 or 3 colleges to compare exams, fees, indicative closing ranks, branches, and NIRF 2025 rank side by side.</p>
+                </div>
+                <div class="courses-header-spacer"></div>
+            </div>
+
+            <div class="college-hub-panel" style="margin-top:0;">
+                <div class="compare-selectors-grid">
+                    <div class="form-group">
+                        <label for="compareCollege1">College 1:</label>
+                        <select id="compareCollege1"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="compareCollege2">College 2:</label>
+                        <select id="compareCollege2"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="compareCollege3">College 3 (Optional):</label>
+                        <select id="compareCollege3"></select>
+                    </div>
+                    <div class="form-group predictor-submit-group">
+                        <button type="button" id="runCompareCollegesBtn" class="btn-primary-lg predictor-submit-btn">
+                            <i class="fa-solid fa-scale-balanced"></i> Compare Now
+                        </button>
+                    </div>
+                </div>
+                <div id="collegeCompareOutput" class="compare-output-wrap"></div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2D: DEDICATED COLLEGE REVIEWS PAGE -->
+        <div id="collegeReviewsScreen" class="screen-view hidden">
+            <div class="screen-header tool-page-header">
+                <button type="button" class="back-btn" id="backToLandingFromReviews"><i class="fa-solid fa-arrow-left"></i> Back to Welcome Page</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>College Reviews</h2>
+                    <p>Search any college in our database to view its overview and jump directly to live student reviews, placement feedback, and forum discussions online.</p>
+                </div>
+                <div class="courses-header-spacer"></div>
+            </div>
+
+            <div class="college-hub-panel" style="margin-top:0;">
+                <div class="reviews-search-bar-row">
+                    <div class="rankings-search-box reviews-search-input-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="collegeReviewsSearchInput" placeholder="Search college name, city, state or exam (e.g. CET, NIT, AIIMS, DU)...">
+                    </div>
+                    <select id="collegeReviewsExamFilter" class="reviews-exam-filter">
+                        <option value="All">All Exams</option>
+                        <option value="KEAM">KEAM</option>
+                        <option value="JEE Main">JEE Main</option>
+                        <option value="NEET-UG">NEET-UG</option>
+                        <option value="GATE">GATE</option>
+                        <option value="CLAT">CLAT</option>
+                        <option value="CAT">MBA / CAT</option>
+                        <option value="CUET">CUET / Universities</option>
+                    </select>
+                </div>
+                <div id="collegeReviewsOutput" class="reviews-cards-grid">
+                    <div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Loading colleges...</div>
+                </div>
+            </div>
+        </div>
+
         <!-- SCREEN 3: EXAM DETAIL & VIDEO EXPLAINER PAGE (WITH BOTTOM AI CHATBOT) -->
         <div id="examDetailScreen" class="screen-view hidden">
             <div class="screen-header">
@@ -1292,9 +1352,24 @@
                     <div class="form-row">
                         <select id="newsExam" required>
                             <option value="KEAM">KEAM (Kerala)</option>
+                            <option value="CUSAT CAT">CUSAT CAT (Kerala)</option>
                             <option value="JEE Main">JEE Main (Engineering)</option>
+                            <option value="JEE Advanced">JEE Advanced (IITs)</option>
+                            <option value="BITSAT">BITSAT (BITS)</option>
+                            <option value="MHT CET">MHT CET (Maharashtra)</option>
+                            <option value="KCET">KCET / COMEDK (Karnataka)</option>
+                            <option value="TS EAMCET">TS / AP EAMCET</option>
+                            <option value="WBJEE">WBJEE (West Bengal)</option>
                             <option value="NEET-UG">NEET-UG (Medical)</option>
+                            <option value="NEET PG">NEET PG / INI-CET</option>
                             <option value="CUET-UG">CUET-UG (Central Univs)</option>
+                            <option value="IISER IAT">IISER IAT / NEST</option>
+                            <option value="CLAT">CLAT / AILET (Law)</option>
+                            <option value="UCEED">UCEED / NID / NIFT (Design)</option>
+                            <option value="IPMAT">IPMAT / CAT (Management)</option>
+                            <option value="NDA & NA">NDA & NA (Defence)</option>
+                            <option value="GATE">GATE (M.Tech / PSUs)</option>
+                            <option value="UPSC CSE">UPSC CSE / SSC</option>
                             <option value="All">All Exams</option>
                         </select>
                         <select id="newsCategory" required>
@@ -1743,6 +1818,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v37"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v39"></script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+SECTION 1: POSTGRADUATE ENGINEERING & SCIENCE EXAMS
+- GATE (Graduate Aptitude Test in Engineering): Jointly conducted by IISc Bengaluru and 7 IITs across 30 subject papers (CS, DA, EC, EE, ME, CE, CH, BT, XE, XL, etc.). Used for M.Tech/MS/PhD admissions at IITs, IISc, NITs (CCMT/COAP), and PSU recruitment (ONGC, IOCL, NTPC, POWERGRID, BHEL, GAIL, HPCL). Valid for 3 years.
+- IIT JAM (Joint Admission Test for Masters): Conducted rotationally by IITs for M.Sc and Joint M.Sc-PhD admissions at IITs, IISc, and NITs (via CCMN) in Physics, Chemistry, Mathematics, Mathematical Statistics, Biotechnology, Economics, and Geology.
+- CUET-PG: Single-window NTA exam for Master's programs (MA, M.Sc, M.Com, MBA, MCA, LLB) across Central Universities including DU, JNU, BHU, University of Hyderabad, Central University of Kerala, and Jamia Millia Islamia.
+
+SECTION 2: CIVIL SERVICES & CENTRAL GOVERNMENT EXAMS
+- UPSC CSE (Civil Services Examination): Conducted by UPSC for IAS, IPS, IFS, IRS, and Group A/B Central Services. Eligibility: Bachelor's degree in any discipline (min age 21). Three stages: Prelims (GS + CSAT), Mains (9 descriptive papers), and Personality Test (Interview).
+- SSC CHSL (Combined Higher Secondary Level): Central Govt clerical/data entry jobs available right after Class 12 (Tier 1 & Tier 2 CBT).
+- SSC CGL (Combined Graduate Level): Group B & C central ministry posts after graduation.
+- Railways (RRB NTPC, ALP, JE): Major central recruitment exams for both 12th pass and graduate/diploma/engineering candidates.
+
+SECTION 3: BANKING, DEFENCE (GRADUATE) & TEACHING EXAMS
+- Banking Exams: IBPS PO / Clerk, SBI PO / Clerk, RBI Grade B, NABARD Grade A (open to graduates from any stream).
+- CDS (Combined Defence Services) & AFCAT (Air Force Common Admission Test): Officer-level entries after graduation for Army, Navy, and Air Force.
+- UGC NET: Conducted by NTA twice yearly for Assistant Professor eligibility, Junior Research Fellowship (JRF), and PhD admissions.
+- CTET & State TET (e.g., KTET in Kerala): Mandatory eligibility tests for school teaching roles (Classes 1–8) alongside D.El.Ed / B.Ed qualifications.

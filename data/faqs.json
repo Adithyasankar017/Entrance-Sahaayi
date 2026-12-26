@@ -40,5 +40,89 @@
     "answer": "For Engineering (PCM): Focuses on problem-solving, mathematics, coding, electronics, and design. Duration is usually 4 years. For Medical (PCB): Requires high memory retention, biological sciences, patience, and long-term commitment (5.5 years for MBBS + residency). If the child loves math and analytical building, Engineering is suitable; if interested in human biology and healthcare, Medical/Allied Health is ideal.",
     "category": "Counseling",
     "target": "Parent"
+  },
+  {
+    "id": "faq_7",
+    "question": "How do I qualify for JEE Advanced to join an IIT?",
+    "answer": "To appear for JEE Advanced (for B.Tech/BS/B.Arch admissions at the 23 IITs), candidates must rank among the top 2,50,000 qualifiers across categories in JEE Main Paper 1. You get a maximum of 2 attempts in 2 consecutive years.",
+    "category": "Engineering",
+    "target": "Both"
+  },
+  {
+    "id": "faq_8",
+    "question": "What is BITSAT and does BITS Pilani have reservations?",
+    "answer": "BITSAT is the online entrance exam for BITS Pilani, Goa, and Hyderabad campuses. It requires at least 75% aggregate in Class 12 PCM/PCB (min 60% per subject) and includes Physics, Chemistry, Maths/Biology, English Proficiency, and Logical Reasoning. BITS has no reservation quota — admission is strictly merit-based.",
+    "category": "Engineering",
+    "target": "Both"
+  },
+  {
+    "id": "faq_9",
+    "question": "What is NDA & NA exam and who can apply after Class 12?",
+    "answer": "UPSC conducts the NDA & NA exam twice a year for unmarried male and female candidates (approx. 16.5–19.5 years) to join the Army, Navy, and Air Force as commissioned officers. Army wing accepts Class 12 from any stream; Navy and Air Force require Class 12 with Physics, Chemistry, and Mathematics. Selection involves a 900-mark written test plus a 5-day SSB interview.",
+    "category": "Defence",
+    "target": "Both"
+  },
+  {
+    "id": "faq_10",
+    "question": "What is IISER Aptitude Test (IAT) and NEST?",
+    "answer": "IAT is for 5-year BS-MS dual degree admissions at the 7 IISERs as well as BS programs at IISc Bengaluru and IIT Madras. NEST is for 5-year Integrated M.Sc at NISER Bhubaneswar and UM-DAE CEBS Mumbai. Both are top national exams for students interested in pure sciences and research.",
+    "category": "Science & Research",
+    "target": "Both"
+  },
+  {
+    "id": "faq_11",
+    "question": "What is IPMAT and how can I join an IIM right after Class 12?",
+    "answer": "IPMAT (conducted by IIM Indore and IIM Rohtak) and JIPMAT (conducted by NTA for IIM Bodh Gaya and IIM Jammu) let Class 12 students from any stream join a 5-year Integrated Programme in Management (BBA + MBA) directly after school.",
+    "category": "Management",
+    "target": "Both"
+  },
+  {
+    "id": "faq_12",
+    "question": "What is the difference between CLAT and AILET for Law admissions?",
+    "answer": "CLAT is the common entrance exam for 24 National Law Universities (NLUs) across India, including NLSIU Bengaluru, NALSAR Hyderabad, and NUALS Kochi. AILET is conducted separately by NLU Delhi, which does not accept CLAT scores.",
+    "category": "Law",
+    "target": "Both"
+  },
+  {
+    "id": "faq_13",
+    "question": "What are UCEED and NID DAT for Design careers?",
+    "answer": "UCEED (by IIT Bombay) is for B.Des admissions at IIT Bombay, Delhi, Guwahati, Hyderabad, Indore, Roorkee, and IIITDM Jabalpur. NID DAT (Prelims + Mains Studio Test) is for B.Des at the National Institute of Design campuses. For fashion design and apparel technology, students take the NIFT entrance exam.",
+    "category": "Design",
+    "target": "Both"
+  },
+  {
+    "id": "faq_14",
+    "question": "What is GATE and what are its benefits?",
+    "answer": "GATE (Graduate Aptitude Test in Engineering) is used for M.Tech/MS/PhD admissions at IITs, IISc, and NITs (with monthly AICTE stipend eligibility where applicable) and for officer/engineer recruitment at major PSUs such as ONGC, IOCL, NTPC, POWERGRID, BHEL, and GAIL. GATE scores are valid for 3 years.",
+    "category": "Postgraduate",
+    "target": "Both"
+  },
+  {
+    "id": "faq_15",
+    "question": "What professional Commerce exams can I take right after Class 12?",
+    "answer": "After Class 12 in any stream (especially Commerce), students can enter Chartered Accountancy via CA Foundation (ICAI), Company Secretary via CSEET (ICSI), or Cost & Management Accounting via CMA Foundation (ICMAI), often alongside a B.Com degree.",
+    "category": "Commerce",
+    "target": "Both"
+  },
+  {
+    "id": "faq_16",
+    "question": "Which top state engineering exams are open to students in India?",
+    "answer": "Major state and regional engineering exams include KEAM (Kerala), CUSAT CAT (Kerala), MHT CET (Maharashtra — COEP, VJTI), KCET and COMEDK UGET (Karnataka — RVCE, BMSCE, MSRIT), TS EAMCET / TG EAPCET (Telangana), AP EAMCET / AP EAPCET (Andhra Pradesh), and WBJEE (West Bengal — Jadavpur University).",
+    "category": "State Entrance",
+    "target": "Both"
+  },
+  {
+    "id": "faq_17",
+    "question": "What is CUSAT CAT in Kerala?",
+    "answer": "CUSAT CAT is the entrance exam conducted by Cochin University of Science and Technology (Kochi, Kerala) for B.Tech (School of Engineering & CUCEK), Integrated M.Sc, and Marine Engineering programs. It is open to both Kerala and All India candidates.",
+    "category": "State Entrance",
+    "target": "Both"
+  },
+  {
+    "id": "faq_18",
+    "question": "What is CAT exam for MBA?",
+    "answer": "CAT (Common Admission Test) is conducted rotationally by the IIMs for MBA/PGDM admissions to 21 IIMs and top B-schools like FMS Delhi, MDI Gurgaon, SPJIMR, and IIT Management schools. It is a 2-hour CBT with VARC, DILR, and Quantitative Ability sections.",
+    "category": "Management",
+    "target": "Both"
   }
 ]
