@@ -1,0 +1,2028 @@
+/* ==========================================================================
+   Entrance Sahaayi — Calm Academic Design System (Light & Dark Themes)
+   1. Warm off-white background (#FAF9F6), Deep Navy (#1E3A8A),
+      Teal (#0D9488) & Amber (#D97706) accents
+   2. Sparing semantic colors: Green (#16A34A) & Soft Red (#DC2626)
+   3. Distraction-free reading zones inside chats, courses & summaries
+   4. Night-study Dark Mode (#0F172A slate + #E2E8F0 soft off-white text)
+   ========================================================================== */
+
+:root,
+html[data-theme="light"] {
+    /* Core Palette — Light (Default) */
+    --bg-page: #FAF9F6;
+    --bg-dark: #FAF9F6;
+    --bg-surface: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F3F2EC;
+    --bg-hover: #EAE8DF;
+    --bg-card-border: #E2DFD5;
+    --border-strong: #CBD5E1;
+
+    /* Brand & Accents */
+    --primary: #1E3A8A;
+    --primary-hover: #172554;
+    --primary-soft: rgba(30, 58, 138, 0.08);
+    --primary-text: #1E3A8A;
+    --accent-blue: #1E3A8A;
+    --accent-teal: #0D9488;
+    --accent-teal-hover: #0F766E;
+    --accent-teal-soft: rgba(13, 148, 136, 0.10);
+    --accent-teal-text: #0F766E;
+    --accent-amber: #D97706;
+    --accent-amber-soft: rgba(217, 119, 6, 0.10);
+    --accent-amber-text: #B45309;
+    --accent-cyan: #0D9488;
+
+    /* Sparing Semantic Status Colors */
+    --status-success: #16A34A;
+    --status-success-soft: rgba(22, 163, 74, 0.10);
+    --status-success-text: #15803D;
+    --status-error: #DC2626;
+    --status-error-soft: rgba(220, 38, 38, 0.09);
+    --status-error-text: #B91C1C;
+
+    /* Typography */
+    --text-primary: #0F172A;
+    --text-body: #1E293B;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+
+    /* Chat Bubbles */
+    --user-msg-bg: #1E3A8A;
+    --bot-msg-bg: #FFFFFF;
+
+    /* Elevation */
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+    --shadow-glow: 0 6px 20px rgba(15, 23, 42, 0.07);
+
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    /* Core Palette — Dark Slate Night Mode */
+    --bg-page: #0F172A;
+    --bg-dark: #0F172A;
+    --bg-surface: #1E293B;
+    --bg-card: #1E293B;
+    --bg-subtle: #162033;
+    --bg-hover: #283548;
+    --bg-card-border: #334155;
+    --border-strong: #475569;
+
+    /* Brand & Accents (legible on slate) */
+    --primary: #1E3A8A;
+    --primary-hover: #2563EB;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --primary-text: #93C5FD;
+    --accent-blue: #2563EB;
+    --accent-teal: #0D9488;
+    --accent-teal-hover: #14B8A6;
+    --accent-teal-soft: rgba(13, 148, 136, 0.18);
+    --accent-teal-text: #2DD4BF;
+    --accent-amber: #D97706;
+    --accent-amber-soft: rgba(217, 119, 6, 0.18);
+    --accent-amber-text: #FBBF24;
+    --accent-cyan: #2DD4BF;
+
+    /* Sparing Semantic Status Colors */
+    --status-success: #16A34A;
+    --status-success-soft: rgba(22, 163, 74, 0.18);
+    --status-success-text: #4ADE80;
+    --status-error: #DC2626;
+    --status-error-soft: rgba(220, 38, 38, 0.18);
+    --status-error-text: #F87171;
+
+    /* Typography */
+    --text-primary: #E2E8F0;
+    --text-body: #E2E8F0;
+    --text-secondary: #94A3B8;
+    --text-muted: #94A3B8;
+
+    /* Chat Bubbles */
+    --user-msg-bg: #1E3A8A;
+    --bot-msg-bg: #162033;
+
+    /* Elevation */
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.36);
+    --shadow-glow: 0 10px 28px rgba(0, 0, 0, 0.36);
+
+    color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   Global Canvas & Smooth Transitions (Calm, Zero Harsh Glows)
+   -------------------------------------------------------------------------- */
+html,
+body {
+    background-color: var(--bg-page) !important;
+    background-image: none !important;
+    color: var(--text-body) !important;
+    transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--bg-card-border);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.theme-toggle-btn:hover,
+.theme-toggle-btn:focus-visible {
+    background: var(--bg-subtle);
+    border-color: var(--primary);
+    color: var(--primary-text);
+    outline: none;
+}
+
+.theme-toggle-btn i {
+    color: var(--accent-amber);
+    font-size: 0.9rem;
+}
+
+html[data-theme="dark"] .theme-toggle-btn i {
+    color: #FBBF24;
+}
+
+.login-top-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.login-top-controls .login-language-selector {
+    margin: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Surfaces, Cards & Reading Zones (Distraction-Free!)
+   -------------------------------------------------------------------------- */
+.login-box,
+.navbar,
+.hero-welcome,
+.pathway-section,
+.guidance-card,
+.sidebar-query-panel,
+.sidebar-news-panel,
+.college-hub-panel,
+.courses-filters-card,
+.course-card,
+.video-container-card,
+.brochure-summary-card,
+.chat-section-wrapper,
+.kb-card,
+.predictor-results-card,
+.predictor-pref-card,
+.rankpred-card,
+.rankings-card,
+.rankings-list-card,
+.profile-overview-card,
+.profile-section-card,
+.profile-guest-card,
+.vdb-kpi-card,
+.vdb-manager-card,
+.modal-content,
+.sree-overlay-card,
+.mic-permission-toast,
+.history-sidebar,
+.screen-header {
+    background: var(--bg-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--bg-card-border) !important;
+    box-shadow: var(--shadow-sm) !important;
+    color: var(--text-body);
+    backdrop-filter: none !important;
+}
+
+/* Subtle top accent rule instead of heavy card gradients */
+.card-gradient-primary {
+    border-top: 3px solid var(--primary) !important;
+}
+
+.card-gradient-secondary {
+    border-top: 3px solid var(--accent-teal) !important;
+}
+
+.card-gradient-ai,
+.sidebar-query-panel {
+    border-top: 3px solid var(--accent-teal) !important;
+}
+
+.card-gradient-rankpred,
+.card-gradient-predictor,
+.card-gradient-rankings {
+    border-top: 3px solid var(--primary) !important;
+}
+
+/* Strip loud glow/bright banners inside actual reading & chat zones */
+#examDetailScreen .exam-content-layout,
+#examDetailScreen .brochure-summary-card,
+#examDetailScreen .video-container-card,
+#examDetailScreen .chat-section-wrapper,
+#examDetailScreen .chat-history,
+#coursesScreen .courses-cards-stack,
+#coursesScreen .course-card,
+#collegeReviewsScreen .reviews-cards-grid,
+#collegeCompareScreen .compare-output-wrap,
+#profileScreen .profile-docs-list,
+.sree-overlay-transcript {
+    box-shadow: none !important;
+}
+
+#examDetailScreen .brochure-summary-card,
+#examDetailScreen .chat-history,
+.sree-overlay-transcript {
+    background: var(--bg-page) !important;
+    border: 1px solid var(--bg-card-border) !important;
+}
+
+#examDetailScreen.chat-only-mode .chat-section-wrapper {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+}
+
+/* Headlines & Body Text */
+h1, h2, h3, h4,
+.app-title,
+.portal-title,
+.hero-welcome h2,
+.section-header-box h3,
+.sidebar-title,
+.detail-exam-title,
+.profile-name-row h3,
+.profile-card-head h3,
+.college-hub-panel-header h3,
+.vdb-table th,
+.compare-table th,
+.ranking-name,
+.course-card-title,
+.review-card-title,
+.user-name,
+.stat-number,
+.vdb-kpi-value,
+.modal-content h3,
+.sree-modal-title,
+.splash-app-title {
+    color: var(--text-primary) !important;
+    background: none !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+}
+
+.portal-subtitle,
+.app-subtitle,
+.hero-welcome p,
+.section-header-box p,
+.card-desc,
+.profile-card-head p,
+.college-hub-panel-header p,
+.guest-intro-text,
+.user-role,
+.stat-label,
+.vdb-kpi-label,
+.vdb-footer,
+.courses-count-label,
+.empty-history-text,
+.profile-meta-chips,
+.profile-doc-meta,
+.profile-empty-docs,
+.profile-field-hint,
+.news-subtitle,
+.modal-content p,
+.sree-modal-subtitle,
+.voice-hint-row,
+.placeholder-sub,
+.splash-app-tagline {
+    color: var(--text-secondary) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Navigation & Header Controls
+   -------------------------------------------------------------------------- */
+.navbar {
+    border-radius: 16px !important;
+    padding: 12px 18px;
+}
+
+.navbar-profile-chip {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+}
+
+.navbar-profile-chip:hover,
+.navbar-profile-chip:focus-visible {
+    background: var(--bg-hover) !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px var(--primary-soft) !important;
+}
+
+.navbar-profile-chevron {
+    color: var(--text-muted) !important;
+}
+
+.navbar-profile-chip:hover .navbar-profile-chevron {
+    color: var(--primary-text) !important;
+}
+
+.avatar-circle,
+.profile-avatar-lg {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] .avatar-circle,
+html[data-theme="dark"] .profile-avatar-lg {
+    background: var(--accent-teal) !important;
+    color: #0F172A !important;
+}
+
+.btn-sidebar-toggle,
+.logout-btn,
+.back-btn,
+.sree-overlay-btn,
+.btn-secondary,
+.lang-selector {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-primary) !important;
+    box-shadow: none !important;
+}
+
+.btn-sidebar-toggle:hover,
+.logout-btn:hover,
+.back-btn:hover,
+.sree-overlay-btn:hover,
+.btn-secondary:hover {
+    background: var(--bg-hover) !important;
+    border-color: var(--primary) !important;
+    color: var(--primary-text) !important;
+}
+
+/* Quick-Nav Pills below Welcome Heading */
+.user-role-badge {
+    background: var(--primary-soft) !important;
+    border: 1px solid rgba(30, 58, 138, 0.25) !important;
+    color: var(--primary-text) !important;
+}
+
+.btn-sree-nav,
+.btn-rankpred-nav,
+.btn-predictor-nav,
+.btn-rankings-nav,
+.btn-wakeword-toggle,
+.btn-admin-nav {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-primary) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.btn-sree-nav {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-sree-nav:hover {
+    background: var(--primary-hover) !important;
+}
+
+.btn-rankpred-nav:hover,
+.btn-predictor-nav:hover,
+.btn-rankings-nav:hover,
+.btn-admin-nav:hover {
+    border-color: var(--primary) !important;
+    color: var(--primary-text) !important;
+    background: var(--primary-soft) !important;
+}
+
+.btn-wakeword-toggle.active,
+.btn-wakeword-toggle:hover {
+    border-color: var(--accent-teal) !important;
+    background: var(--accent-teal-soft) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+/* Primary & Accent Buttons */
+.btn-primary,
+.btn-primary-lg,
+.btn-accent,
+.btn-new-chat,
+.send-btn,
+.sree-typed-send-btn,
+.role-select-btn,
+.btn-reindex-db,
+.btn-open-vdb,
+.btn-sync-live,
+.splash-enter-btn {
+    background: var(--primary) !important;
+    background-image: none !important;
+    border: 1px solid var(--primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.btn-primary:hover,
+.btn-primary-lg:hover,
+.btn-accent:hover,
+.btn-new-chat:hover,
+.send-btn:hover,
+.sree-typed-send-btn:hover,
+.role-select-btn:hover,
+.btn-reindex-db:hover,
+.btn-open-vdb:hover,
+.btn-sync-live:hover,
+.splash-enter-btn:hover {
+    background: var(--primary-hover) !important;
+    border-color: var(--primary-hover) !important;
+}
+
+/* Teal accent CTA buttons (Ask Sree / Query) */
+#landingSendBtn,
+.btn-pathway.btn-accent {
+    background: var(--accent-teal) !important;
+    border-color: var(--accent-teal) !important;
+    color: #FFFFFF !important;
+}
+
+#landingSendBtn:hover,
+.btn-pathway.btn-accent:hover {
+    background: var(--accent-teal-hover) !important;
+    border-color: var(--accent-teal-hover) !important;
+}
+
+/* Section Badges — restrained navy / teal / amber */
+.section-badge {
+    background: var(--primary-soft) !important;
+    border: 1px solid rgba(30, 58, 138, 0.20) !important;
+    color: var(--primary-text) !important;
+}
+
+.section-badge.badge-ai,
+.card-gradient-secondary .section-badge {
+    background: var(--accent-teal-soft) !important;
+    border-color: rgba(13, 148, 136, 0.28) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.section-icon {
+    background: var(--accent-amber-soft) !important;
+    border: 1px solid rgba(217, 119, 6, 0.25) !important;
+    color: var(--accent-amber-text) !important;
+}
+
+.card-gradient-secondary .section-icon,
+.sidebar-query-panel .section-icon {
+    background: var(--accent-teal-soft) !important;
+    border-color: rgba(13, 148, 136, 0.25) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Tabs, Pills, Filter Chips & Links
+   -------------------------------------------------------------------------- */
+.auth-tabs-header,
+.team-modal-tabs,
+.sree-mode-nav {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+}
+
+.auth-tab-btn,
+.team-modal-tab,
+.sree-mode-pill,
+.news-tab-btn,
+.tier-filter-btn,
+.rankpred-exam-pill,
+.predictor-exam-pill,
+.ranking-cat-pill {
+    background: transparent;
+    color: var(--text-secondary) !important;
+    border-color: var(--bg-card-border) !important;
+}
+
+.rankpred-exam-pill,
+.predictor-exam-pill,
+.ranking-cat-pill,
+.tier-filter-btn,
+.news-chip,
+.landing-chip,
+.sree-chip {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+
+.auth-tab-btn.active,
+.team-modal-tab.active,
+.sree-mode-pill.active,
+.rankpred-exam-pill.active,
+.predictor-exam-pill.active,
+.ranking-cat-pill.active,
+.tier-filter-btn.active,
+.news-chip.active {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+}
+
+.landing-chip:hover,
+.sree-chip:hover,
+.news-chip:hover,
+.tier-filter-btn:hover {
+    border-color: var(--accent-teal) !important;
+    background: var(--accent-teal-soft) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.auth-inline-link,
+.btn-link-action,
+.courses-clear-btn {
+    color: var(--primary-text) !important;
+}
+
+.auth-inline-link:hover,
+.btn-link-action:hover {
+    color: var(--accent-teal-text) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Forms, Inputs, Selects & Textareas
+   -------------------------------------------------------------------------- */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="url"],
+input[type="date"],
+input[type="search"],
+select,
+textarea,
+.landing-query-input-box,
+.sree-typed-input-container,
+.rankings-search-box,
+.chat-input-container {
+    background: var(--bg-surface) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+    box-shadow: none !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.landing-query-input-box:focus-within,
+.sree-typed-input-container:focus-within,
+.rankings-search-box:focus-within {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px var(--primary-soft) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted) !important;
+}
+
+select option {
+    background: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+}
+
+label,
+.auth-form-group label,
+.profile-form-group label,
+.dropdown-selection-box label,
+.form-group label,
+.courses-filter-label {
+    color: var(--text-primary) !important;
+}
+
+label i,
+.auth-form-group label i,
+.profile-form-group label i {
+    color: var(--primary-text) !important;
+}
+
+/* Dropzones */
+.drop-zone,
+.marksheet-drop-zone {
+    background: var(--bg-subtle) !important;
+    border: 2px dashed var(--border-strong) !important;
+    color: var(--text-secondary) !important;
+}
+
+.drop-zone:hover,
+.marksheet-drop-zone:hover {
+    border-color: var(--accent-teal) !important;
+    background: var(--accent-teal-soft) !important;
+}
+
+.drop-zone span,
+.marksheet-drop-zone span {
+    color: var(--primary-text) !important;
+}
+
+/* Password Eye Button */
+.password-toggle-btn {
+    color: var(--text-muted) !important;
+}
+
+.password-toggle-btn:hover,
+.password-toggle-btn:focus-visible,
+.password-toggle-btn.is-visible {
+    color: var(--primary-text) !important;
+    background: var(--primary-soft) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Chat Bubbles & Reading Zones (Calm, Crisp Contrast)
+   -------------------------------------------------------------------------- */
+.message.user-message .message-content,
+.sree-msg-user {
+    background: #1E3A8A !important;
+    color: #FFFFFF !important;
+    border: 1px solid #1E3A8A !important;
+}
+
+.message.bot-message .message-content,
+.sree-msg-bot {
+    background: var(--bg-surface) !important;
+    color: var(--text-body) !important;
+    border: 1px solid var(--bg-card-border) !important;
+}
+
+.message.bot-message .message-content strong,
+.sree-msg-bot strong {
+    color: var(--text-primary) !important;
+}
+
+.message-sender,
+.bot-avatar {
+    color: var(--text-muted) !important;
+}
+
+.citation-chip,
+.source-chip {
+    background: var(--primary-soft) !important;
+    border: 1px solid rgba(30, 58, 138, 0.22) !important;
+    color: var(--primary-text) !important;
+}
+
+.sree-type-banner,
+.guest-marksheet-notice,
+.predictor-disclaimer-banner,
+.predictor-tip-box,
+.profile-privacy-note,
+.editor-access-notice {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-secondary) !important;
+}
+
+.profile-privacy-note i,
+.saved-marksheet-banner,
+.sree-type-banner i {
+    color: var(--status-success-text) !important;
+}
+
+.saved-marksheet-banner {
+    background: var(--status-success-soft) !important;
+    border: 1px solid rgba(22, 163, 74, 0.30) !important;
+    color: var(--text-body) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Role Cards, College Hub Cards & Topics Sidebar
+   -------------------------------------------------------------------------- */
+.role-card,
+.college-hub-card-btn,
+.tool-launcher-btn,
+.admin-broadcast-launch-btn {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-primary) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.role-card:hover,
+.college-hub-card-btn:hover,
+.tool-launcher-btn:hover,
+.admin-broadcast-launch-btn:hover {
+    border-color: var(--primary) !important;
+    background: var(--bg-subtle) !important;
+}
+
+.college-hub-label,
+.role-card h3 {
+    color: var(--text-primary) !important;
+}
+
+.college-hub-sub,
+.role-card p {
+    color: var(--text-secondary) !important;
+}
+
+.college-hub-icon.compare-accent,
+.college-hub-icon.courses-accent {
+    background: var(--accent-teal-soft) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.college-hub-icon.reviews-accent {
+    background: var(--primary-soft) !important;
+    color: var(--primary-text) !important;
+}
+
+.history-topic-item {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+
+.history-topic-item:hover,
+.history-topic-item.active {
+    background: var(--primary-soft) !important;
+    border-color: var(--primary) !important;
+}
+
+.topic-title {
+    color: var(--text-primary) !important;
+}
+
+.topic-meta {
+    color: var(--text-muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   News Cards, Courses, Compare Table, Reviews, Rankings & Vector DB
+   -------------------------------------------------------------------------- */
+.news-card,
+.calendar-item-card,
+.course-card,
+.review-card,
+.ranking-card,
+.predictor-item-card,
+.pref-item-card,
+.profile-doc-item,
+.profile-kb-mini-item,
+.team-member-row,
+.admin-news-item,
+.stat-box,
+.doc-item {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+    box-shadow: none !important;
+}
+
+.news-card-title,
+.news-title,
+.profile-doc-name,
+.vdb-doc-name,
+.compare-table td strong {
+    color: var(--text-primary) !important;
+}
+
+.news-card-summary,
+.news-summary,
+.course-card-desc,
+.profile-doc-details pre {
+    color: var(--text-body) !important;
+}
+
+.profile-doc-details pre {
+    background: var(--bg-subtle) !important;
+    border-color: var(--bg-card-border) !important;
+}
+
+.profile-doc-details summary {
+    color: var(--primary-text) !important;
+}
+
+.profile-doc-chip {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-secondary) !important;
+}
+
+.profile-doc-chip.stream {
+    background: var(--primary-soft) !important;
+    border-color: rgba(30, 58, 138, 0.25) !important;
+    color: var(--primary-text) !important;
+}
+
+.profile-doc-chip.overall {
+    background: var(--status-success-soft) !important;
+    border-color: rgba(22, 163, 74, 0.30) !important;
+    color: var(--status-success-text) !important;
+}
+
+.vdb-table th,
+.compare-table th {
+    background: var(--bg-subtle) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--bg-card-border) !important;
+}
+
+.vdb-table td,
+.compare-table td {
+    background: var(--bg-surface) !important;
+    border-color: var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+
+.compare-table td.compare-row-label {
+    background: var(--bg-subtle) !important;
+    color: var(--primary-text) !important;
+    font-weight: 700;
+}
+
+.compare-table tbody tr:hover td,
+.vdb-table tbody tr:hover td,
+.vdb-table tbody tr:hover {
+    background: var(--bg-subtle) !important;
+}
+
+.compare-table tbody tr:hover td.compare-row-label {
+    background: var(--primary-soft) !important;
+}
+
+/* Remove remaining dark translucent backgrounds across cards & chat panels */
+.chat-header,
+.sidebar-footer,
+.rec-card,
+.marksheet-image-preview,
+.sree-bubble-bot,
+.timeline-event-card {
+    background: var(--bg-surface) !important;
+    border-color: var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+
+.timeline-event-card:hover {
+    background: var(--bg-subtle) !important;
+    border-color: var(--primary) !important;
+}
+
+.college-hub-card-btn.active {
+    background: var(--primary-soft) !important;
+    border-color: var(--primary) !important;
+    color: var(--text-primary) !important;
+}
+
+.admin-active-news-list::-webkit-scrollbar-track,
+.chat-history::-webkit-scrollbar-track,
+.landing-sidebar-col .exam-calendar-timeline::-webkit-scrollbar-track,
+.landing-sidebar-col .news-feed-grid::-webkit-scrollbar-track,
+.sidebar-content::-webkit-scrollbar-track,
+.sree-overlay-transcript::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+/* Strip flashy live banner into calm subtle surface */
+.admin-news-preview-banner,
+.sync-engine-banner {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+
+.live-status-pill,
+.live-wire-pill,
+.sync-count-badge {
+    background: var(--status-error-soft) !important;
+    border: 1px solid rgba(220, 38, 38, 0.28) !important;
+    color: var(--status-error-text) !important;
+}
+
+.live-pulse-dot {
+    background: var(--status-error) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Sparing Semantic Color Coding: Green (#16A34A) & Soft Red (#DC2626)
+   -------------------------------------------------------------------------- */
+.auth-status-msg.success,
+.chance-badge.safe,
+.tier-badge.safe {
+    background: var(--status-success-soft) !important;
+    border: 1px solid rgba(22, 163, 74, 0.32) !important;
+    color: var(--status-success-text) !important;
+}
+
+.auth-status-msg.error,
+.urgent-badge,
+.deadline-urgent,
+.btn-remove-profile-doc,
+.btn-clear-marksheet {
+    background: var(--status-error-soft) !important;
+    border: 1px solid rgba(220, 38, 38, 0.32) !important;
+    color: var(--status-error-text) !important;
+}
+
+.btn-remove-profile-doc:hover,
+.btn-clear-marksheet:hover {
+    background: var(--status-error) !important;
+    color: #FFFFFF !important;
+}
+
+.auth-status-msg.info {
+    background: var(--primary-soft) !important;
+    border: 1px solid rgba(30, 58, 138, 0.25) !important;
+    color: var(--primary-text) !important;
+}
+
+.chance-badge.target,
+.tier-badge.target,
+.profile-role-badge.role-owner,
+.admin-role-pill.owner {
+    background: var(--accent-amber-soft) !important;
+    border: 1px solid rgba(217, 119, 6, 0.32) !important;
+    color: var(--accent-amber-text) !important;
+}
+
+.profile-role-badge,
+.profile-count-badge,
+.team-count-badge,
+.stream-pill,
+.rankings-exam-badge {
+    background: var(--primary-soft) !important;
+    border: 1px solid rgba(30, 58, 138, 0.24) !important;
+    color: var(--primary-text) !important;
+}
+
+.profile-role-badge.role-editor,
+.admin-role-pill.editor {
+    background: var(--accent-teal-soft) !important;
+    border: 1px solid rgba(13, 148, 136, 0.32) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.profile-danger-card {
+    background: var(--status-error-soft) !important;
+    border: 1px solid rgba(220, 38, 38, 0.38) !important;
+}
+
+.profile-danger-card .profile-card-head h3 {
+    color: var(--status-error-text) !important;
+}
+
+.profile-danger-check {
+    color: var(--text-body) !important;
+}
+
+.btn-danger-solid {
+    background: #DC2626 !important;
+    background-image: none !important;
+    border: 1px solid #DC2626 !important;
+    color: #FFFFFF !important;
+}
+
+.btn-danger-solid:hover {
+    background: #B91C1C !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Floating Launcher, Modals, Backdrop & Splash Screen
+   -------------------------------------------------------------------------- */
+.sree-floating-widget {
+    background: var(--primary) !important;
+    border: 1px solid var(--primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+.sree-widget-title,
+.sree-widget-status {
+    color: #FFFFFF !important;
+}
+
+.sree-voice-overlay,
+.modal-backdrop {
+    background: rgba(15, 23, 42, 0.55) !important;
+    backdrop-filter: blur(4px);
+}
+
+.sree-close-circle {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.app-splash-screen {
+    background: var(--bg-page) !important;
+    background-image: none !important;
+}
+
+.splash-badge {
+    background: var(--primary-soft) !important;
+    border: 1px solid rgba(30, 58, 138, 0.22) !important;
+    color: var(--primary-text) !important;
+}
+
+.splash-sree-pill {
+    background: var(--accent-teal-soft) !important;
+    border: 1px solid rgba(13, 148, 136, 0.28) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+/* Namaste Lady Splash Image — crisp deep navy blue in Light Mode, bright blue in Dark Mode */
+.splash-namaste-img {
+    filter: drop-shadow(0 6px 18px rgba(30, 58, 138, 0.24)) !important;
+}
+
+html[data-theme="dark"] .splash-namaste-img {
+    filter: brightness(2.6) saturate(1.35) drop-shadow(0 0 18px rgba(96, 165, 250, 0.65)) !important;
+}
+
+.splash-aura-ring.ring-outer {
+    border-color: rgba(30, 58, 138, 0.30) !important;
+}
+
+.splash-aura-ring.ring-mid {
+    border-color: rgba(13, 148, 136, 0.28) !important;
+    box-shadow: inset 0 0 18px rgba(30, 58, 138, 0.08), 0 0 22px rgba(30, 58, 138, 0.14) !important;
+}
+
+.splash-aura-glow {
+    background: radial-gradient(circle, rgba(30, 58, 138, 0.18) 0%, rgba(13, 148, 136, 0.14) 55%, transparent 75%) !important;
+}
+
+html[data-theme="dark"] .splash-aura-ring.ring-outer {
+    border-color: rgba(96, 165, 250, 0.40) !important;
+}
+
+html[data-theme="dark"] .splash-aura-glow {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.32) 0%, rgba(13, 148, 136, 0.22) 55%, transparent 75%) !important;
+}
+
+/* Calm Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.58);
+}
+
+/* Light-mode safety override for dark-only icon accents */
+html[data-theme="light"] .vdb-icon-pdf { color: #DC2626 !important; }
+html[data-theme="light"] .vdb-icon-txt { color: #1E3A8A !important; }
+html[data-theme="light"] .vdb-icon-md { color: #0D9488 !important; }
+html[data-theme="light"] .vdb-type-badge.pdf { background: var(--status-error-soft) !important; color: #B91C1C !important; }
+html[data-theme="light"] .vdb-type-badge.txt { background: var(--primary-soft) !important; color: #1E3A8A !important; }
+html[data-theme="light"] .vdb-type-badge.md { background: var(--accent-teal-soft) !important; color: #0F766E !important; }
+html[data-theme="light"] .sree-typed-mic-btn,
+html[data-theme="light"] .mic-btn {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--primary-text) !important;
+}
+html[data-theme="light"] .video-placeholder-container {
+    background: var(--bg-subtle) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] .video-placeholder-container h3 {
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] .play-icon-lg {
+    color: var(--accent-amber) !important;
+}
+html[data-theme="light"] .divider {
+    border-color: var(--bg-card-border) !important;
+}
+html[data-theme="light"] .admin-active-news-list,
+html[data-theme="light"] .sidebar-content,
+html[data-theme="light"] .chat-history {
+    scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+html[data-theme="light"] .sree-brand-badge {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] .profile-empty-docs i {
+    color: #64748B !important;
+}
+html[data-theme="light"] .profile-guest-icon {
+    background: var(--primary-soft) !important;
+    border-color: rgba(30, 58, 138, 0.25) !important;
+    color: var(--primary) !important;
+}
+html[data-theme="light"] .predictor-kpi,
+html[data-theme="light"] .rankpred-result-box,
+html[data-theme="light"] .rankpred-stat-card {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-primary) !important;
+}
+html[data-theme="light"] .news-ticker-chip,
+html[data-theme="light"] .admin-news-ticker-item {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+
+/* Override stray hardcoded muted inline hints */
+.auth-label-row span {
+    color: var(--text-muted) !important;
+}
+
+/* ==========================================================================
+   COMPREHENSIVE HIGH-CONTRAST TEXT & SURFACE REMEDIATION (ALL SCREENS)
+   Ensures zero light-on-light text in Light Mode and crisp readability
+   across every card, badge, list, modal, and reading zone in both themes.
+   ========================================================================== */
+
+/* ---- Welcome Page: Ask Sree AI Box & Inline Response ---- */
+#landingAskSreeTitle,
+.response-title,
+.response-user-query span,
+.chat-title-group h3,
+.exam-title-badge h2,
+.placeholder-content h3,
+.forgot-header h3,
+.profile-guest-card h3,
+.mic-toast-body h4 {
+    color: var(--text-primary) !important;
+}
+
+#landingAskSreeSubtitle,
+.landing-input-caption,
+.chip-label,
+.response-user-query,
+.mic-toast-body p,
+.profile-guest-card p {
+    color: var(--text-secondary) !important;
+}
+
+.landing-input-caption strong,
+.input-type-icon,
+.sree-typed-icon,
+.mic-toast-icon,
+.profile-meta-chips i {
+    color: var(--primary-text) !important;
+}
+
+#landingQueryInput,
+#sreeTypedInput,
+.auth-form-group input,
+.auth-form-group select,
+.faq-form input,
+.faq-form select,
+.faq-form textarea,
+.form-group input,
+.form-group select,
+.modal-content input,
+.profile-form-group input,
+.profile-form-group select,
+.reviews-exam-filter,
+.rankings-search-box input,
+.courses-interest-search input,
+.select-action-row select,
+.team-create-grid input,
+.team-create-grid select,
+.team-modal-form input,
+.login-language-selector select,
+.login-language-selector span {
+    color: var(--text-primary) !important;
+}
+
+#landingQueryInput::placeholder,
+#sreeTypedInput::placeholder,
+.courses-interest-search {
+    color: var(--text-muted) !important;
+}
+
+.landing-response-card,
+.response-body {
+    background: var(--bg-surface) !important;
+    color: var(--text-body) !important;
+    border-color: var(--bg-card-border) !important;
+}
+
+.btn-response-action,
+.btn-pref-action,
+.btn-pref-move,
+.hub-close-btn,
+.mic-toast-btn-secondary {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.btn-response-action:hover,
+.btn-pref-action:hover,
+.btn-pref-move:hover:not(:disabled),
+.hub-close-btn:hover,
+.mic-toast-btn-secondary:hover {
+    background: var(--bg-hover) !important;
+    border-color: var(--primary) !important;
+    color: var(--primary-text) !important;
+}
+
+.btn-response-action.highlight {
+    background: var(--primary-soft) !important;
+    border-color: rgba(30, 58, 138, 0.30) !important;
+    color: var(--primary-text) !important;
+}
+
+.btn-response-action.highlight:hover {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-response-action.close,
+.btn-topic-action {
+    color: var(--text-secondary) !important;
+}
+
+.btn-topic-action:hover,
+.btn-close-sidebar:hover {
+    color: var(--text-primary) !important;
+}
+
+.landing-mic-toggle-btn {
+    background: var(--accent-teal-soft) !important;
+    border: 1px solid rgba(13, 148, 136, 0.30) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.landing-mic-toggle-btn:hover {
+    background: var(--accent-teal) !important;
+    color: #FFFFFF !important;
+}
+
+/* ---- Tool Launcher Cards (Rank Predictor / College Predictor / Rankings) ---- */
+.tool-launcher-card {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-primary) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.tool-launcher-card:hover {
+    background: var(--bg-subtle) !important;
+    border-color: var(--primary) !important;
+}
+
+.tool-launcher-title,
+.tools-launcher-header h3 {
+    color: var(--text-primary) !important;
+}
+
+.tool-launcher-desc,
+.tools-launcher-header p {
+    color: var(--text-secondary) !important;
+}
+
+.tool-launcher-cta {
+    color: var(--primary-text) !important;
+}
+
+.accent-sky .tool-launcher-icon,
+.broadcast-accent {
+    background: var(--primary-soft) !important;
+    color: var(--primary-text) !important;
+}
+
+.accent-emerald .tool-launcher-icon,
+.accent-emerald .tool-launcher-cta {
+    background: var(--accent-teal-soft) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.accent-emerald .tool-launcher-cta {
+    background: transparent !important;
+}
+
+.accent-amber .tool-launcher-icon,
+.accent-amber .tool-launcher-cta {
+    background: var(--accent-amber-soft) !important;
+    color: var(--accent-amber-text) !important;
+}
+
+.accent-amber .tool-launcher-cta {
+    background: transparent !important;
+}
+
+.badge-rankpred {
+    background: var(--primary-soft) !important;
+    color: var(--primary-text) !important;
+    border-color: rgba(30, 58, 138, 0.25) !important;
+}
+
+.badge-predictor {
+    background: var(--accent-teal-soft) !important;
+    color: var(--accent-teal-text) !important;
+    border-color: rgba(13, 148, 136, 0.28) !important;
+}
+
+.badge-rankings {
+    background: var(--accent-amber-soft) !important;
+    color: var(--accent-amber-text) !important;
+    border-color: rgba(217, 119, 6, 0.28) !important;
+}
+
+/* ---- Live Exam News, Calendar & Feed ---- */
+.news-main-heading,
+.news-main-heading i,
+.timeline-date-day,
+.timeline-info-col h4 {
+    color: var(--text-primary) !important;
+}
+
+.news-main-subheading,
+.landing-sidebar-col .news-main-subheading,
+.news-pub-date,
+.timeline-date-meta,
+.timeline-info-col p,
+.news-loading-box,
+.category-tag-pill {
+    color: var(--text-secondary) !important;
+}
+
+.news-card-summary,
+.landing-sidebar-col .news-card-summary,
+body.lang-hi .news-card-summary,
+body.lang-ml .news-card-summary,
+body.lang-ta .news-card-summary,
+body.lang-te .news-card-summary {
+    color: var(--text-body) !important;
+}
+
+.timeline-item-card,
+.news-feed-card {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+}
+
+.news-tab-btn.active {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+    border-color: var(--primary) !important;
+}
+
+.news-tab-btn:hover:not(.active) {
+    background: var(--bg-hover) !important;
+    color: var(--text-primary) !important;
+}
+
+.news-tab-btn.sync-btn {
+    background: var(--accent-teal-soft) !important;
+    border-color: rgba(13, 148, 136, 0.30) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.news-tab-btn.sync-btn:hover {
+    background: var(--accent-teal) !important;
+    color: #FFFFFF !important;
+}
+
+.news-official-link-btn {
+    background: var(--primary-soft) !important;
+    border-color: rgba(30, 58, 138, 0.25) !important;
+    color: var(--primary-text) !important;
+}
+
+.news-official-link-btn:hover {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+.news-parent-highlight {
+    background: var(--accent-amber-soft) !important;
+    border: 1px solid rgba(217, 119, 6, 0.28) !important;
+    color: var(--text-body) !important;
+}
+
+.news-parent-highlight i,
+.news-parent-highlight strong {
+    color: var(--accent-amber-text) !important;
+}
+
+.news-urgent-counter,
+.deadline-countdown-badge.danger,
+.btn-delete-news,
+.btn-pref-action.danger,
+.btn-pref-move.remove,
+.siri-stop-btn,
+.sree-overlay-btn.close-btn,
+.team-status-pill.inactive {
+    background: var(--status-error-soft) !important;
+    border-color: rgba(220, 38, 38, 0.30) !important;
+    color: var(--status-error-text) !important;
+}
+
+.deadline-countdown-badge {
+    background: var(--primary-soft) !important;
+    border-color: rgba(30, 58, 138, 0.25) !important;
+    color: var(--primary-text) !important;
+}
+
+.exam-pill-badge.badge-jee {
+    background: var(--primary-soft) !important;
+    color: var(--primary-text) !important;
+}
+
+.exam-pill-badge.badge-keam {
+    background: var(--accent-teal-soft) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.exam-pill-badge.badge-neet {
+    background: var(--status-error-soft) !important;
+    color: var(--status-error-text) !important;
+}
+
+.exam-pill-badge.badge-cuet {
+    background: var(--accent-amber-soft) !important;
+    color: var(--accent-amber-text) !important;
+}
+
+.exam-pill-badge.badge-general {
+    background: var(--bg-subtle) !important;
+    color: var(--text-secondary) !important;
+}
+
+.tag-pill-auto {
+    background: var(--primary-soft) !important;
+    color: var(--primary-text) !important;
+}
+
+.tag-pill-manual {
+    background: var(--accent-amber-soft) !important;
+    color: var(--accent-amber-text) !important;
+}
+
+.wire-source-tag {
+    color: var(--accent-teal-text) !important;
+}
+
+/* ---- List of Courses Page ---- */
+.course-dir-card {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    box-shadow: none !important;
+}
+
+.courses-hero-title-wrap h2,
+.courses-filters-header h3,
+.course-dir-title {
+    color: var(--text-primary) !important;
+}
+
+.courses-hero-title-wrap p,
+.course-dir-desc,
+.course-dir-meta-line,
+.courses-radio-option,
+.courses-radio-option .interest-count {
+    color: var(--text-secondary) !important;
+}
+
+.course-dir-expanded {
+    background: var(--bg-subtle) !important;
+    border-color: var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+
+.course-dir-icon-box,
+.course-dir-meta-line .deg-text,
+.btn-course-readmore {
+    color: var(--primary-text) !important;
+}
+
+.btn-course-readmore:hover,
+.courses-clear-btn:hover {
+    color: var(--accent-teal-text) !important;
+}
+
+.course-dir-meta-line i {
+    color: var(--accent-amber-text) !important;
+}
+
+.course-role-chip {
+    background: var(--accent-teal-soft) !important;
+    border: 1px solid rgba(13, 148, 136, 0.25) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+/* ---- Rank Predictor, College Predictor, Preferences & Rankings ---- */
+.college-pred-card,
+.pref-item-row,
+.ranking-college-card,
+.review-hub-card,
+.rankpred-metric-card,
+.rankpred-result-panel,
+.rankpred-output-wrap {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+
+.college-pred-name,
+.pref-item-college,
+.ranking-college-name,
+.rankings-active-meta,
+.review-hub-title,
+.rankpred-metric-value {
+    color: var(--text-primary) !important;
+}
+
+.college-pred-meta,
+.college-rank-gap,
+.pref-item-sub,
+.ranking-college-meta,
+.ranking-college-highlights,
+.rankings-source-footer,
+.review-hub-meta,
+.review-hub-highlights,
+.rankpred-metric-label,
+.rankpred-insights-list {
+    color: var(--text-secondary) !important;
+}
+
+.college-pred-branch,
+.compare-table td.compare-row-label,
+.rankpred-metric-value.accent,
+.rankpred-exam-note,
+.pref-order-num,
+.pref-save-notice {
+    color: var(--primary-text) !important;
+}
+
+.rankpred-exam-note,
+.pref-save-notice {
+    background: var(--primary-soft) !important;
+    border-color: rgba(30, 58, 138, 0.22) !important;
+}
+
+.pref-save-notice.saved,
+.college-adj-note,
+.ranking-nirf-score,
+.btn-add-pref.added {
+    background: var(--status-success-soft) !important;
+    border-color: rgba(22, 163, 74, 0.28) !important;
+    color: var(--status-success-text) !important;
+}
+
+.college-adj-note,
+.ranking-nirf-score {
+    background: transparent !important;
+}
+
+.rankings-source-link {
+    color: var(--accent-amber-text) !important;
+}
+
+.ranking-number-badge {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-add-pref,
+.btn-web-reviews {
+    background: var(--primary-soft) !important;
+    border: 1px solid rgba(30, 58, 138, 0.25) !important;
+    color: var(--primary-text) !important;
+}
+
+.btn-add-pref:hover,
+.btn-web-reviews:hover {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+.chance-badge.reach,
+.tier-filter-btn.tier-reach.active {
+    background: var(--primary-soft) !important;
+    border-color: rgba(30, 58, 138, 0.30) !important;
+    color: var(--primary-text) !important;
+}
+
+.tier-filter-btn.tier-safe.active {
+    background: var(--status-success-soft) !important;
+    border-color: rgba(22, 163, 74, 0.32) !important;
+    color: var(--status-success-text) !important;
+}
+
+.tier-filter-btn.tier-target.active {
+    background: var(--accent-amber-soft) !important;
+    border-color: rgba(217, 119, 6, 0.32) !important;
+    color: var(--accent-amber-text) !important;
+}
+
+.predictor-exam-pill:hover,
+.rankpred-exam-pill:hover,
+.ranking-cat-pill:hover {
+    background: var(--bg-hover) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--primary) !important;
+}
+
+/* ---- Marksheet, Citations & Sree AI Chat Overlay ---- */
+.saved-marksheet-header,
+.saved-marksheet-note {
+    color: var(--status-success-text) !important;
+}
+
+.saved-marksheet-meta {
+    color: var(--text-body) !important;
+}
+
+.snippet-banner {
+    background: var(--accent-teal-soft) !important;
+    border-color: rgba(13, 148, 136, 0.28) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.rec-citation,
+.source-badge {
+    background: var(--primary-soft) !important;
+    border-color: rgba(30, 58, 138, 0.22) !important;
+    color: var(--primary-text) !important;
+}
+
+.sree-bubble-body {
+    color: var(--text-body) !important;
+}
+
+.sree-bubble-header,
+.sree-bubble-thinking {
+    color: var(--text-muted) !important;
+}
+
+.sree-bubble-badge,
+.sree-overlay-status,
+.sree-live-interim i,
+.siri-voice-banner span,
+.ai-icon {
+    color: var(--primary-text) !important;
+}
+
+.sree-live-interim {
+    background: var(--bg-subtle) !important;
+    border-color: var(--bg-card-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.sree-mode-pill:hover {
+    color: var(--text-primary) !important;
+}
+
+.sree-typed-mic-btn:hover {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+.sree-close-circle:hover {
+    background: var(--status-error-soft) !important;
+    color: var(--status-error-text) !important;
+}
+
+/* Keep icons inside glowing voice orb & user avatar pure white */
+.siri-orb-large .orb-mic-icon,
+.user-message .avatar {
+    color: #FFFFFF !important;
+}
+
+/* ---- Admin, Broadcast, Vector DB & Team Access Panels ---- */
+.admin-broadcast-launch-copy strong,
+.admin-news-item-row .news-item-title,
+.team-member-title,
+.vdb-doc-name-cell {
+    color: var(--text-primary) !important;
+}
+
+.admin-broadcast-launch-copy span,
+.admin-ticker-item,
+.team-member-email,
+.sync-engine-desc,
+.sync-meta-info,
+.vdb-summary-hint {
+    color: var(--text-secondary) !important;
+}
+
+.admin-news-preview-header {
+    color: var(--text-primary) !important;
+}
+
+.admin-ticker-item strong,
+.team-username-tag {
+    color: var(--primary-text) !important;
+}
+
+.sync-status-indicator,
+.team-status-pill.active {
+    color: var(--status-success-text) !important;
+}
+
+.team-status-pill.active {
+    background: var(--status-success-soft) !important;
+    border-color: rgba(22, 163, 74, 0.30) !important;
+}
+
+.vdb-kpi-icon.sky {
+    background: var(--primary-soft) !important;
+    color: var(--primary-text) !important;
+}
+
+.vdb-kpi-icon.amber {
+    background: var(--accent-amber-soft) !important;
+    color: var(--accent-amber-text) !important;
+}
+
+.vdb-kpi-icon.emerald {
+    background: var(--status-success-soft) !important;
+    color: var(--status-success-text) !important;
+}
+
+.vdb-kpi-icon.violet {
+    background: var(--accent-teal-soft) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+/* ---- Profile Page Badges & Icons ---- */
+.profile-empty-docs p {
+    color: var(--text-primary) !important;
+}
+
+.profile-doc-icon.upload {
+    background: var(--primary-soft) !important;
+    color: var(--primary-text) !important;
+}
+
+.profile-doc-icon.manual {
+    background: var(--accent-amber-soft) !important;
+    color: var(--accent-amber-text) !important;
+}
+
+.profile-role-badge.role-guest {
+    background: var(--bg-subtle) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-secondary) !important;
+}
+
+.profile-role-badge.role-parent {
+    background: var(--accent-teal-soft) !important;
+    border-color: rgba(13, 148, 136, 0.30) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+/* ---- Splash Screen Pill ---- */
+.splash-sree-pill i,
+.splash-sree-pill strong {
+    color: var(--accent-teal-text) !important;
+}
+
+/* ---- Marksheet Upload Hint ---- */
+.marksheet-drop-zone p span {
+    color: var(--primary-text) !important;
+}
+
+/* ---- Safety: buttons that use navy/teal/red solid fill keep white text ---- */
+.btn-primary,
+.btn-primary-lg,
+.btn-accent,
+.btn-new-chat,
+.send-btn,
+.sree-typed-send-btn,
+.role-select-btn,
+.btn-reindex-db,
+.btn-open-vdb,
+.btn-sync-live,
+.splash-enter-btn,
+.btn-danger-solid,
+.btn-sree-nav,
+.message.user-message .message-content,
+.sree-msg-user {
+    color: #FFFFFF !important;
+}
+
+/* Ensure child spans/icons inside solid primary buttons stay white */
+.btn-primary *,
+.btn-primary-lg *,
+.btn-accent *,
+.btn-new-chat *,
+.send-btn *,
+.sree-typed-send-btn *,
+.role-select-btn *,
+.btn-reindex-db *,
+.btn-open-vdb *,
+.btn-sync-live *,
+.splash-enter-btn *,
+.btn-danger-solid *,
+.btn-sree-nav * {
+    color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   FINAL SURFACE CLEANUP: REMOVE ALL REMAINING DARK/GRAY BOXES
+   ========================================================================== */
+.admin-news-item-row,
+.admin-ticker-item,
+.course-dir-icon-box,
+.courses-interest-search,
+.dropdown-selection-box,
+.response-user-query,
+.sree-bubble-thinking,
+.siri-voice-banner,
+.landing-query-input-box.hero-search-box,
+.tool-page-header,
+.card-gradient-predictor,
+.card-gradient-rankings,
+.card-gradient-rankpred {
+    background: var(--bg-surface) !important;
+    background-image: none !important;
+    border-color: var(--bg-card-border) !important;
+    box-shadow: none !important;
+}
+
+.admin-ticker-item {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+}
+
+.admin-news-item-row {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+}
+
+.admin-news-item-row:hover {
+    background: var(--bg-hover) !important;
+    border-color: var(--border-strong) !important;
+}
+
+.news-card.urgent-card {
+    background: var(--bg-surface) !important;
+    background-image: none !important;
+    border: 1px solid rgba(220, 38, 38, 0.35) !important;
+    border-left: 4px solid var(--status-error) !important;
+}
+
+.college-hub-icon .hub-sub-icon {
+    background: var(--bg-surface) !important;
+    color: var(--accent-teal) !important;
+}
+
+/* Clean file input & Browse button (fixes dark gray Upload Explainer Video bar) */
+input[type="file"],
+.faq-form input[type="file"] {
+    background: var(--bg-subtle) !important;
+    border: 1px dashed var(--border-strong) !important;
+    border-radius: 10px !important;
+    padding: 8px 10px !important;
+    color: var(--text-secondary) !important;
+    width: 100%;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 7px !important;
+    padding: 6px 12px !important;
+    margin-right: 10px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: var(--primary-hover) !important;
+}
+
+/* Force clean white surface on all form controls */
+.faq-form input,
+.faq-form select,
+.faq-form textarea,
+.auth-form-group input,
+.auth-form-group select,
+.form-group input,
+.form-group select,
+.modal-content input,
+.profile-form-group input,
+.profile-form-group select,
+.reviews-exam-filter,
+.select-action-row select,
+.team-create-grid input,
+.team-create-grid select,
+.team-modal-form input {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-strong) !important;
+    color: var(--text-primary) !important;
+}
+
+.faq-form input[type="file"] {
+    background: var(--bg-subtle) !important;
+    border: 1px dashed var(--border-strong) !important;
+}
+
+.sree-overlay-title {
+    background: none !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+.splash-progress-fill {
+    background: linear-gradient(90deg, var(--primary), var(--accent-teal)) !important;
+}
+
+.audio-resume-btn,
+.audio-restart-btn {
+    background: var(--accent-teal-soft) !important;
+    border-color: rgba(13, 148, 136, 0.30) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.predictor-icon {
+    background: var(--accent-teal) !important;
+    color: #FFFFFF !important;
+}
+
+.rankpred-icon {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+}
+
+/* Smooth subtle scrollbars for Admin news list & Light Mode */
+html[data-theme="light"] .admin-active-news-list::-webkit-scrollbar-thumb,
+html[data-theme="light"] .sidebar-content::-webkit-scrollbar-thumb,
+html[data-theme="light"] .chat-history::-webkit-scrollbar-thumb,
+html[data-theme="light"] .sree-overlay-transcript::-webkit-scrollbar-thumb {
+    background: #CBD5E1 !important;
+    border-radius: 999px;
+}
+
+html[data-theme="light"] .admin-active-news-list::-webkit-scrollbar-button {
+    display: none;
+}
+
+/* Live Exam News tab bar & calm top accent (removes gray pill bar + rainbow strip) */
+.news-view-switch-btns {
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+
+.news-tab-btn {
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+}
+
+.news-tab-btn.active {
+    background: var(--primary) !important;
+    color: #FFFFFF !important;
+    border-color: var(--primary) !important;
+    box-shadow: none !important;
+}
+
+.news-tab-btn.sync-btn {
+    background: var(--accent-teal-soft) !important;
+    border-color: rgba(13, 148, 136, 0.28) !important;
+    color: var(--accent-teal-text) !important;
+}
+
+.sidebar-news-panel::before {
+    background: var(--accent-amber) !important;
+}
+
+/* Also ensure Rank Predictor output box uses clean surface */
+.rankpred-output {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text-body) !important;
+}
+

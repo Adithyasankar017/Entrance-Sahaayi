@@ -7051,3 +7051,50 @@ body.lang-te select option {
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================================================
+   PASSWORD VISIBILITY (SHOW / HIDE EYE TOGGLE)
+   ============================================================ */
+.password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-input-wrap > input {
+    width: 100% !important;
+    padding-right: 42px !important;
+    box-sizing: border-box;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    color: #94a3b8;
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+
+.password-toggle-btn:hover,
+.password-toggle-btn:focus-visible {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    outline: none;
+}
+
+.password-toggle-btn.is-visible {
+    color: #38bdf8;
+}

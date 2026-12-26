@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // State
     let currentUserRole = null; // 'Student', 'Parent', 'Admin'
     let currentUser = null; // Logged-in user object { id, email, full_name, role, profile, token }
+    let isNewProfileSession = false; // true right after registration, false for returning logins
     let authToken = localStorage.getItem("entrance_sahaayi_token") || null;
     let currentSessionId = null; // Active ChatGPT/Gemini style topic session ID
     let userSessions = []; // Saved chat sessions list for logged-in user
@@ -25,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
             continueStudent: "Continue as Student", continueParent: "Continue as Parent", adminPortal: "Admin Portal",
             appSubtitle: "AI Career Guidance Assistant — Powered by Sree",
             welcome: role => `Welcome, ${role}!`,
+            welcomeBack: name => `Welcome back, ${name}!`,
             welcomeIntro: "Navigating entrance exams and career choices after Class 12 made easy. Choose how you would like to proceed today:",
             path1: "Path 1: Finalized Entrance Selection", path2: "Path 2: Undecided / Career Guidance",
             examPrompt: "I Know Which Entrance Exam I Want to Pursue",
@@ -83,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
             continueStudent: "विद्यार्थी के रूप में जारी रखें", continueParent: "अभिभावक के रूप में जारी रखें", adminPortal: "व्यवस्थापक पोर्टल",
             appSubtitle: "AI करियर मार्गदर्शन सहायक — Sree",
             welcome: role => `स्वागत है, ${role}!`,
+            welcomeBack: name => `वापस स्वागत है, ${name}!`,
             welcomeIntro: "कक्षा 12 के बाद प्रवेश परीक्षाओं और करियर विकल्पों को आसान बनाएं। आज आगे बढ़ने का तरीका चुनें:",
             path1: "मार्ग 1: प्रवेश परीक्षा तय है", path2: "मार्ग 2: करियर मार्गदर्शन",
             examPrompt: "मुझे पता है कि मुझे कौन सी प्रवेश परीक्षा देनी है",
@@ -141,6 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
             continueStudent: "വിദ്യാര്‍ത്ഥിയായി തുടരുക", continueParent: "രക്ഷിതാവായി തുടരുക", adminPortal: "അഡ്മിന്‍ പോര്‍ട്ടല്‍",
             appSubtitle: "AI കരിയര്‍ മാര്‍ഗ്ഗനിര്‍ദ്ദേശ സഹായി — Sree",
             welcome: role => `സ്വാഗതം, ${role}!`,
+            welcomeBack: name => `വീണ്ടും സ്വാഗതം, ${name}!`,
             welcomeIntro: "പ്രവേശന പരീക്ഷകളും കരിയര്‍ തിരഞ്ഞെടുപ്പുകളും എളുപ്പമാക്കാം.",
             path1: "വഴി 1: പ്രവേശന പരീക്ഷ തിരഞ്ഞെടുത്തു", path2: "വഴി 2: കരിയര്‍ മാര്‍ഗ്ഗനിര്‍ദ്ദേശം",
             examPrompt: "എനിക്ക് തിരഞ്ഞെടുക്കേണ്ട പ്രവേശന പരീക്ഷ അറിയാം",
@@ -199,6 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
             continueStudent: "மாணவராகத் தொடர்க", continueParent: "பெற்றோராகத் தொடர்க", adminPortal: "நிர்வாகி போர்டல்",
             appSubtitle: "AI தொழில் வழிகாட்டி — Sree",
             welcome: role => `வரவேற்கிறோம், ${role}!`,
+            welcomeBack: name => `மீண்டும் வரவேற்கிறோம், ${name}!`,
             welcomeIntro: "நுழைவுத் தேர்வுகளையும் தொழில் தேர்வுகளையும் எளிதாக்குங்கள்.",
             path1: "வழி 1: நுழைவுத் தேர்வு முடிவு செய்யப்பட்டது", path2: "வழி 2: தொழில் வழிகாட்டுதல்",
             examPrompt: "எந்த நுழைவுத் தேர்வை எழுத வேண்டும் என்று எனக்குத் தெரியும்",
@@ -257,6 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
             continueStudent: "విద్యార్థిగా కొనసాగండి", continueParent: "తల్లిదండ్రిగా కొనసాగండి", adminPortal: "అడ్మిన్ పోర్టల్",
             appSubtitle: "AI కెరీర్ మార్గదర్శక సహాయకుడు — Sree",
             welcome: role => `స్వాగతం, ${role}!`,
+            welcomeBack: name => `తిరిగి స్వాగతం, ${name}!`,
             welcomeIntro: "ప్రవేశ పరీక్షలు మరియు కెరీర్ ఎంపికలను సులభం చేసుకోండి.",
             path1: "మార్గం 1: ప్రవేశ పరీక్ష నిర్ణయించబడింది", path2: "మార్గం 2: కెరీర్ మార్గదర్శకం",
             examPrompt: "ఏ ప్రవేశ పరీక్ష రాయాలో నాకు తెలుసు",
@@ -337,7 +343,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (landingInput) landingInput.placeholder = t("typePlaceholder");
         const sreeInput = document.getElementById("sreeTypedInput");
         if (sreeInput) sreeInput.placeholder = t("typePlaceholder");
-        if (welcomeHeading && currentUserRole) welcomeHeading.textContent = t("welcome", currentUserRole);
+        updateWelcomeHeading();
         if (currentLangLabel) currentLangLabel.textContent = t("languageName");
         document.documentElement.lang = currentLanguage;
 
@@ -1057,7 +1063,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await res.json();
                 if (res.ok) {
                     showAuthStatus(registerStatusMessage, "Account created successfully! Logging you in...", "success");
-                    onUserAuthenticated(data.user);
+                    onUserAuthenticated(data.user, true, true);
                 } else {
                     showAuthStatus(registerStatusMessage, data.detail || "Registration failed.", "error");
                 }
@@ -1086,7 +1092,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await res.json();
                 if (res.ok) {
                     showAuthStatus(loginStatusMessage, "Login successful!", "success");
-                    onUserAuthenticated(data.user);
+                    onUserAuthenticated(data.user, true, false);
                 } else {
                     showAuthStatus(loginStatusMessage, data.detail || "Invalid email or password.", "error");
                 }
@@ -1230,7 +1236,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (res.ok) {
                 const data = await res.json();
                 if (data.user) {
-                    onUserAuthenticated(data.user, false);
+                    onUserAuthenticated(data.user, false, false);
                 }
             } else {
                 // Token expired/invalid
@@ -1242,11 +1248,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function onUserAuthenticated(user, autoNavigate = true) {
+    function onUserAuthenticated(user, autoNavigate = true, isNewUser = false) {
         currentUser = user;
+        isNewProfileSession = Boolean(isNewUser);
         authToken = user.token;
         currentUserRole = user.role || "Student";
         localStorage.setItem("entrance_sahaayi_token", authToken);
+
+        // Wipe login/registration form inputs immediately after authentication for safety
+        clearAuthCredentialFields();
 
         // Update UI Badges & Navbar Profile Summary
         syncNavbarProfileChip(user);
@@ -1391,7 +1401,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 adminPasscode = "";
                 adminPasscodeModal.classList.add("hidden");
-                onUserAuthenticated(data.user, true);
+                onUserAuthenticated(data.user, true, false);
             } catch (err) {
                 showAuthStatus(teamLoginStatus, "Server connection error. Please try again.", "error");
             }
@@ -1423,7 +1433,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 adminPasscode = "";
                 adminPasscodeModal.classList.add("hidden");
                 ownerSetupForm.reset();
-                onUserAuthenticated(data.user, true);
+                onUserAuthenticated(data.user, true, true);
             } catch (err) {
                 showAuthStatus(ownerSetupStatus, "Server connection error.", "error");
             }
@@ -1523,7 +1533,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 password: document.getElementById("teamPassword").value,
                 role: document.getElementById("teamRole").value
             };
-            if (teamMgmtStatus) teamMgmtStatus.innerHTML = `<span style="color:#93c5fd;">Creating team account...</span>`;
+            if (teamMgmtStatus) teamMgmtStatus.innerHTML = `<span style="color:var(--primary-text);">Creating team account...</span>`;
             try {
                 const res = await fetch("/api/admin/team", {
                     method: "POST",
@@ -1547,6 +1557,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function loginUserGuest(role) {
         currentUserRole = role;
         currentUser = null;
+        isNewProfileSession = false;
         activeRoleBadge.innerHTML = `<i class="fa-solid fa-user"></i> ${role} Guest`;
         welcomeHeading.textContent = `Welcome, ${role}! 👋`;
         if (sidebarUserName) sidebarUserName.textContent = "Guest User";
@@ -1568,9 +1579,43 @@ document.addEventListener("DOMContentLoaded", () => {
         renderLiveNews();
     }
 
+    function clearAuthCredentialFields() {
+        [
+            loginUserForm,
+            registerUserForm,
+            teamLoginForm,
+            forgotRequestForm,
+            forgotResetForm,
+            ownerSetupForm
+        ].forEach(form => {
+            if (form) {
+                try { form.reset(); } catch (e) {}
+            }
+        });
+        [
+            "loginEmail", "loginPassword",
+            "regFullName", "regEmail", "regPassword",
+            "teamLoginIdentifier", "teamLoginPassword",
+            "forgotEmail", "resetCodeInput", "resetNewPassword", "resetConfirmPassword",
+            "ownerSetupKey", "ownerFullName", "ownerUsername", "ownerEmail", "ownerPassword"
+        ].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
+        [loginStatusMessage, registerStatusMessage, forgotStatusMessage, teamLoginStatus, ownerSetupStatus].forEach(msg => {
+            if (msg) {
+                msg.textContent = "";
+                msg.classList.add("hidden");
+                msg.classList.remove("success", "error", "info");
+            }
+        });
+        if (forgotResetForm) forgotResetForm.classList.add("hidden");
+    }
+
     logoutBtn.addEventListener("click", () => {
         currentUser = null;
         currentUserRole = null;
+        isNewProfileSession = false;
         authToken = null;
         currentSessionId = null;
         userSessions = [];
@@ -1579,6 +1624,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (historyTopicsList) historyTopicsList.innerHTML = `<div class="empty-history-text">Log in to save and resume your conversation topics across sessions.</div>`;
         renderSavedMarksheetState(null);
         resetCollegePredictorState();
+        clearAuthCredentialFields();
         switchScreen(loginScreen);
     });
 
@@ -1914,8 +1960,14 @@ document.addEventListener("DOMContentLoaded", () => {
             adminPasscode = "";
             currentUserRole = null;
             currentUser = null;
+            isNewProfileSession = false;
+            authToken = null;
+            currentSessionId = null;
+            userSessions = [];
+            localStorage.removeItem("entrance_sahaayi_token");
             document.body.classList.remove("admin-mode");
             if (adminPanelBtn) adminPanelBtn.classList.add("hidden");
+            clearAuthCredentialFields();
             stopActiveSreeConversation();
             switchScreen(loginScreen);
         });
@@ -2077,7 +2129,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (currentUser) currentUser.profile = data.profile || {};
                 renderSavedMarksheetState(data.profile || {});
                 if (marksheetUploadStatus) {
-                    marksheetUploadStatus.innerHTML = `<span style="color:#93c5fd;"><i class="fa-solid fa-circle-info"></i> Saved marksheet data cleared from your profile.</span>`;
+                    marksheetUploadStatus.innerHTML = `<span style="color:var(--primary-text);"><i class="fa-solid fa-circle-info"></i> Saved marksheet data cleared from your profile.</span>`;
                 }
             }
         } catch (err) {
@@ -2116,7 +2168,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const actionLabel = isImage ? `Reading marksheet image '${escapeHtmlText(file.name)}' via OCR...` : `Parsing '${escapeHtmlText(file.name)}'...`;
-        marksheetUploadStatus.innerHTML = `<span style="color:#93c5fd;"><i class="fa-solid fa-spinner fa-spin"></i> ${actionLabel}</span>`;
+        marksheetUploadStatus.innerHTML = `<span style="color:var(--primary-text);"><i class="fa-solid fa-spinner fa-spin"></i> ${actionLabel}</span>`;
         landingAnalyzerOutput.innerHTML = `<div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Analyzing uploaded marksheet against official entrance brochures...</div>`;
 
         const formData = new FormData();
@@ -3114,7 +3166,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="review-hub-title">${escapeHtmlText(c.name)}</div>
                     <div class="review-hub-meta">
                         <span><i class="fa-solid fa-location-dot"></i> ${escapeHtmlText(c.location || "India")}</span>
-                        ${c.nirf_rank ? `<span style="color:#fde68a; font-weight:700;">NIRF #${escapeHtmlText(c.nirf_rank)}</span>` : ""}
+                        ${c.nirf_rank ? `<span style="color:var(--accent-amber-text); font-weight:700;">NIRF #${escapeHtmlText(c.nirf_rank)}</span>` : ""}
                         <span><i class="fa-solid fa-file-pen"></i> ${escapeHtmlText((c.exams || []).slice(0, 2).join(", "))}</span>
                     </div>
                     <p class="review-hub-highlights">${escapeHtmlText(c.highlights || `${c.type || "College"} • ${c.fee_estimate || "Check official portal"}`)}</p>
@@ -3209,6 +3261,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // -------------------------------------------------------------
     // 3D-2. USER PROFILE, ACCOUNT SETTINGS & UPLOADED DOCUMENTS
     // -------------------------------------------------------------
+    function updateWelcomeHeading() {
+        if (!welcomeHeading) return;
+        if (currentUser && currentUser.full_name) {
+            const firstName = currentUser.full_name.trim().split(/\s+/)[0] || currentUser.full_name.trim();
+            const greetingKey = isNewProfileSession ? "welcome" : "welcomeBack";
+            welcomeHeading.textContent = `${t(greetingKey, firstName)} 👋`;
+        } else if (currentUserRole) {
+            welcomeHeading.textContent = `${t("welcome", currentUserRole)} 👋`;
+        }
+    }
+
     function syncNavbarProfileChip(user) {
         if (!user) return;
         const displayName = user.full_name || "User";
@@ -3216,9 +3279,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (activeRoleBadge) {
             activeRoleBadge.innerHTML = `<i class="fa-solid fa-user-check"></i> ${escapeHtmlText(displayName)} (${escapeHtmlText(displayRole)})`;
         }
-        if (welcomeHeading) {
-            welcomeHeading.textContent = `Welcome back, ${displayName.split(" ")[0]}! 👋`;
-        }
+        updateWelcomeHeading();
         if (sidebarUserName) sidebarUserName.textContent = displayName;
         if (sidebarUserRole) sidebarUserRole.textContent = `${displayRole} Profile`;
         if (sidebarAvatarCircle) {
@@ -3624,6 +3685,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     renderSavedMarksheetState(null);
                     resetCollegePredictorState();
                     profileDeleteForm.reset();
+                    clearAuthCredentialFields();
                     switchScreen(loginScreen);
                     if (loginStatusMessage) {
                         showAuthStatus(loginStatusMessage, data.message || "Your profile has been permanently deleted.", "info");
@@ -5637,7 +5699,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function uploadFile(file) {
-        uploadStatus.innerHTML = `<span style="color:#93c5fd;"><i class="fa-solid fa-spinner fa-spin"></i> Admin Ingesting '${file.name}'...</span>`;
+        uploadStatus.innerHTML = `<span style="color:var(--primary-text);"><i class="fa-solid fa-spinner fa-spin"></i> Admin Ingesting '${file.name}'...</span>`;
         const formData = new FormData();
         formData.append("file", file);
 
@@ -5871,7 +5933,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btnElement.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Syncing Live Wire...`;
         }
         if (statusElement) {
-            statusElement.innerHTML = `<span style="color:#93c5fd;"><i class="fa-solid fa-spinner fa-spin"></i> Querying NTA, CEE Kerala & National Education wires...</span>`;
+            statusElement.innerHTML = `<span style="color:var(--primary-text);"><i class="fa-solid fa-spinner fa-spin"></i> Querying NTA, CEE Kerala & National Education wires...</span>`;
         }
         try {
             const res = await fetch("/api/news/sync", { method: "POST" });
@@ -6207,7 +6269,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const parent_tip = document.getElementById("newsParentTip").value;
             const urgent = document.getElementById("newsUrgent").checked;
 
-            if (adminNewsStatus) adminNewsStatus.innerHTML = `<span style="color:#93c5fd;"><i class="fa-solid fa-spinner fa-spin"></i> Broadcasting notification to all user profiles...</span>`;
+            if (adminNewsStatus) adminNewsStatus.innerHTML = `<span style="color:var(--primary-text);"><i class="fa-solid fa-spinner fa-spin"></i> Broadcasting notification to all user profiles...</span>`;
 
             try {
                 const res = await fetch("/api/news", {
@@ -6240,4 +6302,96 @@ document.addEventListener("DOMContentLoaded", () => {
     function escapeQuotes(str) {
         return str.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, ' ');
     }
+
+    // -------------------------------------------------------------
+    // PASSWORD VISIBILITY TOGGLE (Eye Icon on Every Password Field)
+    // -------------------------------------------------------------
+    function initPasswordVisibilityToggles() {
+        document.querySelectorAll('input[type="password"]').forEach(input => {
+            if (input.dataset.pwToggleInit === "1") return;
+            input.dataset.pwToggleInit = "1";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "password-input-wrap";
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "password-toggle-btn";
+            toggleBtn.setAttribute("aria-label", "Show password");
+            toggleBtn.setAttribute("aria-pressed", "false");
+            toggleBtn.title = "Show password";
+            toggleBtn.innerHTML = `<i class="fa-regular fa-eye" aria-hidden="true"></i>`;
+            wrapper.appendChild(toggleBtn);
+
+            const setVisibility = (show) => {
+                input.type = show ? "text" : "password";
+                toggleBtn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+                toggleBtn.setAttribute("aria-pressed", show ? "true" : "false");
+                toggleBtn.title = show ? "Hide password" : "Show password";
+                toggleBtn.classList.toggle("is-visible", show);
+                toggleBtn.innerHTML = show
+                    ? `<i class="fa-regular fa-eye-slash" aria-hidden="true"></i>`
+                    : `<i class="fa-regular fa-eye" aria-hidden="true"></i>`;
+            };
+
+            toggleBtn.addEventListener("click", () => {
+                const willShow = input.type === "password";
+                const start = input.selectionStart;
+                const end = input.selectionEnd;
+                setVisibility(willShow);
+                input.focus();
+                try {
+                    if (start !== null && end !== null) {
+                        input.setSelectionRange(start, end);
+                    }
+                } catch (e) {}
+            });
+
+            if (input.form) {
+                input.form.addEventListener("reset", () => setVisibility(false));
+            }
+        });
+    }
+
+    initPasswordVisibilityToggles();
+
+    // -------------------------------------------------------------
+    // LIGHT / DARK THEME TOGGLE (Warm Off-White ↔ Dark Slate)
+    // -------------------------------------------------------------
+    function applyTheme(theme) {
+        const next = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+            localStorage.setItem("entrance_sahaayi_theme", next);
+        } catch (e) {}
+
+        document.querySelectorAll("[data-theme-toggle]").forEach(btn => {
+            const isDark = next === "dark";
+            btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+            btn.setAttribute("title", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+            btn.innerHTML = isDark
+                ? `<i class="fa-solid fa-sun" aria-hidden="true"></i><span>Light Mode</span>`
+                : `<i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark Mode</span>`;
+        });
+    }
+
+    function initThemeToggles() {
+        let initial = "light";
+        try {
+            const saved = localStorage.getItem("entrance_sahaayi_theme");
+            if (saved === "dark" || saved === "light") initial = saved;
+        } catch (e) {}
+        applyTheme(initial);
+
+        document.querySelectorAll("[data-theme-toggle]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+                applyTheme(current === "dark" ? "light" : "dark");
+            });
+        });
+    }
+
+    initThemeToggles();
 });

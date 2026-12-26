@@ -11,7 +11,19 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v39">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("entrance_sahaayi_theme");
+                var theme = saved === "dark" ? "dark" : "light";
+                document.documentElement.setAttribute("data-theme", theme);
+            } catch (e) {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v48">
+    <link rel="stylesheet" href="/static/theme.css?v=sree-marksheet-img-v48">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -30,7 +42,7 @@
                 <div class="splash-aura-glow"></div>
                 
                 <div class="splash-image-container">
-                    <img src="/static/namaste_sree_white_hd.png" alt="Sree AI Namaste Welcome" class="splash-namaste-img">
+                    <img src="/static/namaste_sree_blue_hd.png?v=sree-marksheet-img-v48" alt="Sree AI Namaste Welcome" class="splash-namaste-img">
                 </div>
             </div>
 
@@ -70,16 +82,22 @@
                 <h1 class="portal-title">Entrance Sahaayi</h1>
                 <p class="portal-subtitle">AI-Based Career Guidance & Entrance Exam Assistant after Class 12</p>
 
-                <div class="lang-selector login-language-selector">
-                    <i class="fa-solid fa-language"></i>
-                    <span>Language:</span>
-                    <select id="loginLanguageSelect" aria-label="Select language">
-                        <option value="en-IN">English</option>
-                        <option value="hi-IN">Hindi</option>
-                        <option value="ml-IN">Malayalam</option>
-                        <option value="ta-IN">Tamil</option>
-                        <option value="te-IN">Telugu</option>
-                    </select>
+                <div class="login-top-controls">
+                    <div class="lang-selector login-language-selector">
+                        <i class="fa-solid fa-language"></i>
+                        <span>Language:</span>
+                        <select id="loginLanguageSelect" aria-label="Select language">
+                            <option value="en-IN">English</option>
+                            <option value="hi-IN">Hindi</option>
+                            <option value="ml-IN">Malayalam</option>
+                            <option value="ta-IN">Tamil</option>
+                            <option value="te-IN">Telugu</option>
+                        </select>
+                    </div>
+                    <button type="button" class="theme-toggle-btn" data-theme-toggle aria-pressed="false" title="Switch between Light and Dark Mode">
+                        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                        <span>Dark Mode</span>
+                    </button>
                 </div>
 
                 <!-- Authentication Tabs -->
@@ -91,17 +109,17 @@
 
                 <!-- Auth Form 1: LOGIN -->
                 <div id="authLoginForm" class="auth-tab-content active">
-                    <form id="loginUserForm">
+                    <form id="loginUserForm" autocomplete="off">
                         <div class="auth-form-group">
                             <label for="loginEmail"><i class="fa-solid fa-envelope"></i> Email or Username</label>
-                            <input type="text" id="loginEmail" placeholder="student@example.com or team_username" autocomplete="username" required>
+                            <input type="text" id="loginEmail" placeholder="student@example.com or team_username" autocomplete="off" required>
                         </div>
                         <div class="auth-form-group">
                             <div class="auth-label-row">
                                 <label for="loginPassword"><i class="fa-solid fa-lock"></i> Password</label>
                                 <button type="button" id="forgotPasswordBtn" class="auth-inline-link">Forgot Password?</button>
                             </div>
-                            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="new-password" required>
                         </div>
                         <div id="loginStatusMessage" class="auth-status-msg hidden"></div>
                         <button type="submit" class="btn-primary-lg w-100"><i class="fa-solid fa-right-to-bracket"></i> Log In to My Profile</button>
@@ -257,6 +275,12 @@
                 <div class="header-controls">
                     <!-- Admin Button (visible ONLY when logged in as Owner / Editor) -->
                     <button id="adminPanelBtn" class="btn-admin-nav hidden"><i class="fa-solid fa-sliders"></i> Knowledge Base Control</button>
+
+                    <!-- Light / Dark Mode Toggle -->
+                    <button type="button" id="themeToggleBtn" class="theme-toggle-btn" data-theme-toggle aria-pressed="false" title="Switch between Light and Dark Mode">
+                        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                        <span>Dark Mode</span>
+                    </button>
 
                     <!-- User Profile Summary (Moved from Topics Sidebar beside Sign Out) -->
                     <div id="openProfileBtn" class="user-profile-summary navbar-profile-chip" role="button" tabindex="0" title="View &amp; Manage My Profile and Uploaded Documents" aria-label="Open My Profile">
@@ -1179,7 +1203,13 @@
             <div class="screen-header">
                 <button class="back-btn" id="backToLandingFromAdmin"><i class="fa-solid fa-right-from-bracket"></i> Exit to Login Portal</button>
                 <h2><i class="fa-solid fa-user-shield"></i> Team Content &amp; Admin Control Panel</h2>
-                <span id="adminRolePill" class="admin-role-pill hidden">Owner • Full Access</span>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="theme-toggle-btn" data-theme-toggle aria-pressed="false" title="Switch between Light and Dark Mode">
+                        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                        <span>Dark Mode</span>
+                    </button>
+                    <span id="adminRolePill" class="admin-role-pill hidden">Owner • Full Access</span>
+                </div>
             </div>
             <div id="editorAccessNotice" class="editor-access-notice hidden">
                 <i class="fa-solid fa-shield-halved"></i>
@@ -1787,9 +1817,9 @@
             </div>
 
             <!-- Team Member Login Form -->
-            <form id="teamLoginForm" class="team-modal-form">
-                <input type="text" id="teamLoginIdentifier" placeholder="Username or Email" autocomplete="username" required>
-                <input type="password" id="teamLoginPassword" placeholder="Password" autocomplete="current-password" required>
+            <form id="teamLoginForm" class="team-modal-form" autocomplete="off">
+                <input type="text" id="teamLoginIdentifier" placeholder="Username or Email" autocomplete="off" required>
+                <input type="password" id="teamLoginPassword" placeholder="Password" autocomplete="new-password" required>
                 <div class="auth-label-row" style="margin-top:-2px;">
                     <span style="font-size:0.75rem; color:#94a3b8;">Forgot your team password?</span>
                     <button type="button" id="teamForgotPasswordBtn" class="auth-inline-link">Forgot Password?</button>
@@ -1818,6 +1848,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v39"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v48"></script>
 </body>
 </html>
