@@ -91,6 +91,19 @@ class UpdateProfileRequest(BaseModel):
     interests: Optional[List[str]] = None
     budget: Optional[str] = None
 
+class UpdateAccountRequest(BaseModel):
+    full_name: Optional[str] = None
+    username: Optional[str] = None
+    email: Optional[str] = None
+    stream: Optional[str] = None
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+class DeleteAccountRequest(BaseModel):
+    password: str
+
 class CreateSessionRequest(BaseModel):
     title: Optional[str] = "New Topic"
     persona: Optional[str] = "Student"
@@ -329,6 +342,79 @@ def update_profile(req: UpdateProfileRequest, x_user_token: Optional[str] = Head
     updated_profile = db.update_user_profile(current_user["id"], update_data)
     return {"message": "Profile updated successfully!", "profile": updated_profile}
 
+@app.put("/api/auth/account")
+def update_account(req: UpdateAccountRequest, x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    try:
+        updated_user = db.update_user_account(
+            user_id=current_user["id"],
+            full_name=req.full_name,
+            username=req.username,
+            email=req.email,
+            stream=req.stream,
+        )
+        return {"message": "Profile details updated successfully!", "user": updated_user}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/auth/change-password")
+def change_password(req: ChangePasswordRequest, x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    try:
+        updated_user = db.change_user_password(
+            user_id=current_user["id"],
+            current_password=req.current_password,
+            new_password=req.new_password,
+        )
+        return {"message": "Password changed successfully!", "user": updated_user}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.delete("/api/auth/account")
+def delete_account(req: DeleteAccountRequest, x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    try:
+        db.delete_user_account(user_id=current_user["id"], password=req.password)
+        return {"message": "Your profile and all saved data have been permanently deleted."}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.get("/api/auth/my-documents")
+def get_my_documents(x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    docs = db.get_user_uploaded_documents(current_user["id"])
+    payload: Dict[str, Any] = {
+        "documents": docs,
+        "storage_policy": "Only extracted marks and text are stored. Raw uploaded marksheet files are deleted immediately after processing.",
+    }
+    if current_user.get("role") in TEAM_ROLES:
+        payload["kb_documents"] = rag.get_stats().get("document_details", [])
+    return payload
+
+@app.delete("/api/auth/my-documents/{doc_id}")
+def delete_my_document(doc_id: str, x_user_token: Optional[str] = Header(None), authorization: Optional[str] = Header(None)):
+    current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    try:
+        updated_profile = db.remove_user_uploaded_document(current_user["id"], doc_id)
+        remaining_docs = db.get_user_uploaded_documents(current_user["id"])
+        return {
+            "message": "Saved document record removed from your profile.",
+            "documents": remaining_docs,
+            "profile": updated_profile,
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
 # -------------------------------------------------------------
 # ChatGPT / Gemini Style Chat Sessions & History Endpoints
 # -------------------------------------------------------------
@@ -522,6 +608,7 @@ def analyze_profile(req: ProfileRequest, x_user_token: Optional[str] = Header(No
     )
     current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
     if current_user:
+        now_iso = datetime.now(timezone.utc).isoformat()
         profile_update = {
             "stream": req.stream,
             "class12_marks": req.class12_marks,
@@ -534,12 +621,28 @@ def analyze_profile(req: ProfileRequest, x_user_token: Optional[str] = Header(No
             "marksheet_saved": True,
             "source_type": "manual_entry",
             "marksheet_filename": "Manual Profile Entry",
-            "marksheet_uploaded_at": datetime.now(timezone.utc).isoformat(),
+            "marksheet_uploaded_at": now_iso,
             "marksheet_snippet": "",
             "marksheet_text": "",
             "recommendations": result.get("recommendations", [])
         }
-        updated_profile = db.update_user_profile(current_user["id"], profile_update)
+        doc_record = {
+            "id": f"doc_{uuid.uuid4().hex[:10]}",
+            "filename": "Manual Profile Entry",
+            "uploaded_at": now_iso,
+            "source_type": "manual_entry",
+            "stream": req.stream,
+            "class12_marks": req.class12_marks,
+            "physics": req.physics if req.physics else None,
+            "chemistry": None,
+            "math": req.math if req.math else None,
+            "bio": req.bio if req.bio else None,
+            "snippet": "",
+            "text": "",
+            "interests": req.interests or [],
+            "budget": req.budget or "Govt / Merit",
+        }
+        updated_profile = db.add_uploaded_document_record(current_user["id"], doc_record, profile_update)
         result["saved_to_profile"] = True
         result["profile"] = updated_profile
     else:
@@ -579,6 +682,8 @@ async def upload_marksheet(
         current_user = get_current_user(x_user_token=x_user_token, authorization=authorization)
         if current_user:
             extracted_marks = result.get("extracted_marks", {})
+            now_iso = datetime.now(timezone.utc).isoformat()
+            clean_filename = os.path.basename(file.filename)
             profile_update = {
                 "stream": result.get("detected_stream"),
                 "class12_marks": result.get("detected_percentage"),
@@ -590,13 +695,29 @@ async def upload_marksheet(
                 "budget": budget,
                 "marksheet_saved": True,
                 "source_type": "marksheet_upload",
-                "marksheet_filename": os.path.basename(file.filename),
-                "marksheet_uploaded_at": datetime.now(timezone.utc).isoformat(),
+                "marksheet_filename": clean_filename,
+                "marksheet_uploaded_at": now_iso,
                 "marksheet_snippet": result.get("extracted_snippet", ""),
                 "marksheet_text": result.get("extracted_text", ""),
                 "recommendations": result.get("recommendations", [])
             }
-            updated_profile = db.update_user_profile(current_user["id"], profile_update)
+            doc_record = {
+                "id": f"doc_{uuid.uuid4().hex[:10]}",
+                "filename": clean_filename,
+                "uploaded_at": now_iso,
+                "source_type": "marksheet_upload",
+                "stream": result.get("detected_stream"),
+                "class12_marks": result.get("detected_percentage"),
+                "physics": extracted_marks.get("physics"),
+                "chemistry": extracted_marks.get("chemistry"),
+                "math": extracted_marks.get("math"),
+                "bio": extracted_marks.get("bio"),
+                "snippet": result.get("extracted_snippet", ""),
+                "text": (result.get("extracted_text") or "")[:4000],
+                "interests": interests_list,
+                "budget": budget,
+            }
+            updated_profile = db.add_uploaded_document_record(current_user["id"], doc_record, profile_update)
             result["saved_to_profile"] = True
             result["profile"] = updated_profile
         else:

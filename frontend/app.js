@@ -473,6 +473,45 @@ document.addEventListener("DOMContentLoaded", () => {
     const adminScreen = document.getElementById("adminScreen");
     const adminBroadcastScreen = document.getElementById("adminBroadcastScreen");
     const vectorDbScreen = document.getElementById("vectorDbScreen");
+    const profileScreen = document.getElementById("profileScreen");
+    const openProfileBtn = document.getElementById("openProfileBtn");
+    const backFromProfileBtn = document.getElementById("backFromProfileBtn");
+    const profileHeaderRoleBadge = document.getElementById("profileHeaderRoleBadge");
+    const profileGuestNotice = document.getElementById("profileGuestNotice");
+    const profileGoToLoginBtn = document.getElementById("profileGoToLoginBtn");
+    const profileAuthedContent = document.getElementById("profileAuthedContent");
+    const profileAvatarLg = document.getElementById("profileAvatarLg");
+    const profileHeroName = document.getElementById("profileHeroName");
+    const profileHeroRole = document.getElementById("profileHeroRole");
+    const profileHeroUsername = document.getElementById("profileHeroUsername");
+    const profileHeroEmail = document.getElementById("profileHeroEmail");
+    const profileHeroStream = document.getElementById("profileHeroStream");
+    const profileHeroJoined = document.getElementById("profileHeroJoined");
+    const profileAccountForm = document.getElementById("profileAccountForm");
+    const profileEditFullName = document.getElementById("profileEditFullName");
+    const profileEditUsername = document.getElementById("profileEditUsername");
+    const profileEditEmail = document.getElementById("profileEditEmail");
+    const profileEditStream = document.getElementById("profileEditStream");
+    const profileAccountStatus = document.getElementById("profileAccountStatus");
+    const saveProfileAccountBtn = document.getElementById("saveProfileAccountBtn");
+    const profilePasswordForm = document.getElementById("profilePasswordForm");
+    const profileCurrentPassword = document.getElementById("profileCurrentPassword");
+    const profileNewPassword = document.getElementById("profileNewPassword");
+    const profileConfirmPassword = document.getElementById("profileConfirmPassword");
+    const profilePasswordStatus = document.getElementById("profilePasswordStatus");
+    const saveProfilePasswordBtn = document.getElementById("saveProfilePasswordBtn");
+    const profileDocsCountBadge = document.getElementById("profileDocsCountBadge");
+    const profileDocsStatus = document.getElementById("profileDocsStatus");
+    const profileDocumentsList = document.getElementById("profileDocumentsList");
+    const profileTeamKbSection = document.getElementById("profileTeamKbSection");
+    const profileKbDocsList = document.getElementById("profileKbDocsList");
+    const profileOpenVectorDbBtn = document.getElementById("profileOpenVectorDbBtn");
+    const profileDeleteForm = document.getElementById("profileDeleteForm");
+    const deleteAccountPassword = document.getElementById("deleteAccountPassword");
+    const deleteAccountConfirmCheck = document.getElementById("deleteAccountConfirmCheck");
+    const deleteAccountStatus = document.getElementById("deleteAccountStatus");
+    const deleteAccountSubmitBtn = document.getElementById("deleteAccountSubmitBtn");
+    let profileReturnScreen = null;
     const btnOpenVectorDb = document.getElementById("btnOpenVectorDb");
     const backToAdminFromVectorDb = document.getElementById("backToAdminFromVectorDb");
     const reindexDocsBtn = document.getElementById("reindexDocsBtn");
@@ -908,16 +947,8 @@ document.addEventListener("DOMContentLoaded", () => {
         currentUserRole = user.role || "Student";
         localStorage.setItem("entrance_sahaayi_token", authToken);
 
-        // Update UI Badges & Sidebar Profile Summary
-        activeRoleBadge.innerHTML = `<i class="fa-solid fa-user-check"></i> ${user.full_name} (${user.role})`;
-        welcomeHeading.textContent = `Welcome back, ${user.full_name.split(" ")[0]}! 👋`;
-
-        if (sidebarUserName) sidebarUserName.textContent = user.full_name;
-        if (sidebarUserRole) sidebarUserRole.textContent = `${user.role} Profile`;
-        if (sidebarAvatarCircle) {
-            const initials = user.full_name.split(" ").map(n => n[0]).join("").toUpperCase().substring(0, 2);
-            sidebarAvatarCircle.textContent = initials || "U";
-        }
+        // Update UI Badges & Navbar Profile Summary
+        syncNavbarProfileChip(user);
 
         // Fetch User Saved Topics & History
         fetchUserSessions();
@@ -1261,7 +1292,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 examVideoPlayer.pause();
             } catch (e) {}
         }
-        [loginScreen, landingScreen, rankPredictorScreen, collegePredictorScreen, rankingsScreen, coursesScreen, examDetailScreen, adminScreen, adminBroadcastScreen, vectorDbScreen].forEach(s => {
+        [loginScreen, landingScreen, rankPredictorScreen, collegePredictorScreen, rankingsScreen, coursesScreen, examDetailScreen, adminScreen, adminBroadcastScreen, vectorDbScreen, profileScreen].forEach(s => {
             if (s) {
                 s.classList.add("hidden");
                 s.classList.remove("active");
@@ -2883,6 +2914,439 @@ document.addEventListener("DOMContentLoaded", () => {
             fetchDBStats();
             switchScreen(adminScreen);
             window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+
+    // -------------------------------------------------------------
+    // 3D-2. USER PROFILE, ACCOUNT SETTINGS & UPLOADED DOCUMENTS
+    // -------------------------------------------------------------
+    function syncNavbarProfileChip(user) {
+        if (!user) return;
+        const displayName = user.full_name || "User";
+        const displayRole = user.role || "Student";
+        if (activeRoleBadge) {
+            activeRoleBadge.innerHTML = `<i class="fa-solid fa-user-check"></i> ${escapeHtmlText(displayName)} (${escapeHtmlText(displayRole)})`;
+        }
+        if (welcomeHeading) {
+            welcomeHeading.textContent = `Welcome back, ${displayName.split(" ")[0]}! 👋`;
+        }
+        if (sidebarUserName) sidebarUserName.textContent = displayName;
+        if (sidebarUserRole) sidebarUserRole.textContent = `${displayRole} Profile`;
+        if (sidebarAvatarCircle) {
+            const initials = displayName.split(/\s+/).filter(Boolean).map(n => n[0]).join("").toUpperCase().substring(0, 2);
+            sidebarAvatarCircle.textContent = initials || "U";
+        }
+    }
+
+    function clearProfileStatusMessages() {
+        [profileAccountStatus, profilePasswordStatus, profileDocsStatus, deleteAccountStatus].forEach(el => {
+            if (el) {
+                el.textContent = "";
+                el.classList.add("hidden");
+                el.classList.remove("success", "error", "info");
+            }
+        });
+    }
+
+    function populateProfileOverviewAndForm(user) {
+        if (!user) return;
+        const name = user.full_name || "User";
+        const initials = name.split(/\s+/).filter(Boolean).map(n => n[0]).join("").toUpperCase().substring(0, 2) || "U";
+        const profile = user.profile || {};
+        const role = user.role || "Student";
+
+        if (profileAvatarLg) profileAvatarLg.textContent = initials;
+        if (profileHeroName) profileHeroName.textContent = name;
+        if (profileHeroRole) {
+            profileHeroRole.textContent = role;
+            profileHeroRole.className = `profile-role-badge sm role-${role.toLowerCase()}`;
+        }
+        if (profileHeaderRoleBadge) {
+            profileHeaderRoleBadge.textContent = `${role} Account`;
+            profileHeaderRoleBadge.className = `profile-role-badge role-${role.toLowerCase()}`;
+        }
+        if (profileHeroUsername) profileHeroUsername.textContent = user.username ? user.username : "Not set yet";
+        if (profileHeroEmail) profileHeroEmail.textContent = user.email || "—";
+        if (profileHeroStream) profileHeroStream.textContent = profile.stream || "Not specified";
+        if (profileHeroJoined) {
+            if (user.created_at) {
+                const d = new Date(String(user.created_at).replace(" ", "T"));
+                profileHeroJoined.textContent = isNaN(d.getTime()) ? String(user.created_at) : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+            } else {
+                profileHeroJoined.textContent = "Active";
+            }
+        }
+
+        if (profileEditFullName) profileEditFullName.value = user.full_name || "";
+        if (profileEditUsername) profileEditUsername.value = user.username || "";
+        if (profileEditEmail) profileEditEmail.value = user.email || "";
+        if (profileEditStream) profileEditStream.value = profile.stream || "";
+    }
+
+    function renderProfileUploadedDocuments(docs, kbDocs) {
+        if (profileDocsCountBadge) {
+            profileDocsCountBadge.textContent = String((docs || []).length);
+        }
+        if (profileDocumentsList) {
+            if (!docs || docs.length === 0) {
+                profileDocumentsList.innerHTML = `
+                    <div class="profile-empty-docs">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <p>No marksheets or academic documents uploaded yet.</p>
+                        <small>Upload a marksheet in Path 2 on the Welcome page and its extracted marks &amp; text will appear here automatically.</small>
+                    </div>
+                `;
+            } else {
+                profileDocumentsList.innerHTML = docs.map(doc => {
+                    const isManual = doc.source_type === "manual_entry";
+                    const title = escapeHtmlText(doc.filename || (isManual ? "Manual Profile Entry" : "Uploaded Marksheet"));
+                    const dateStr = doc.uploaded_at
+                        ? (() => {
+                            const d = new Date(doc.uploaded_at);
+                            return isNaN(d.getTime()) ? escapeHtmlText(doc.uploaded_at) : escapeHtmlText(d.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }));
+                        })()
+                        : "Saved earlier";
+
+                    const badges = [];
+                    if (doc.stream) badges.push(`<span class="profile-doc-chip stream">${escapeHtmlText(doc.stream)}</span>`);
+                    if (doc.class12_marks !== null && doc.class12_marks !== undefined && doc.class12_marks !== "") {
+                        badges.push(`<span class="profile-doc-chip overall">Overall: ${escapeHtmlText(doc.class12_marks)}%</span>`);
+                    }
+                    if (doc.physics !== null && doc.physics !== undefined && doc.physics !== 0) badges.push(`<span class="profile-doc-chip">Phy: ${escapeHtmlText(doc.physics)}</span>`);
+                    if (doc.chemistry !== null && doc.chemistry !== undefined && doc.chemistry !== 0) badges.push(`<span class="profile-doc-chip">Chem: ${escapeHtmlText(doc.chemistry)}</span>`);
+                    if (doc.math !== null && doc.math !== undefined && doc.math !== 0) badges.push(`<span class="profile-doc-chip">Math: ${escapeHtmlText(doc.math)}</span>`);
+                    if (doc.bio !== null && doc.bio !== undefined && doc.bio !== 0) badges.push(`<span class="profile-doc-chip">Bio: ${escapeHtmlText(doc.bio)}</span>`);
+
+                    const snippetText = (doc.snippet || doc.text || "").trim();
+                    const snippetHtml = snippetText
+                        ? `<details class="profile-doc-details">
+                               <summary><i class="fa-solid fa-align-left"></i> View extracted text</summary>
+                               <pre>${escapeHtmlText(snippetText)}</pre>
+                           </details>`
+                        : "";
+
+                    const safeId = escapeHtmlText(doc.id || "");
+                    return `
+                        <div class="profile-doc-item" data-doc-id="${safeId}">
+                            <div class="profile-doc-top">
+                                <div class="profile-doc-title-wrap">
+                                    <span class="profile-doc-icon ${isManual ? "manual" : "upload"}">
+                                        <i class="fa-solid ${isManual ? "fa-pen-to-square" : "fa-file-lines"}"></i>
+                                    </span>
+                                    <div>
+                                        <div class="profile-doc-name">${title}</div>
+                                        <div class="profile-doc-meta">
+                                            <span>${isManual ? "Manual Entry" : "Extracted Marksheet"}</span>
+                                            <span>&bull;</span>
+                                            <span>${dateStr}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-remove-profile-doc" data-doc-id="${safeId}" title="Remove this saved document record">
+                                    <i class="fa-solid fa-trash-can"></i> Remove
+                                </button>
+                            </div>
+                            ${badges.length ? `<div class="profile-doc-chips">${badges.join("")}</div>` : ""}
+                            ${snippetHtml}
+                        </div>
+                    `;
+                }).join("");
+
+                profileDocumentsList.querySelectorAll(".btn-remove-profile-doc").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const id = btn.getAttribute("data-doc-id");
+                        if (id) removeProfileDocument(id);
+                    });
+                });
+            }
+        }
+
+        if (profileTeamKbSection && profileKbDocsList) {
+            const isTeam = currentUser && (currentUser.role === "Owner" || currentUser.role === "Editor");
+            if (isTeam && Array.isArray(kbDocs)) {
+                profileTeamKbSection.classList.remove("hidden");
+                if (kbDocs.length === 0) {
+                    profileKbDocsList.innerHTML = `<div class="profile-empty-docs" style="padding:14px;">No official brochures indexed yet.</div>`;
+                } else {
+                    profileKbDocsList.innerHTML = kbDocs.map(doc => `
+                        <div class="profile-kb-mini-item">
+                            <span><i class="fa-solid fa-file-pdf" style="color:#f87171;"></i> ${escapeHtmlText(doc.name || "")}</span>
+                            <span class="profile-doc-chip">${escapeHtmlText(String(doc.chunks || 0))} chunks</span>
+                        </div>
+                    `).join("");
+                }
+            } else {
+                profileTeamKbSection.classList.add("hidden");
+            }
+        }
+    }
+
+    async function fetchProfileDetailsAndDocuments() {
+        if (!authToken) return;
+        try {
+            const [meRes, docsRes] = await Promise.all([
+                fetch("/api/auth/me", { headers: { "X-User-Token": authToken } }),
+                fetch("/api/auth/my-documents", { headers: { "X-User-Token": authToken } }),
+            ]);
+            if (meRes.ok) {
+                const meData = await meRes.json();
+                if (meData.user) {
+                    currentUser = { ...meData.user, token: meData.user.token || authToken };
+                    syncNavbarProfileChip(currentUser);
+                    populateProfileOverviewAndForm(currentUser);
+                }
+            }
+            if (docsRes.ok) {
+                const docsData = await docsRes.json();
+                renderProfileUploadedDocuments(docsData.documents || [], docsData.kb_documents || null);
+            } else if (profileDocumentsList) {
+                profileDocumentsList.innerHTML = `<div class="profile-empty-docs">Could not load your documents right now.</div>`;
+            }
+        } catch (err) {
+            if (profileDocumentsList) {
+                profileDocumentsList.innerHTML = `<div class="profile-empty-docs">Server connection error while loading documents.</div>`;
+            }
+        }
+    }
+
+    async function removeProfileDocument(docId) {
+        if (!authToken) return;
+        if (!confirm("Remove this saved document record from your profile? (Raw files are already deleted on upload.)")) {
+            return;
+        }
+        try {
+            const res = await fetch(`/api/auth/my-documents/${encodeURIComponent(docId)}`, {
+                method: "DELETE",
+                headers: { "X-User-Token": authToken }
+            });
+            const data = await res.json();
+            if (res.ok) {
+                if (currentUser) currentUser.profile = data.profile || {};
+                renderSavedMarksheetState(data.profile || {});
+                renderProfileUploadedDocuments(data.documents || [], null);
+                showAuthStatus(profileDocsStatus, data.message || "Document removed.", "success");
+            } else {
+                showAuthStatus(profileDocsStatus, data.detail || "Could not remove document.", "error");
+            }
+        } catch (err) {
+            showAuthStatus(profileDocsStatus, "Network error while removing document.", "error");
+        }
+    }
+
+    function openProfileScreen() {
+        if (!profileScreen) return;
+        if (adminScreen && adminScreen.classList.contains("active")) {
+            profileReturnScreen = adminScreen;
+        } else {
+            profileReturnScreen = landingScreen;
+        }
+        clearProfileStatusMessages();
+        if (profilePasswordForm) profilePasswordForm.reset();
+        if (profileDeleteForm) profileDeleteForm.reset();
+
+        switchScreen(profileScreen);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (!currentUser || !authToken) {
+            if (profileGuestNotice) profileGuestNotice.classList.remove("hidden");
+            if (profileAuthedContent) profileAuthedContent.classList.add("hidden");
+            if (profileHeaderRoleBadge) {
+                profileHeaderRoleBadge.textContent = "Guest Mode";
+                profileHeaderRoleBadge.className = "profile-role-badge role-guest";
+            }
+            return;
+        }
+
+        if (profileGuestNotice) profileGuestNotice.classList.add("hidden");
+        if (profileAuthedContent) profileAuthedContent.classList.remove("hidden");
+        populateProfileOverviewAndForm(currentUser);
+        if (profileDocumentsList) {
+            profileDocumentsList.innerHTML = `<div class="profile-empty-docs"><i class="fa-solid fa-spinner fa-spin"></i> Loading your uploaded documents...</div>`;
+        }
+        fetchProfileDetailsAndDocuments();
+    }
+
+    if (openProfileBtn) {
+        openProfileBtn.addEventListener("click", openProfileScreen);
+        openProfileBtn.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openProfileScreen();
+            }
+        });
+    }
+
+    if (backFromProfileBtn) {
+        backFromProfileBtn.addEventListener("click", () => {
+            const target = profileReturnScreen || (currentUser && (currentUser.role === "Owner" || currentUser.role === "Editor") ? adminScreen : landingScreen);
+            switchScreen(target || landingScreen);
+        });
+    }
+
+    if (profileGoToLoginBtn) {
+        profileGoToLoginBtn.addEventListener("click", () => {
+            switchScreen(loginScreen);
+        });
+    }
+
+    if (profileOpenVectorDbBtn && vectorDbScreen) {
+        profileOpenVectorDbBtn.addEventListener("click", () => {
+            if (vdbActionStatus) vdbActionStatus.textContent = "";
+            switchScreen(vectorDbScreen);
+            fetchDBStats();
+        });
+    }
+
+    if (profileAccountForm) {
+        profileAccountForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!authToken) return;
+            const fullName = profileEditFullName ? profileEditFullName.value.trim() : "";
+            const username = profileEditUsername ? profileEditUsername.value.trim() : "";
+            const email = profileEditEmail ? profileEditEmail.value.trim() : "";
+            const stream = profileEditStream ? profileEditStream.value : "";
+
+            if (saveProfileAccountBtn) saveProfileAccountBtn.disabled = true;
+            showAuthStatus(profileAccountStatus, "Saving profile changes...", "info");
+            try {
+                const res = await fetch("/api/auth/account", {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-User-Token": authToken
+                    },
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        username: username,
+                        email: email,
+                        stream: stream
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.user) {
+                    currentUser = { ...data.user, token: data.user.token || authToken };
+                    syncNavbarProfileChip(currentUser);
+                    populateProfileOverviewAndForm(currentUser);
+                    renderSavedMarksheetState(currentUser.profile || {});
+                    showAuthStatus(profileAccountStatus, data.message || "Profile updated successfully!", "success");
+                } else {
+                    showAuthStatus(profileAccountStatus, data.detail || "Could not update profile details.", "error");
+                }
+            } catch (err) {
+                showAuthStatus(profileAccountStatus, "Server connection error while saving profile.", "error");
+            } finally {
+                if (saveProfileAccountBtn) saveProfileAccountBtn.disabled = false;
+            }
+        });
+    }
+
+    if (profilePasswordForm) {
+        profilePasswordForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!authToken) return;
+            const currentPassword = profileCurrentPassword ? profileCurrentPassword.value : "";
+            const newPassword = profileNewPassword ? profileNewPassword.value : "";
+            const confirmPassword = profileConfirmPassword ? profileConfirmPassword.value : "";
+
+            if (newPassword.length < 6) {
+                showAuthStatus(profilePasswordStatus, "New password must be at least 6 characters long.", "error");
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showAuthStatus(profilePasswordStatus, "New password and confirmation do not match.", "error");
+                return;
+            }
+
+            if (saveProfilePasswordBtn) saveProfilePasswordBtn.disabled = true;
+            showAuthStatus(profilePasswordStatus, "Updating password...", "info");
+            try {
+                const res = await fetch("/api/auth/change-password", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-User-Token": authToken
+                    },
+                    body: JSON.stringify({
+                        current_password: currentPassword,
+                        new_password: newPassword
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.user) {
+                    currentUser = data.user;
+                    if (data.user.token) {
+                        authToken = data.user.token;
+                        localStorage.setItem("entrance_sahaayi_token", authToken);
+                    }
+                    profilePasswordForm.reset();
+                    showAuthStatus(profilePasswordStatus, data.message || "Password changed successfully!", "success");
+                } else {
+                    showAuthStatus(profilePasswordStatus, data.detail || "Could not change password.", "error");
+                }
+            } catch (err) {
+                showAuthStatus(profilePasswordStatus, "Server connection error while changing password.", "error");
+            } finally {
+                if (saveProfilePasswordBtn) saveProfilePasswordBtn.disabled = false;
+            }
+        });
+    }
+
+    if (profileDeleteForm) {
+        profileDeleteForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!authToken) return;
+            const password = deleteAccountPassword ? deleteAccountPassword.value : "";
+            if (!password) {
+                showAuthStatus(deleteAccountStatus, "Please enter your current password.", "error");
+                return;
+            }
+            if (!deleteAccountConfirmCheck || !deleteAccountConfirmCheck.checked) {
+                showAuthStatus(deleteAccountStatus, "Please check the confirmation box before deleting your profile.", "error");
+                return;
+            }
+            if (!confirm("Are you absolutely sure you want to permanently delete your profile and all saved chats, topics, and marksheet data? This cannot be undone.")) {
+                return;
+            }
+
+            if (deleteAccountSubmitBtn) deleteAccountSubmitBtn.disabled = true;
+            showAuthStatus(deleteAccountStatus, "Deleting your profile permanently...", "info");
+            try {
+                const res = await fetch("/api/auth/account", {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-User-Token": authToken
+                    },
+                    body: JSON.stringify({ password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    currentUser = null;
+                    currentUserRole = null;
+                    authToken = null;
+                    currentSessionId = null;
+                    userSessions = [];
+                    localStorage.removeItem("entrance_sahaayi_token");
+                    document.body.classList.remove("admin-mode");
+                    if (historyTopicsList) {
+                        historyTopicsList.innerHTML = `<div class="empty-history-text">Log in to save and resume your conversation topics across sessions.</div>`;
+                    }
+                    if (adminPanelBtn) adminPanelBtn.classList.add("hidden");
+                    renderSavedMarksheetState(null);
+                    resetCollegePredictorState();
+                    profileDeleteForm.reset();
+                    switchScreen(loginScreen);
+                    if (loginStatusMessage) {
+                        showAuthStatus(loginStatusMessage, data.message || "Your profile has been permanently deleted.", "info");
+                    }
+                } else {
+                    showAuthStatus(deleteAccountStatus, data.detail || "Could not delete profile.", "error");
+                }
+            } catch (err) {
+                showAuthStatus(deleteAccountStatus, "Server connection error while deleting profile.", "error");
+            } finally {
+                if (deleteAccountSubmitBtn) deleteAccountSubmitBtn.disabled = false;
+            }
         });
     }
 

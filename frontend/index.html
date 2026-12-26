@@ -11,7 +11,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v35">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v37">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -235,15 +235,6 @@
                     <!-- Loaded dynamically via JavaScript -->
                 </div>
             </div>
-            <div class="sidebar-footer">
-                <div class="user-profile-summary">
-                    <div class="avatar-circle" id="sidebarAvatarCircle">U</div>
-                    <div class="user-info">
-                        <div class="user-name" id="sidebarUserName">Guest User</div>
-                        <div class="user-role" id="sidebarUserRole">Student Mode</div>
-                    </div>
-                </div>
-            </div>
         </aside>
         <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
@@ -264,9 +255,19 @@
                 </div>
 
                 <div class="header-controls">
-                    <!-- Admin Button (visible ONLY when logged in as Admin) -->
+                    <!-- Admin Button (visible ONLY when logged in as Owner / Editor) -->
                     <button id="adminPanelBtn" class="btn-admin-nav hidden"><i class="fa-solid fa-sliders"></i> Knowledge Base Control</button>
-                    
+
+                    <!-- User Profile Summary (Moved from Topics Sidebar beside Sign Out) -->
+                    <div id="openProfileBtn" class="user-profile-summary navbar-profile-chip" role="button" tabindex="0" title="View &amp; Manage My Profile and Uploaded Documents" aria-label="Open My Profile">
+                        <div class="avatar-circle" id="sidebarAvatarCircle">U</div>
+                        <div class="user-info">
+                            <div class="user-name" id="sidebarUserName">Guest User</div>
+                            <div class="user-role" id="sidebarUserRole">Student Mode</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right navbar-profile-chevron" aria-hidden="true"></i>
+                    </div>
+
                     <!-- Logout / Switch Account -->
                     <button id="logoutBtn" class="logout-btn" title="Sign Out / Switch User"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
                 </div>
@@ -1417,6 +1418,173 @@
             </div>
         </div>
 
+        <!-- SCREEN 5: USER PROFILE, SETTINGS & UPLOADED DOCUMENTS PAGE -->
+        <div id="profileScreen" class="screen-view hidden">
+            <div class="screen-header tool-page-header">
+                <button type="button" class="back-btn" id="backFromProfileBtn"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <div class="courses-hero-title-wrap">
+                    <h2>My Profile &amp; Uploaded Documents</h2>
+                    <p>View your account details, update credentials, review uploaded marksheets, or delete your profile.</p>
+                </div>
+                <span id="profileHeaderRoleBadge" class="profile-role-badge">Profile</span>
+            </div>
+
+            <!-- Guest Mode Notice -->
+            <div id="profileGuestNotice" class="kb-card profile-guest-card hidden">
+                <div class="profile-guest-icon"><i class="fa-solid fa-user-clock"></i></div>
+                <h3>You are browsing in Guest Mode</h3>
+                <p>Guest sessions do not save profile details, passwords, or uploaded marksheets. Create a free Student or Parent account (or log in) to manage your profile and keep your uploaded document records.</p>
+                <button type="button" id="profileGoToLoginBtn" class="btn-primary-lg"><i class="fa-solid fa-right-to-bracket"></i> Log In / Create Profile</button>
+            </div>
+
+            <!-- Authenticated Profile Content -->
+            <div id="profileAuthedContent" class="profile-page-content hidden">
+                <!-- Profile Overview Header Card -->
+                <div class="kb-card profile-overview-card">
+                    <div class="profile-overview-left">
+                        <div class="profile-avatar-lg" id="profileAvatarLg">U</div>
+                        <div class="profile-overview-meta">
+                            <div class="profile-name-row">
+                                <h3 id="profileHeroName">User Name</h3>
+                                <span id="profileHeroRole" class="profile-role-badge sm">Student</span>
+                            </div>
+                            <div class="profile-meta-chips">
+                                <span><i class="fa-solid fa-at"></i> <strong id="profileHeroUsername">Not set</strong></span>
+                                <span><i class="fa-solid fa-envelope"></i> <span id="profileHeroEmail">user@example.com</span></span>
+                                <span id="profileHeroStreamWrap"><i class="fa-solid fa-graduation-cap"></i> <span id="profileHeroStream">Not specified</span></span>
+                                <span id="profileHeroJoinedWrap"><i class="fa-regular fa-calendar"></i> Joined <span id="profileHeroJoined">—</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Settings & Documents Grid -->
+                <div class="profile-main-grid">
+                    <!-- Left Column: Edit Details + Change Password -->
+                    <div class="profile-col-stack">
+                        <div class="kb-card profile-section-card">
+                            <div class="profile-card-head">
+                                <h3><i class="fa-solid fa-id-card"></i> Profile Details</h3>
+                                <p>Update your full name, username, connected email ID, or academic stream.</p>
+                            </div>
+                            <form id="profileAccountForm" class="profile-form">
+                                <div class="profile-form-group">
+                                    <label for="profileEditFullName"><i class="fa-solid fa-user"></i> Full Name</label>
+                                    <input type="text" id="profileEditFullName" placeholder="Your full name" required>
+                                </div>
+                                <div class="profile-form-row">
+                                    <div class="profile-form-group">
+                                        <label for="profileEditUsername"><i class="fa-solid fa-at"></i> Username</label>
+                                        <input type="text" id="profileEditUsername" placeholder="e.g. rahul.sharma" autocomplete="username">
+                                        <small class="profile-field-hint">3–30 chars (letters, numbers, . _ -)</small>
+                                    </div>
+                                    <div class="profile-form-group">
+                                        <label for="profileEditEmail"><i class="fa-solid fa-envelope"></i> Email ID</label>
+                                        <input type="email" id="profileEditEmail" placeholder="name@example.com" autocomplete="email" required>
+                                    </div>
+                                </div>
+                                <div class="profile-form-group">
+                                    <label for="profileEditStream"><i class="fa-solid fa-graduation-cap"></i> Academic Stream</label>
+                                    <select id="profileEditStream">
+                                        <option value="">Not specified</option>
+                                        <option value="PCM">Engineering (PCM)</option>
+                                        <option value="PCB">Medical (PCB)</option>
+                                        <option value="PCMB">Both (PCMB)</option>
+                                        <option value="Commerce">Commerce / Economics</option>
+                                        <option value="Arts/Humanities">Arts / Humanities / Law</option>
+                                    </select>
+                                </div>
+                                <div id="profileAccountStatus" class="auth-status-msg hidden"></div>
+                                <button type="submit" id="saveProfileAccountBtn" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Profile Changes</button>
+                            </form>
+                        </div>
+
+                        <div class="kb-card profile-section-card">
+                            <div class="profile-card-head">
+                                <h3><i class="fa-solid fa-key"></i> Change Password</h3>
+                                <p>Verify your current password to set a new password (minimum 6 characters).</p>
+                            </div>
+                            <form id="profilePasswordForm" class="profile-form">
+                                <div class="profile-form-group">
+                                    <label for="profileCurrentPassword"><i class="fa-solid fa-lock"></i> Current Password</label>
+                                    <input type="password" id="profileCurrentPassword" placeholder="Enter your current password" autocomplete="current-password" required>
+                                </div>
+                                <div class="profile-form-row">
+                                    <div class="profile-form-group">
+                                        <label for="profileNewPassword"><i class="fa-solid fa-shield-halved"></i> New Password</label>
+                                        <input type="password" id="profileNewPassword" placeholder="Min 6 characters" minlength="6" autocomplete="new-password" required>
+                                    </div>
+                                    <div class="profile-form-group">
+                                        <label for="profileConfirmPassword"><i class="fa-solid fa-check-double"></i> Confirm New Password</label>
+                                        <input type="password" id="profileConfirmPassword" placeholder="Re-enter new password" minlength="6" autocomplete="new-password" required>
+                                    </div>
+                                </div>
+                                <div id="profilePasswordStatus" class="auth-status-msg hidden"></div>
+                                <button type="submit" id="saveProfilePasswordBtn" class="btn-primary"><i class="fa-solid fa-rotate"></i> Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Uploaded Documents (+ Team KB Docs for Owner/Editor) -->
+                    <div class="profile-col-stack">
+                        <div class="kb-card profile-section-card">
+                            <div class="profile-card-head profile-docs-head">
+                                <div>
+                                    <h3><i class="fa-solid fa-folder-open"></i> My Uploaded Documents</h3>
+                                    <p>Marksheets and academic entries linked to your profile so Sree AI remembers your marks.</p>
+                                </div>
+                                <span id="profileDocsCountBadge" class="profile-count-badge">0</span>
+                            </div>
+                            <div class="profile-privacy-note">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span><strong>Privacy Guarantee:</strong> Only extracted marks &amp; text are stored in your profile. Raw uploaded marksheet files are deleted immediately after processing.</span>
+                            </div>
+                            <div id="profileDocsStatus" class="auth-status-msg hidden"></div>
+                            <div id="profileDocumentsList" class="profile-docs-list">
+                                <div class="profile-empty-docs">Loading your uploaded documents...</div>
+                            </div>
+                        </div>
+
+                        <!-- Visible only for Owner / Editor team accounts -->
+                        <div id="profileTeamKbSection" class="kb-card profile-section-card hidden">
+                            <div class="profile-card-head profile-docs-head">
+                                <div>
+                                    <h3><i class="fa-solid fa-database"></i> Knowledge Base Brochures</h3>
+                                    <p>Official entrance brochures currently indexed for Sree AI.</p>
+                                </div>
+                                <button type="button" id="profileOpenVectorDbBtn" class="btn-open-vdb">Manage Index <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                            <div id="profileKbDocsList" class="profile-kb-mini-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger Zone: Permanent Account Deletion -->
+                <div class="kb-card profile-danger-card">
+                    <div class="profile-card-head">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Delete Profile Permanently</h3>
+                        <p>This action cannot be undone. Your account, login credentials, saved chat topics, conversation history, preferences, and extracted marksheet records will be permanently erased.</p>
+                    </div>
+                    <form id="profileDeleteForm" class="profile-danger-form">
+                        <div class="profile-form-row">
+                            <div class="profile-form-group">
+                                <label for="deleteAccountPassword"><i class="fa-solid fa-lock"></i> Confirm Current Password</label>
+                                <input type="password" id="deleteAccountPassword" placeholder="Enter your password to confirm deletion" autocomplete="current-password" required>
+                            </div>
+                        </div>
+                        <label class="profile-danger-check">
+                            <input type="checkbox" id="deleteAccountConfirmCheck" required>
+                            <span>I understand that deleting my profile is permanent and all my saved data will be lost.</span>
+                        </label>
+                        <div id="deleteAccountStatus" class="auth-status-msg hidden"></div>
+                        <div class="profile-danger-actions">
+                            <button type="submit" id="deleteAccountSubmitBtn" class="btn-danger-solid"><i class="fa-solid fa-trash-can"></i> Delete Profile Permanently</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <!-- Microphone Permission Toast Banner -->
@@ -1575,6 +1743,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v35"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v37"></script>
 </body>
 </html>

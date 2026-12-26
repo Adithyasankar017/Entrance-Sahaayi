@@ -378,6 +378,258 @@ class DatabaseManager:
             conn.commit()
             return cleaned_profile
 
+    def update_user_account(
+        self,
+        user_id: int,
+        full_name: Optional[str] = None,
+        username: Optional[str] = None,
+        email: Optional[str] = None,
+        stream: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Updates a user's core account details (full name, username, email, and optional stream)."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise ValueError("User not found.")
+
+            new_name = row["full_name"]
+            if full_name is not None:
+                trimmed = full_name.strip()
+                if not trimmed:
+                    raise ValueError("Full name cannot be empty.")
+                new_name = trimmed
+
+            new_email = row["email"]
+            if email is not None:
+                clean_email = email.strip().lower()
+                if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", clean_email):
+                    raise ValueError("Please enter a valid email address.")
+                dup_email = cursor.execute(
+                    "SELECT id FROM users WHERE LOWER(email) = ? AND id != ?",
+                    (clean_email, user_id),
+                ).fetchone()
+                if dup_email:
+                    raise ValueError("An account with this email address already exists.")
+                new_email = clean_email
+
+            new_username = row["username"] if "username" in row.keys() else None
+            if username is not None:
+                if username.strip() == "":
+                    if row["role"] in ("Owner", "Editor"):
+                        raise ValueError("Username is required for team accounts.")
+                    new_username = None
+                else:
+                    clean_username = self._normalize_username(username)
+                    dup_user = cursor.execute(
+                        "SELECT id FROM users WHERE username IS NOT NULL AND LOWER(username) = ? AND id != ?",
+                        (clean_username, user_id),
+                    ).fetchone()
+                    if dup_user:
+                        raise ValueError("This username is already taken. Please choose another.")
+                    new_username = clean_username
+
+            existing_profile = json.loads(row["profile_json"]) if row["profile_json"] else {}
+            if stream is not None:
+                clean_stream = stream.strip()
+                if clean_stream:
+                    existing_profile["stream"] = clean_stream
+                else:
+                    existing_profile.pop("stream", None)
+
+            try:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET full_name = ?, username = ?, email = ?, profile_json = ?
+                    WHERE id = ?
+                    """,
+                    (new_name, new_username, new_email, json.dumps(existing_profile), user_id),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError as exc:
+                msg = str(exc).lower()
+                if "username" in msg:
+                    raise ValueError("This username is already taken. Please choose another.")
+                raise ValueError("An account with this email address already exists.")
+
+            updated = cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            return self._serialize_user_row(updated, include_token=True)
+
+    def change_user_password(self, user_id: int, current_password: str, new_password: str) -> Dict[str, Any]:
+        """Verifies current password, updates hash with a fresh salt, and rotates session token."""
+        if not current_password:
+            raise ValueError("Current password is required.")
+        if not new_password or len(new_password) < 6:
+            raise ValueError("New password must be at least 6 characters long.")
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise ValueError("User not found.")
+
+            input_hash, _ = self._hash_password(current_password, row["salt"])
+            if not hmac.compare_digest(input_hash, row["password_hash"]):
+                raise ValueError("Current password is incorrect.")
+
+            new_hash, new_salt = self._hash_password(new_password)
+            new_token = secrets.token_hex(32)
+            cursor.execute(
+                "UPDATE users SET password_hash = ?, salt = ?, token = ? WHERE id = ?",
+                (new_hash, new_salt, new_token, user_id),
+            )
+            conn.commit()
+
+            updated = cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            return self._serialize_user_row(updated, include_token=True)
+
+    def delete_user_account(self, user_id: int, password: str) -> bool:
+        """Permanently deletes a user account after password confirmation (protects last active Owner)."""
+        if not password:
+            raise ValueError("Please enter your current password to confirm account deletion.")
+
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise ValueError("User not found.")
+
+            input_hash, _ = self._hash_password(password, row["salt"])
+            if not hmac.compare_digest(input_hash, row["password_hash"]):
+                raise ValueError("Incorrect password. Account was not deleted.")
+
+            if row["role"] == "Owner" and bool(row["is_active"]):
+                cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'Owner' AND is_active = 1")
+                if int(cursor.fetchone()[0]) <= 1:
+                    raise ValueError("Cannot delete the last active Owner account. Promote another Owner first.")
+
+            cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
+            conn.commit()
+            return cursor.rowcount > 0
+
+    def add_uploaded_document_record(
+        self,
+        user_id: int,
+        doc_record: Dict[str, Any],
+        profile_update: Dict[str, Any],
+        max_records: int = 20,
+    ) -> Dict[str, Any]:
+        """Saves extracted marksheet/document metadata (no raw files) and syncs latest profile fields."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT profile_json FROM users WHERE id = ?", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise ValueError("User not found.")
+
+            existing_profile = json.loads(row["profile_json"]) if row["profile_json"] else {}
+            docs = list(existing_profile.get("uploaded_documents") or [])
+            docs.insert(0, doc_record)
+            existing_profile.update(profile_update)
+            existing_profile["uploaded_documents"] = docs[:max_records]
+
+            cursor.execute("UPDATE users SET profile_json = ? WHERE id = ?", (json.dumps(existing_profile), user_id))
+            conn.commit()
+            return existing_profile
+
+    def get_user_uploaded_documents(self, user_id: int) -> List[Dict[str, Any]]:
+        """Returns the list of extracted document summaries saved in the user's profile."""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT profile_json FROM users WHERE id = ?", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                return []
+
+            profile = json.loads(row["profile_json"]) if row["profile_json"] else {}
+            docs = profile.get("uploaded_documents")
+            if isinstance(docs, list) and len(docs) > 0:
+                return docs
+
+            # Legacy fallback for accounts saved before uploaded_documents history was introduced
+            if profile.get("marksheet_saved") or profile.get("marksheet_filename") or profile.get("marksheet_text"):
+                return [{
+                    "id": "legacy_current",
+                    "filename": profile.get("marksheet_filename") or "Saved Marksheet",
+                    "uploaded_at": profile.get("marksheet_uploaded_at") or "",
+                    "source_type": profile.get("source_type") or "marksheet_upload",
+                    "stream": profile.get("stream"),
+                    "class12_marks": profile.get("class12_marks"),
+                    "physics": profile.get("physics"),
+                    "chemistry": profile.get("chemistry"),
+                    "math": profile.get("math"),
+                    "bio": profile.get("bio"),
+                    "snippet": profile.get("marksheet_snippet") or "",
+                    "text": profile.get("marksheet_text") or "",
+                    "interests": profile.get("interests") or [],
+                    "budget": profile.get("budget") or "",
+                }]
+            return []
+
+    def remove_user_uploaded_document(self, user_id: int, doc_id: str) -> Dict[str, Any]:
+        """Removes a single saved document record and resyncs latest marksheet fields for RAG."""
+        if doc_id == "legacy_current":
+            return self.clear_user_marksheet(user_id)
+
+        marksheet_keys = {
+            "stream",
+            "class12_marks",
+            "physics",
+            "chemistry",
+            "math",
+            "bio",
+            "marksheet_saved",
+            "marksheet_filename",
+            "marksheet_uploaded_at",
+            "marksheet_snippet",
+            "marksheet_text",
+            "recommendations",
+            "source_type",
+        }
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT profile_json FROM users WHERE id = ?", (user_id,))
+            row = cursor.fetchone()
+            if not row:
+                raise ValueError("User not found.")
+
+            profile = json.loads(row["profile_json"]) if row["profile_json"] else {}
+            docs = list(profile.get("uploaded_documents") or [])
+            remaining = [d for d in docs if d.get("id") != doc_id]
+            if len(remaining) == len(docs):
+                raise ValueError("Document record not found.")
+
+            profile["uploaded_documents"] = remaining
+            if remaining:
+                latest = remaining[0]
+                profile["stream"] = latest.get("stream")
+                profile["class12_marks"] = latest.get("class12_marks")
+                profile["physics"] = latest.get("physics")
+                profile["chemistry"] = latest.get("chemistry")
+                profile["math"] = latest.get("math")
+                profile["bio"] = latest.get("bio")
+                profile["marksheet_saved"] = True
+                profile["source_type"] = latest.get("source_type") or "marksheet_upload"
+                profile["marksheet_filename"] = latest.get("filename") or "Saved Marksheet"
+                profile["marksheet_uploaded_at"] = latest.get("uploaded_at") or ""
+                profile["marksheet_snippet"] = latest.get("snippet") or ""
+                profile["marksheet_text"] = latest.get("text") or ""
+                if latest.get("interests") is not None:
+                    profile["interests"] = latest.get("interests")
+                if latest.get("budget"):
+                    profile["budget"] = latest.get("budget")
+            else:
+                for k in marksheet_keys:
+                    profile.pop(k, None)
+
+            cursor.execute("UPDATE users SET profile_json = ? WHERE id = ?", (json.dumps(profile), user_id))
+            conn.commit()
+            return profile
+
     # -------------------------------------------------------------
     # Chat Session & History Methods (ChatGPT / Gemini style)
     # -------------------------------------------------------------
