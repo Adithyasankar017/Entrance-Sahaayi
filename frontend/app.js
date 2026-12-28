@@ -4338,8 +4338,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // -------------------------------------------------------------
     // 4. CHAT ASSISTANT & STRICT RAG GROUNDING (BOTTOM OF EXAM PAGE)
     // -------------------------------------------------------------
+    let lastExamQueryWasVoice = false;
+
     examChatForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const shouldAutoSpeak = lastExamQueryWasVoice;
+        lastExamQueryWasVoice = false;
         const query = userInput.value.trim();
         if (!query) return;
 
@@ -4382,8 +4386,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (authToken) fetchUserSessions();
                 }
 
-                // Hands-Free Auto Read-Out for "Hey Sree" Mode
-                if (isWakeWordMode) {
+                // Read out automatically ONLY when the user spoke the question via voice / "Hey Sree",
+                // never abruptly for typed queries (even if wake-word mode is active in the background).
+                if (shouldAutoSpeak) {
                     const lastMsg = examChatHistory.lastElementChild;
                     if (lastMsg) {
                         const playBtn = lastMsg.querySelector(".audio-play-btn");
@@ -5925,6 +5930,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const transcript = event.results[0][0].transcript;
                 userInput.value = transcript;
                 stopRecording();
+                lastExamQueryWasVoice = isWakeWordMode;
                 setTimeout(() => examChatForm.dispatchEvent(new Event("submit")), 300);
             };
 

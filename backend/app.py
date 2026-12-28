@@ -18,6 +18,7 @@ if BASE_DIR not in sys.path:
     sys.path.append(BASE_DIR)
 
 from rag_engine import RAGSystem
+from gemini_synthesizer import is_gemini_configured
 from database import DatabaseManager
 from email_service import is_smtp_configured, send_password_reset_email
 from college_predictor import get_predictor_metadata, predict_colleges, load_college_cutoffs
@@ -248,6 +249,7 @@ def health_check():
     return {
         "status": "online",
         "app_name": "Entrance Sahaayi v2.0",
+        "gemini_enabled": is_gemini_configured(),
         "vector_stats": rag.get_stats()
     }
 

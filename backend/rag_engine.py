@@ -6,6 +6,7 @@ from typing import List, Dict, Any, Optional
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from pdf_parser import DocumentParser
+from gemini_synthesizer import is_gemini_configured, synthesize_grounded_answer
 
 class RAGSystem:
     """
@@ -508,6 +509,11 @@ class RAGSystem:
             if direct_profile_res:
                 return direct_profile_res
 
+        # 0.6 Direct concise answer for acronym / full-form questions (no raw chunk dumps!)
+        full_form_res = self._check_full_form_query(query_text, effective_language)
+        if full_form_res:
+            return full_form_res
+
         # Context enrichment from conversation history (multi-turn memory)
         context_history_str = ""
         if history and len(history) > 0:
@@ -531,14 +537,25 @@ class RAGSystem:
 
         attach_profile_note = has_profile and self._is_eligibility_or_fit_query(query_text)
 
-        # 1. FAQ Cache Check
-        if self.faq_tfidf_matrix is not None and self.faqs:
-            q_vec = self.faq_vectorizer.transform([augmented_query])
-            similarities = cosine_similarity(q_vec, self.faq_tfidf_matrix).flatten()
+        # 1. FAQ Cache Check (only on very close direct matches to the user's actual question;
+        #    never let exam_context/history hijack specific PDF queries into a preset FAQ!)
+        specific_pdf_keywords = (
+            "fee", "fees", "syllabus", "reservation", "sebc", "ews", "sc/st", "certificate",
+            "document", "documents", "marking", "negative", "schedule", "date", "dates",
+            "tie", "quota", "allotment", "refund", "withdrawal", "centre", "center",
+            "admit card", "hall ticket", "counselling", "counseling", "prospectus",
+            "bulletin", "paper 2", "b.arch", "b.plan", "chapter", "weightage", "2026",
+        )
+        q_lower_raw = query_text.lower()
+        is_specific_doc_query = any(k in q_lower_raw for k in specific_pdf_keywords)
+
+        if not is_specific_doc_query and self.faq_tfidf_matrix is not None and self.faqs:
+            q_vec_faq = self.faq_vectorizer.transform([query_text])
+            similarities = cosine_similarity(q_vec_faq, self.faq_tfidf_matrix).flatten()
             best_faq_idx = np.argmax(similarities)
             best_faq_sim = similarities[best_faq_idx]
 
-            if best_faq_sim >= 0.52:
+            if best_faq_sim >= 0.78:
                 faq_match = self.faqs[best_faq_idx]
                 synthesized = self._synthesize_response(faq_match["answer"], persona, is_faq=True, exam=exam_context, language=effective_language)
                 if attach_profile_note:
@@ -570,19 +587,48 @@ class RAGSystem:
         q_vec = self.vectorizer.transform([augmented_query])
         sims = cosine_similarity(q_vec, self.tfidf_matrix).flatten()
 
-        # If exam filter active, boost relevance of chunks from that document
-        if exam_context:
-            exam_lower = exam_context.lower()
-            for idx, chunk in enumerate(self.chunks):
-                if exam_lower in chunk["file_name"].lower() or exam_lower in chunk["content"].lower():
-                    sims[idx] *= 1.4
+        # Boost exact query keyword matches and chunks from the active exam's uploaded PDFs
+        stop_words_basic = {
+            "what", "which", "where", "when", "who", "whom", "how", "why", "does", "did",
+            "are", "the", "for", "and", "from", "with", "about", "that", "this", "into",
+            "your", "can", "will", "should", "tell", "give", "please", "explain", "mean",
+        }
+        q_tokens = {
+            tok for tok in re.findall(r"[a-z0-9]{3,}", query_text.lower())
+            if tok not in stop_words_basic
+        }
+        exam_lower = (exam_context or "").lower().replace("-", "_").split()[0] if exam_context else ""
+        for idx, chunk in enumerate(self.chunks):
+            c_fname = chunk["file_name"].lower()
+            c_text = chunk["content"].lower()
+            if exam_lower and exam_lower in c_fname:
+                sims[idx] *= 1.35
+            if q_tokens and sims[idx] > 0:
+                hits = sum(1 for tok in q_tokens if tok in c_text)
+                if hits:
+                    sims[idx] += min(0.20, hits * 0.04)
 
-        top_indices = np.argsort(sims)[::-1][:top_k]
+        use_gemini = is_gemini_configured()
+        retrieval_limit = max(top_k, 6) if use_gemini else top_k
+        top_indices = np.argsort(sims)[::-1][:retrieval_limit]
 
         retrieved_sources = []
         retrieved_texts = []
 
+        # Down-rank deflection-only / Table-of-Contents chunks when real content chunks exist
+        filtered_indices = []
+        fallback_indices = []
         for idx in top_indices:
+            if sims[idx] <= 0.07:
+                continue
+            chunk_text = self.chunks[idx]["content"]
+            if self._is_noise_or_deflection_chunk(chunk_text):
+                fallback_indices.append(idx)
+            else:
+                filtered_indices.append(idx)
+
+        chosen_indices = (filtered_indices + fallback_indices)[:retrieval_limit]
+        for idx in chosen_indices:
             score = sims[idx]
             if score > 0.07:  # Strict relevance threshold
                 chunk = self.chunks[idx]
@@ -623,18 +669,43 @@ class RAGSystem:
             }
 
         avg_confidence = round(float(np.mean([s["relevance"] for s in retrieved_sources])), 1)
-        raw_context = "\n\n---\n\n".join(retrieved_texts)
-        synthesized_answer = self._synthesize_response(raw_context, persona, is_faq=False, exam=exam_context, language=effective_language)
-        if attach_profile_note:
-            synthesized_answer += self._build_profile_comparison_note(user_profile, query_text, persona=persona, exam_context=exam_context, language=effective_language)
+
+        # Prefer Gemini API synthesis when configured for pinpoint, natural answers grounded in PDFs
+        synthesizer_mode = "offline"
+        synthesized_answer = None
+        if use_gemini:
+            gemini_answer = synthesize_grounded_answer(
+                query=query_text,
+                retrieved_sources=retrieved_sources,
+                persona=persona,
+                exam_context=exam_context,
+                language=effective_language,
+                history=history,
+                user_profile=user_profile if has_profile else None,
+            )
+            if gemini_answer:
+                synthesized_answer = gemini_answer
+                synthesizer_mode = "gemini"
+
+        if not synthesized_answer:
+            if effective_language == "en-IN":
+                focused_context = self._extract_focused_answer(query_text, retrieved_texts[:top_k], max_sentences=3)
+                if not focused_context:
+                    focused_context = "\n\n---\n\n".join(retrieved_texts[:top_k])
+            else:
+                focused_context = "\n\n---\n\n".join(retrieved_texts[:top_k])
+            synthesized_answer = self._synthesize_response(focused_context, persona, is_faq=False, exam=exam_context, language=effective_language)
+            if attach_profile_note:
+                synthesized_answer += self._build_profile_comparison_note(user_profile, query_text, persona=persona, exam_context=exam_context, language=effective_language)
 
         return {
             "answer": synthesized_answer,
-            "sources": retrieved_sources,
+            "sources": retrieved_sources[:top_k],
             "confidence": avg_confidence,
             "is_faq_short_circuit": False,
             "language": effective_language,
-            "used_profile": attach_profile_note
+            "used_profile": attach_profile_note,
+            "synthesizer": synthesizer_mode,
         }
 
     def analyze_student_profile(self, stream: str, class12_marks: float, physics: float, math: float, bio: float, interests: List[str], budget: str) -> Dict[str, Any]:
@@ -1104,13 +1175,245 @@ class RAGSystem:
 • నెగటివ్ మార్కింగ్ (-1 మార్కు) నివారించడానికి జాగ్రత్తగా సమాధానాలు ఇవ్వండి."""
 
         else:
-            return f"""🎓 **Student Exam Briefing{exam_hdr}:**
+            # Keep Student factual answers clean, direct, and free of boilerplate filler
+            return f"""{clean_context}"""
 
-{clean_context}
+    # -------------------------------------------------------------
+    # Concise Acronym / Full-Form Extractor & Noise Filter
+    # -------------------------------------------------------------
+    VERIFIED_FULL_FORMS = {
+        "JEE": "Joint Entrance Examination",
+        "JEE MAIN": "Joint Entrance Examination (Main)",
+        "JEE ADVANCED": "Joint Entrance Examination (Advanced)",
+        "NEET": "National Eligibility cum Entrance Test",
+        "NEET-UG": "National Eligibility cum Entrance Test (Undergraduate)",
+        "NEET PG": "National Eligibility cum Entrance Test (Postgraduate)",
+        "KEAM": "Kerala Engineering Architecture Medical",
+        "CUET": "Common University Entrance Test",
+        "CUET-UG": "Common University Entrance Test (Undergraduate)",
+        "CUET-PG": "Common University Entrance Test (Postgraduate)",
+        "NTA": "National Testing Agency",
+        "CEE": "Commissioner for Entrance Examinations",
+        "GATE": "Graduate Aptitude Test in Engineering",
+        "CLAT": "Common Law Admission Test",
+        "AILET": "All India Law Entrance Test",
+        "CAT": "Common Admission Test",
+        "XAT": "Xavier Aptitude Test",
+        "BITSAT": "Birla Institute of Technology and Science Admission Test",
+        "VITEEE": "Vellore Institute of Technology Engineering Entrance Examination",
+        "SRMJEEE": "SRM Joint Engineering Entrance Examination",
+        "MET": "Manipal Entrance Test",
+        "CUSAT": "Cochin University of Science and Technology",
+        "MHT CET": "Maharashtra Health and Technical Common Entrance Test",
+        "KCET": "Karnataka Common Entrance Test",
+        "COMEDK": "Consortium of Medical, Engineering and Dental Colleges of Karnataka",
+        "WBJEE": "West Bengal Joint Entrance Examination",
+        "TS EAMCET": "Telangana State Engineering, Agriculture and Medical Common Entrance Test",
+        "AP EAMCET": "Andhra Pradesh Engineering, Agriculture and Pharmacy Common Entrance Test",
+        "NATA": "National Aptitude Test in Architecture",
+        "NIFT": "National Institute of Fashion Technology",
+        "UCEED": "Undergraduate Common Entrance Examination for Design",
+        "NID": "National Institute of Design",
+        "CEED": "Common Entrance Examination for Design",
+        "IISER": "Indian Institute of Science Education and Research",
+        "IAT": "IISER Aptitude Test",
+        "NEST": "National Entrance Screening Test",
+        "ISI": "Indian Statistical Institute",
+        "IPMAT": "Integrated Programme in Management Aptitude Test",
+        "JIPMAT": "Joint Integrated Programme in Management Admission Test",
+        "NDA": "National Defence Academy",
+        "NA": "Naval Academy",
+        "SSB": "Services Selection Board",
+        "IMU": "Indian Maritime University",
+        "NCHM": "National Council for Hotel Management",
+        "UPSC": "Union Public Service Commission",
+        "CSE": "Civil Services Examination",
+        "SSC": "Staff Selection Commission",
+        "CGL": "Combined Graduate Level",
+        "CHSL": "Combined Higher Secondary Level",
+        "UGC": "University Grants Commission",
+        "NMC": "National Medical Commission",
+        "NBEMS": "National Board of Examinations in Medical Sciences",
+        "AIIMS": "All India Institute of Medical Sciences",
+        "JIPMER": "Jawaharlal Institute of Postgraduate Medical Education and Research",
+        "IIT": "Indian Institute of Technology",
+        "NIT": "National Institute of Technology",
+        "IIIT": "Indian Institute of Information Technology",
+        "NLU": "National Law University",
+        "CAP": "Centralized Allotment Process",
+        "JOSAA": "Joint Seat Allocation Authority",
+        "CSAB": "Central Seat Allocation Board",
+        "MCC": "Medical Counselling Committee",
+        "AIQ": "All India Quota",
+        "PSU": "Public Sector Undertaking",
+        "MBBS": "Bachelor of Medicine and Bachelor of Surgery",
+        "BDS": "Bachelor of Dental Surgery",
+        "BAMS": "Bachelor of Ayurvedic Medicine and Surgery",
+        "BHMS": "Bachelor of Homeopathic Medicine and Surgery",
+        "SEBC": "Socially and Educationally Backward Classes",
+        "EWS": "Economically Weaker Sections",
+        "OBC": "Other Backward Classes",
+        "SC": "Scheduled Caste",
+        "ST": "Scheduled Tribe",
+        "PCM": "Physics, Chemistry, and Mathematics",
+        "PCB": "Physics, Chemistry, and Biology",
+        "PCMB": "Physics, Chemistry, Mathematics, and Biology",
+        "CBT": "Computer Based Test",
+        "OMR": "Optical Mark Recognition",
+        "ICAI": "Institute of Chartered Accountants of India",
+        "ICSI": "Institute of Company Secretaries of India",
+        "ICMAI": "Institute of Cost Accountants of India",
+        "NIRF": "National Institutional Ranking Framework",
+        "AICTE": "All India Council for Technical Education",
+    }
 
-🎯 **Candidate Action & Strategy:**
-• Master core NCERT textbook concepts across all relevant subjects.
-• Practice timed mock tests to adapt to the exam pattern and avoid negative marking penalty."""
+    def _check_full_form_query(self, query_text: str, language: str = "en-IN") -> Optional[Dict[str, Any]]:
+        q_clean = re.sub(r"[?!.,:;]+", " ", query_text or "").strip()
+        patterns = [
+            r"^(?:what\s+is\s+(?:the\s+)?)?full\s*form\s*(?:of\s+)?([A-Za-z0-9\-\s]{2,20})$",
+            r"^([A-Za-z0-9\-\s]{2,20})\s+full\s*form$",
+            r"^(?:what\s+does\s+)([A-Za-z0-9\-\s]{2,20})\s+stand\s*for$",
+            r"^(?:meaning|expansion|abbreviation)\s+of\s+([A-Za-z0-9\-\s]{2,20})$",
+            r"^expand\s+([A-Za-z0-9\-\s]{2,20})$",
+        ]
+        target = None
+        for pat in patterns:
+            m = re.match(pat, q_clean, flags=re.IGNORECASE)
+            if m:
+                target = re.sub(r"\s+", " ", m.group(1)).strip().upper()
+                break
+        if not target:
+            return None
+
+        # 1. Exact verified map lookup (concise, zero fluff!)
+        expansion = self.VERIFIED_FULL_FORMS.get(target)
+        source_label = "Official Brochure Glossary"
+        if not expansion and "-" in target:
+            expansion = self.VERIFIED_FULL_FORMS.get(target.replace("-", " "))
+        if not expansion and " " in target:
+            expansion = self.VERIFIED_FULL_FORMS.get(target.replace(" ", "-"))
+
+        # 2. If not in table, search uploaded document chunks for `Expansion (ACRONYM)` or `ACRONYM (Expansion)`
+        if not expansion and self.chunks:
+            safe_t = re.escape(target)
+            doc_pats = [
+                re.compile(rf"\b{safe_t}\s*\(\s*([A-Z][A-Za-z&,\-\s]{{4,75}})\s*\)"),
+                re.compile(rf"([A-Z][a-z]+(?:\s+(?:of|and|for|in|cum|to|the|&|[A-Z][a-z]+)){{1,8}})\s*\(\s*{safe_t}\s*\)"),
+            ]
+            for c in self.chunks:
+                flat = re.sub(r"\s+", " ", c["content"])
+                for dp in doc_pats:
+                    dm = dp.search(flat)
+                    if dm:
+                        cand = dm.group(1).strip(" ,.-")
+                        # Skip generic/noisy matches
+                        if len(cand.split()) >= 2 and not any(bad in cand.lower() for bad in ["about ", "refer ", "chapter ", "para ", "page "]):
+                            expansion = cand
+                            source_label = f"{c['file_name']} (Page {c['page']})"
+                            break
+                if expansion:
+                    break
+
+        if not expansion:
+            return None
+
+        return {
+            "answer": f"**{expansion}**",
+            "sources": [{
+                "source": source_label,
+                "page": 1,
+                "content": f"{target} — {expansion}",
+                "relevance": 100.0,
+            }],
+            "confidence": 100.0,
+            "is_faq_short_circuit": False,
+            "language": language,
+            "used_profile": False,
+        }
+
+    @staticmethod
+    def _is_noise_or_deflection_chunk(text: str) -> bool:
+        low = (text or "").lower()
+        deflection_hits = sum(1 for p in (
+            "refer chapter", "refer to chapter", "refer to para", "refer para",
+            "advised to read para", "available on the nta official website",
+            "for details, refer", "replica of online application form",
+            "frequently asked questions", "table of contents",
+        ) if p in low)
+        toc_range_hits = len(re.findall(r"\b\d{1,3}\s*-\s*\d{1,3}\s*$", text or "", flags=re.M))
+        return deflection_hits >= 2 or toc_range_hits >= 3
+
+    def _clean_pdf_linebreaks(self, text: str) -> str:
+        t = (text or "")
+        # Remove common PDF headers/footers & stray page numbers
+        t = re.sub(r"KEAM\s+202\d\s*©\s*CEE\s*,?\s*TVM", " ", t, flags=re.IGNORECASE)
+        t = re.sub(r"FREQUENTL\s*Y\s+ASKED\s+QUESTIONS.*?(?=\n|$)", " ", t, flags=re.IGNORECASE)
+        t = re.sub(r"Information\s+Bulletin.*?(?=\n|$)", " ", t, flags=re.IGNORECASE)
+        t = re.sub(r"-\s*\n\s*", "", t)  # de-hyphenate wrapped words
+        # Join single line breaks inside paragraphs
+        t = re.sub(r"(?<!\n)\n(?!\n)", " ", t)
+        t = re.sub(r"\s+", " ", t).strip()
+        return t
+
+    def _extract_focused_answer(self, query_text: str, retrieved_texts: List[str], max_sentences: int = 5) -> str:
+        """Selects only the most relevant, non-deflection sentences from retrieved chunks."""
+        stop_words = {
+            "what", "which", "where", "when", "who", "whom", "how", "why", "does", "did",
+            "are", "the", "for", "and", "from", "with", "about", "that", "this", "into",
+            "your", "can", "will", "should", "tell", "give", "please", "explain", "mean",
+            "is", "in", "of", "to", "on", "at", "by", "or", "be", "an", "as",
+        }
+        q_tokens = {
+            tok for tok in re.findall(r"[a-z0-9]{3,}", (query_text or "").lower())
+            if tok not in stop_words
+        }
+
+        deflection_phrases = (
+            "refer chapter", "refer to chapter", "refer to para", "refer para",
+            "advised to read para", "for details, refer", "available on the nta official website",
+            "replica of online application form", "see appendix", "see annexure",
+        )
+
+        candidates = []
+        seen = set()
+        for rank_idx, chunk_text in enumerate(retrieved_texts):
+            cleaned = self._clean_pdf_linebreaks(chunk_text)
+            if not cleaned:
+                continue
+            # Split into sentences carefully
+            sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9•\-])", cleaned)
+            for sent in sentences:
+                s = sent.strip(" •-\t")
+                if len(s) < 18 or len(s) > 420:
+                    continue
+                s_low = s.lower()
+                if s_low in seen:
+                    continue
+                # Skip pure deflection sentences & TOC rows
+                if any(dp in s_low for dp in deflection_phrases):
+                    continue
+                if s.endswith("?"):
+                    continue  # Never return an unanswered FAQ question as the answer
+                if re.match(r"^[a-z]", s):
+                    continue  # Skip mid-sentence fragments from PDF chunk cuts
+                if re.search(r"\b\d{1,3}\s*-\s*\d{1,3}$", s) and len(re.findall(r"\d+", s)) >= 3:
+                    continue
+                if re.search(r"\b[a-z]{18,}\b", s_low):
+                    continue  # Skip smashed PDF OCR/font ligature tokens
+                seen.add(s_low)
+                tok_hits = sum(1 for tok in q_tokens if tok in s_low)
+                has_concrete_info = 1 if re.search(r"(rs\.?|₹|%|\b\d{2,}\b|must|shall|required|consists|eligible|calculated|weightage|duration|marks)", s_low) else 0
+                score = tok_hits * 3.0 + has_concrete_info * 1.2 + max(0, 2 - rank_idx) * 0.5
+                if tok_hits > 0:
+                    candidates.append((score, rank_idx, s))
+
+        if not candidates:
+            return ""
+
+        candidates.sort(key=lambda x: (-x[0], x[1]))
+        picked = [s for _, _, s in candidates[:max_sentences]]
+        # Join cleanly so answers read concisely instead of dumping unrelated chunks
+        return " ".join(picked)
 
     def _check_conversational_response(self, query: str, persona: str = "Student", exam_context: Optional[str] = None, language: str = "en-IN") -> Optional[Dict[str, Any]]:
         clean_q = query.strip().lower()
