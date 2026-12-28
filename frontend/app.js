@@ -2760,12 +2760,36 @@ document.addEventListener("DOMContentLoaded", () => {
         backToLandingFromRankings.addEventListener("click", () => openToolScreen(landingScreen));
     }
 
+    function bindRankPredictorPillHandlers() {
+        if (!rankPredictorPills) return;
+        rankPredictorPills.querySelectorAll(".rankpred-exam-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                rankPredictorPills.querySelectorAll(".rankpred-exam-pill").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                const examId = btn.dataset.exam || "JEE Main";
+                applyRankExamConfig(examId);
+                if (rankPredictorOutput) rankPredictorOutput.classList.add("hidden");
+                if (rpScoreInput) {
+                    rpScoreInput.value = "";
+                    rpScoreInput.focus();
+                }
+            });
+        });
+    }
+
     async function loadRankPredictorMeta() {
         try {
             const res = await fetch("/api/rank-predictor/meta");
             if (!res.ok) return;
             const data = await res.json();
             rankPredictorConfigs = data.exams || [];
+            if (rankPredictorPills && rankPredictorConfigs.length > 0) {
+                rankPredictorPills.innerHTML = rankPredictorConfigs.map(cfg => {
+                    const isActive = cfg.id === activeRankExam ? " active" : "";
+                    return `<button type="button" class="rankpred-exam-pill${isActive}" data-exam="${escapeHtmlText(cfg.id)}">${escapeHtmlText(cfg.label || cfg.id)}</button>`;
+                }).join("");
+                bindRankPredictorPillHandlers();
+            }
             applyRankExamConfig(activeRankExam);
         } catch (err) {
             console.log("Could not load rank predictor metadata.");
@@ -2795,21 +2819,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    if (rankPredictorPills) {
-        rankPredictorPills.querySelectorAll(".rankpred-exam-pill").forEach(btn => {
-            btn.addEventListener("click", () => {
-                rankPredictorPills.querySelectorAll(".rankpred-exam-pill").forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
-                const examId = btn.dataset.exam || "JEE Main";
-                applyRankExamConfig(examId);
-                if (rankPredictorOutput) rankPredictorOutput.classList.add("hidden");
-                if (rpScoreInput) {
-                    rpScoreInput.value = "";
-                    rpScoreInput.focus();
-                }
-            });
-        });
-    }
+    bindRankPredictorPillHandlers();
 
     if (rankPredictorForm) {
         rankPredictorForm.addEventListener("submit", async (e) => {
@@ -2874,9 +2884,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     <ul class="rankpred-insights-list">${insightsHtml}</ul>
                     <div class="rankpred-action-row">
                         <span style="font-size:0.74rem; color:var(--text-muted); max-width:560px;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtmlText(data.disclaimer || "")}</span>
+                        ${data.college_predictor_exam ? `
                         <button type="button" id="usePredictedRankBtn" class="btn-use-rank">
                             <i class="fa-solid fa-arrow-down-right"></i> Use Rank #${Number(data.estimated_rank_mid).toLocaleString()} in College Predictor
-                        </button>
+                        </button>` : ""}
                     </div>
                     <div class="prediction-approx-disclaimer" role="note">
                         <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
