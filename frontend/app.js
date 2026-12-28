@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let adminPasscode = "";
     let isRecording = false;
     let recognition = null;
+    let isWakeWordMode = false;
+    let isSreeListeningForQuery = false;
 
     const UI_TRANSLATIONS = {
         "en-IN": {
@@ -31,6 +33,9 @@ document.addEventListener("DOMContentLoaded", () => {
             path1: "Path 1: Finalized Entrance Selection", path2: "Path 2: Undecided / Career Guidance",
             examPrompt: "I Know Which Entrance Exam I Want to Pursue",
             examDescription: "If you have already decided on an entrance exam, select it from the dropdown list below to view the explainer video briefing and ask any queries to the AI assistant.",
+            selectTargetExamLabel: "Select Target Entrance Exam:",
+            selectExamPlaceholder: "-- Select an Entrance Exam --",
+            proceedToVideoBtn: "Proceed to Video Briefing",
             guidancePrompt: "Help Me Choose the Right Entrance Exam & Career Path",
             guidanceDescription: "Not sure which entrance exam suits your academic background and interests? Upload your marksheet (PDF, TXT, or Image: JPG/JPEG/PNG) or fill in your subject marks below so our AI Assistant can analyze your profile and recommend suitable entrance exams.",
             uploadProfile: "1. Upload Marksheet or Enter Profile", recommendations: "2. AI Entrance Recommendations",
@@ -90,6 +95,9 @@ document.addEventListener("DOMContentLoaded", () => {
             path1: "मार्ग 1: प्रवेश परीक्षा तय है", path2: "मार्ग 2: करियर मार्गदर्शन",
             examPrompt: "मुझे पता है कि मुझे कौन सी प्रवेश परीक्षा देनी है",
             examDescription: "अपनी परीक्षा चुनें और वीडियो जानकारी देखें तथा AI सहायक से प्रश्न पूछें।",
+            selectTargetExamLabel: "लक्षित प्रवेश परीक्षा चुनें:",
+            selectExamPlaceholder: "-- प्रवेश परीक्षा चुनें --",
+            proceedToVideoBtn: "वीडियो जानकारी देखें",
             guidancePrompt: "सही प्रवेश परीक्षा और करियर चुनने में मदद करें",
             guidanceDescription: "अपनी अंकतालिका अपलोड करें या अंक भरें ताकि AI सहायक आपके लिए उपयुक्त परीक्षाओं की सिफारिश कर सके।",
             uploadProfile: "1. अंकतालिका अपलोड करें या प्रोफ़ाइल भरें", recommendations: "2. AI प्रवेश परीक्षा सिफारिशें",
@@ -149,6 +157,9 @@ document.addEventListener("DOMContentLoaded", () => {
             path1: "വഴി 1: പ്രവേശന പരീക്ഷ തിരഞ്ഞെടുത്തു", path2: "വഴി 2: കരിയര്‍ മാര്‍ഗ്ഗനിര്‍ദ്ദേശം",
             examPrompt: "എനിക്ക് തിരഞ്ഞെടുക്കേണ്ട പ്രവേശന പരീക്ഷ അറിയാം",
             examDescription: "ഒരു പരീക്ഷ തിരഞ്ഞെടുത്ത് വീഡിയോ വിവരങ്ങളും AI സഹായവും നേടുക.",
+            selectTargetExamLabel: "ലക്ഷ്യമിടുന്ന പ്രവേശന പരീക്ഷ തിരഞ്ഞെടുക്കുക:",
+            selectExamPlaceholder: "-- പ്രവേശന പരീക്ഷ തിരഞ്ഞെടുക്കുക --",
+            proceedToVideoBtn: "വീഡിയോ വിവരങ്ങളിലേക്ക് പോകുക",
             guidancePrompt: "ശരിയായ പ്രവേശന പരീക്ഷയും കരിയറും തിരഞ്ഞെടുക്കാന്‍ സഹായിക്കുക",
             guidanceDescription: "നിങ്ങളുടെ മാര്‍ക്ക് ലിസ്റ്റ് അപ്‌ലോഡ് ചെയ്യുകയോ മാര്‍ക്കുകള്‍ നല്‍കുകയോ ചെയ്യുക.",
             uploadProfile: "1. മാര്‍ക്ക് ലിസ്റ്റ് അപ്‌ലോഡ് ചെയ്യുക അല്ലെങ്കില്‍ പ്രൊഫൈല്‍ നല്‍കുക", recommendations: "2. AI പ്രവേശന ശുപാര്‍ശകള്‍",
@@ -208,6 +219,9 @@ document.addEventListener("DOMContentLoaded", () => {
             path1: "வழி 1: நுழைவுத் தேர்வு முடிவு செய்யப்பட்டது", path2: "வழி 2: தொழில் வழிகாட்டுதல்",
             examPrompt: "எந்த நுழைவுத் தேர்வை எழுத வேண்டும் என்று எனக்குத் தெரியும்",
             examDescription: "தேர்வைத் தேர்ந்தெடுத்து வீடியோ விளக்கத்தையும் AI உதவியையும் பெறுங்கள்.",
+            selectTargetExamLabel: "இலக்கு நுழைவுத் தேர்வைத் தேர்ந்தெடுக்கவும்:",
+            selectExamPlaceholder: "-- நுழைவுத் தேர்வைத் தேர்ந்தெடுக்கவும் --",
+            proceedToVideoBtn: "வீடியோ விளக்கத்திற்குச் செல்லவும்",
             guidancePrompt: "சரியான நுழைவுத் தேர்வு மற்றும் தொழிலைத் தேர்ந்தெடுக்க உதவுங்கள்",
             guidanceDescription: "மதிப்பெண் பட்டியலைப் பதிவேற்றுங்கள் அல்லது மதிப்பெண்களை உள்ளிடுங்கள்.",
             uploadProfile: "1. மதிப்பெண் பட்டியலைப் பதிவேற்றவும் அல்லது சுயவிவரம் உள்ளிடவும்", recommendations: "2. AI நுழைவுத் தேர்வு பரிந்துரைகள்",
@@ -267,6 +281,9 @@ document.addEventListener("DOMContentLoaded", () => {
             path1: "మార్గం 1: ప్రవేశ పరీక్ష నిర్ణయించబడింది", path2: "మార్గం 2: కెరీర్ మార్గదర్శకం",
             examPrompt: "ఏ ప్రవేశ పరీక్ష రాయాలో నాకు తెలుసు",
             examDescription: "పరీక్షను ఎంచుకుని వీడియో వివరణ మరియు AI సహాయం పొందండి.",
+            selectTargetExamLabel: "లక్ష్య ప్రవేశ పరీక్షను ఎంచుకోండి:",
+            selectExamPlaceholder: "-- ప్రవేశ పరీక్షను ఎంచుకోండి --",
+            proceedToVideoBtn: "వీడియో వివరణకు వెళ్లండి",
             guidancePrompt: "సరైన ప్రవేశ పరీక్ష మరియు కెరీర్‌ను ఎంచుకోవడానికి సహాయం చేయండి",
             guidanceDescription: "మీ మార్కుల పట్టికను అప్‌లోడ్ చేయండి లేదా మార్కులను నమోదు చేయండి.",
             uploadProfile: "1. మార్కుల పట్టికను అప్‌లోడ్ చేయండి లేదా ప్రొఫైల్ నమోదు చేయండి", recommendations: "2. AI ప్రవేశ పరీక్ష సిఫార్సులు",
@@ -326,8 +343,15 @@ document.addEventListener("DOMContentLoaded", () => {
             "#loginScreen .role-card:nth-child(1) h3": "studentLogin", "#loginScreen .role-card:nth-child(2) h3": "parentLogin", "#loginScreen .role-card:nth-child(3) h3": "adminLogin",
             "#loginScreen .role-card:nth-child(1) p": "studentDescription", "#loginScreen .role-card:nth-child(2) p": "parentDescription", "#loginScreen .role-card:nth-child(3) p": "adminDescription",
             "#loginScreen .role-card:nth-child(1) button": "continueStudent", "#loginScreen .role-card:nth-child(2) button": "continueParent", "#loginScreen .role-card:nth-child(3) button": "adminPortal",
-            ".pathway-section:nth-child(2) .section-badge": "path1", ".pathway-section:nth-child(3) .section-badge": "path2", ".pathway-section:nth-child(2) h3": "examPrompt", ".pathway-section:nth-child(2) .section-header-box p": "examDescription",
-            ".pathway-section:nth-child(3) h3": "guidancePrompt", ".pathway-section:nth-child(3) .section-header-box p": "guidanceDescription", ".input-card h4": "uploadProfile", ".output-card h4": "recommendations",
+            ".landing-main-col .card-gradient-primary .section-badge": "path1",
+            ".landing-main-col .card-gradient-secondary .section-badge": "path2",
+            ".landing-main-col .card-gradient-primary h3": "examPrompt",
+            ".landing-main-col .card-gradient-primary .section-header-box p": "examDescription",
+            ".landing-main-col .card-gradient-secondary h3": "guidancePrompt",
+            ".landing-main-col .card-gradient-secondary .section-header-box p": "guidanceDescription",
+            "#goToExamBtn span": "proceedToVideoBtn",
+            ".input-card h4": "uploadProfile",
+            ".output-card h4": "recommendations",
             ".send-btn span": "send",
             "#navAskSreeLabel": "askSreeNav",
             "#landingAskSreeTitle": "landingAskTitle",
@@ -341,6 +365,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         const landingInput = document.getElementById("landingQueryInput");
         if (landingInput) landingInput.placeholder = t("typePlaceholder");
+        const examDropdownLabel = document.querySelector('.dropdown-selection-box label[for="examDropdown"]');
+        if (examDropdownLabel) {
+            examDropdownLabel.innerHTML = `<i class="fa-solid fa-list-check"></i> ${escapeHtmlText(t("selectTargetExamLabel"))}`;
+        }
+        const examDefaultOpt = document.querySelector('#examDropdown option[value=""]');
+        if (examDefaultOpt) examDefaultOpt.textContent = t("selectExamPlaceholder");
         const sreeInput = document.getElementById("sreeTypedInput");
         if (sreeInput) sreeInput.placeholder = t("typePlaceholder");
         updateWelcomeHeading();
@@ -362,6 +392,401 @@ document.addEventListener("DOMContentLoaded", () => {
         if (tabSyncSpan) tabSyncSpan.textContent = t("tabSync");
         const chipAllSpan = document.getElementById("chipAllText");
         if (chipAllSpan) chipAllSpan.textContent = t("chipAll");
+
+        applyProfileLanguage();
+        applySreeOverlayLanguage();
+    }
+
+    const SREE_UI_TRANSLATIONS = {
+        "en-IN": {
+            modalTitle: "Sree AI Career Assistant",
+            modalSubtitle: "Official Entrance & Career Guidance Assistant",
+            tabType: "Type Query (No Mic Needed)",
+            tabVoice: 'Voice Assistant ("Hey Sree")',
+            typeBanner: "Type any question below. No microphone or audio permissions required.",
+            micNotWorking: "Microphone not working?",
+            switchToType: "Switch to Type Query Mode",
+            placeholderHint: 'Ask Sree anything about entrance exams (JEE, KEAM, NEET, CUET), eligibility, seat allocation, or rank formulas. Say <strong>"Hey Sree"</strong> or type below:',
+            sendQuery: "Send Query",
+            muteMic: "Mute Mic",
+            unmuteMic: "Unmute Mic",
+            clearChat: "Clear Chat",
+            listeningHeySree: 'Listening for <strong>"Hey Sree"</strong>... 🎙️',
+            listeningNewQuestion: "Listening for your new question... Speak now! 🎙️",
+            readyStatus: 'Sree AI Ready. Say <strong>"Hey Sree"</strong> or type below! 💬',
+            mutedStatus: "Microphone muted. You can still type queries below! 💬",
+            widgetTitle: "Ask Sree AI"
+        },
+        "hi-IN": {
+            modalTitle: "Sree AI करियर सहायक",
+            modalSubtitle: "आधिकारिक प्रवेश और करियर मार्गदर्शन सहायक",
+            tabType: "प्रश्न टाइप करें (माइक की आवश्यकता नहीं)",
+            tabVoice: 'वॉयस सहायक ("Hey Sree")',
+            typeBanner: "नीचे कोई भी प्रश्न टाइप करें। माइक्रोफ़ोन या ऑडियो अनुमति आवश्यक नहीं है।",
+            micNotWorking: "माइक्रोफ़ोन काम नहीं कर रहा?",
+            switchToType: "टाइप मोड पर जाएँ",
+            placeholderHint: 'Sree से प्रवेश परीक्षाओं (JEE, KEAM, NEET, CUET), पात्रता, सीट आवंटन या रैंक फॉर्मूले के बारे में कुछ भी पूछें। <strong>"Hey Sree"</strong> बोलें या नीचे टाइप करें:',
+            sendQuery: "प्रश्न भेजें",
+            muteMic: "माइक बंद करें",
+            unmuteMic: "माइक चालू करें",
+            clearChat: "चैट साफ़ करें",
+            listeningHeySree: '<strong>"Hey Sree"</strong> सुन रहा है... 🎙️',
+            listeningNewQuestion: "आपके नए प्रश्न को सुन रहा है... अब बोलें! 🎙️",
+            readyStatus: 'Sree AI तैयार है। <strong>"Hey Sree"</strong> बोलें या नीचे टाइप करें! 💬',
+            mutedStatus: "माइक बंद है। आप नीचे अपना प्रश्न टाइप कर सकते हैं! 💬",
+            widgetTitle: "Sree AI से पूछें"
+        },
+        "ml-IN": {
+            modalTitle: "Sree AI കരിയർ സഹായി",
+            modalSubtitle: "ഔദ്യോഗിക പ്രവേശന-കരിയർ മാർഗ്ഗനിർദ്ദേശ സഹായി",
+            tabType: "ചോദ്യം ടൈപ്പ് ചെയ്യുക (മൈക്ക് വേണ്ട)",
+            tabVoice: 'വോയ്‌സ് സഹായി ("Hey Sree")',
+            typeBanner: "താഴെ ഏത് ചോദ്യവും ടൈപ്പ് ചെയ്യാം. മൈക്രോഫോൺ അനുമതി ആവശ്യമില്ല.",
+            micNotWorking: "മൈക്രോഫോൺ പ്രവർത്തിക്കുന്നില്ലേ?",
+            switchToType: "ടൈപ്പ് മോഡിലേക്ക് മാറുക",
+            placeholderHint: 'പ്രവേശന പരീക്ഷകൾ (JEE, KEAM, NEET, CUET), യോഗ്യത, സീറ്റ് അലോട്ട്മെന്റ്, റാങ്ക് ഫോർമുലകൾ എന്നിവയെക്കുറിച്ച് Sree-യോട് ചോദിക്കാം. <strong>"Hey Sree"</strong> എന്ന് പറയുക അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്യുക:',
+            sendQuery: "ചോദ്യം അയയ്ക്കുക",
+            muteMic: "മൈക്ക് നിർത്തുക",
+            unmuteMic: "മൈക്ക് ഓണാക്കുക",
+            clearChat: "ചാറ്റ് മായ്ക്കുക",
+            listeningHeySree: '<strong>"Hey Sree"</strong> കേൾക്കുന്നു... 🎙️',
+            listeningNewQuestion: "നിങ്ങളുടെ പുതിയ ചോദ്യം കേൾക്കുന്നു... ഇപ്പോൾ സംസാരിക്കാം! 🎙️",
+            readyStatus: 'Sree AI തയ്യാർ. <strong>"Hey Sree"</strong> പറയുക അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്യുക! 💬',
+            mutedStatus: "മൈക്ക് മ്യൂട്ട് ചെയ്തിരിക്കുന്നു. നിങ്ങൾക്ക് താഴെ ടൈപ്പ് ചെയ്യാം! 💬",
+            widgetTitle: "Sree AI-യോട് ചോദിക്കുക"
+        },
+        "ta-IN": {
+            modalTitle: "Sree AI தொழில் வழிகாட்டி",
+            modalSubtitle: "அதிகாரப்பூர்வ நுழைவு மற்றும் தொழில் வழிகாட்டுதல் உதவியாளர்",
+            tabType: "கேள்வியைத் தட்டச்சு செய்க (மைக் தேவையில்லை)",
+            tabVoice: 'குரல் உதவியாளர் ("Hey Sree")',
+            typeBanner: "கீழே எந்தக் கேள்வியையும் தட்டச்சு செய்யலாம். மைக்ரோஃபோன் அனுமதி தேவையில்லை.",
+            micNotWorking: "மைக்ரோஃபோன் வேலை செய்யவில்லையா?",
+            switchToType: "தட்டச்சு முறைக்கு மாறு",
+            placeholderHint: 'நுழைவுத் தேர்வுகள் (JEE, KEAM, NEET, CUET), தகுதி, இட ஒதுக்கீடு அல்லது தரவரிசை சூத்திரங்கள் பற்றி Sree-யிடம் கேளுங்கள். <strong>"Hey Sree"</strong> என்று சொல்லவும் அல்லது கீழே தட்டச்சு செய்யவும்:',
+            sendQuery: "கேள்வி அனுப்பு",
+            muteMic: "மைக்கை நிறுத்து",
+            unmuteMic: "மைக்கை இயக்கு",
+            clearChat: "அரட்டையை அழி",
+            listeningHeySree: '<strong>"Hey Sree"</strong>-ஐக் கேட்கிறது... 🎙️',
+            listeningNewQuestion: "உங்கள் புதிய கேள்வியைக் கேட்கிறது... இப்போது பேசுங்கள்! 🎙️",
+            readyStatus: 'Sree AI தயார். <strong>"Hey Sree"</strong> சொல்லவும் அல்லது கீழே தட்டச்சு செய்யவும்! 💬',
+            mutedStatus: "மைக்ரோஃபோன் நிறுத்தப்பட்டுள்ளது. கீழே தட்டச்சு செய்யலாம்! 💬",
+            widgetTitle: "Sree AI-யிடம் கேளுங்கள்"
+        },
+        "te-IN": {
+            modalTitle: "Sree AI కెరీర్ సహాయకుడు",
+            modalSubtitle: "అధికారిక ప్రవేశ మరియు కెరీర్ మార్గదర్శక సహాయకుడు",
+            tabType: "ప్రశ్న టైప్ చేయండి (మైక్ అవసరం లేదు)",
+            tabVoice: 'వాయిస్ సహాయకుడు ("Hey Sree")',
+            typeBanner: "కింద ఏ ప్రశ్నైనా టైప్ చేయండి. మైక్రోఫోన్ అనుమతి అవసరం లేదు.",
+            micNotWorking: "మైక్రోఫోన్ పనిచేయడం లేదా?",
+            switchToType: "టైప్ మోడ్‌కు మారండి",
+            placeholderHint: 'ప్రవేశ పరీక్షలు (JEE, KEAM, NEET, CUET), అర్హత, సీట్ల కేటాయింపు లేదా ర్యాంక్ ఫార్ములాల గురించి Sreeని అడగండి. <strong>"Hey Sree"</strong> అని చెప్పండి లేదా కింద టైప్ చేయండి:',
+            sendQuery: "ప్రశ్న పంపండి",
+            muteMic: "మైక్ మ్యూట్ చేయండి",
+            unmuteMic: "మైక్ ఆన్ చేయండి",
+            clearChat: "చాట్ క్లియర్ చేయండి",
+            listeningHeySree: '<strong>"Hey Sree"</strong> కోసం వింటోంది... 🎙️',
+            listeningNewQuestion: "మీ కొత్త ప్రశ్న కోసం వింటోంది... ఇప్పుడు మాట్లాడండి! 🎙️",
+            readyStatus: 'Sree AI సిద్ధంగా ఉంది. <strong>"Hey Sree"</strong> చెప్పండి లేదా కింద టైప్ చేయండి! 💬',
+            mutedStatus: "మైక్రోఫోన్ మ్యూట్ చేయబడింది. మీరు కింద టైప్ చేయవచ్చు! 💬",
+            widgetTitle: "Sree AIని అడగండి"
+        }
+    };
+
+    function getSreeT() {
+        return SREE_UI_TRANSLATIONS[currentLanguage] || SREE_UI_TRANSLATIONS["en-IN"];
+    }
+
+    function applySreeOverlayLanguage() {
+        const st = getSreeT();
+        const titleEl = document.querySelector(".sree-modal-title");
+        if (titleEl) titleEl.textContent = st.modalTitle;
+        const subEl = document.querySelector(".sree-modal-subtitle");
+        if (subEl) subEl.textContent = st.modalSubtitle;
+        const tabTypeSpan = document.querySelector("#tabSreeType span");
+        if (tabTypeSpan) tabTypeSpan.textContent = st.tabType;
+        const tabVoiceSpan = document.querySelector("#tabSreeVoice span");
+        if (tabVoiceSpan) tabVoiceSpan.textContent = st.tabVoice;
+        const typeBannerSpan = document.querySelector("#sreeTypeModeBanner span");
+        if (typeBannerSpan) typeBannerSpan.textContent = st.typeBanner;
+        const hintLabel = document.querySelector(".voice-hint-row span");
+        if (hintLabel) hintLabel.textContent = st.micNotWorking;
+        const switchBtn = document.getElementById("sreeSwitchToTypeBtn");
+        if (switchBtn) switchBtn.innerHTML = `<i class="fa-solid fa-keyboard"></i> ${escapeHtmlText(st.switchToType)}`;
+        const sendSpan = document.querySelector("#sreeTypedSendBtn span");
+        if (sendSpan) sendSpan.textContent = st.sendQuery;
+        const clearBtn = document.getElementById("sreeClearChatBtn");
+        if (clearBtn) clearBtn.innerHTML = `<i class="fa-solid fa-rotate-left"></i> ${escapeHtmlText(st.clearChat)}`;
+        const widgetTitle = document.querySelector(".sree-widget-title");
+        if (widgetTitle) widgetTitle.textContent = st.widgetTitle;
+
+        const muteLabel = document.getElementById("sreeMuteBtnLabel");
+        if (muteLabel) {
+            muteLabel.textContent = (typeof isWakeWordMode !== "undefined" && isWakeWordMode) ? st.muteMic : st.unmuteMic;
+        }
+        const placeholderP = document.querySelector("#sreeOverlayTranscript .sree-placeholder-hint p");
+        if (placeholderP) {
+            placeholderP.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${st.placeholderHint}`;
+        }
+        const overlayStatus = document.getElementById("sreeOverlayStatus");
+        if (overlayStatus) {
+            if (typeof isSreeListeningForQuery !== "undefined" && isSreeListeningForQuery) {
+                overlayStatus.innerHTML = st.listeningNewQuestion;
+            } else if (typeof isWakeWordMode !== "undefined" && isWakeWordMode) {
+                overlayStatus.innerHTML = st.listeningHeySree;
+            } else {
+                overlayStatus.innerHTML = st.readyStatus;
+            }
+        }
+    }
+
+    const PROFILE_TRANSLATIONS = {
+        "en-IN": {
+            back: "Back",
+            pageTitle: "My Profile & Uploaded Documents",
+            pageSubtitle: "View your account details, update credentials, review uploaded marksheets, or delete your profile.",
+            guestTitle: "You are browsing in Guest Mode",
+            guestDesc: "Guest sessions do not save profile details, passwords, or uploaded marksheets. Create a free Student or Parent account (or log in) to manage your profile and keep your uploaded document records.",
+            guestLoginBtn: "Log In / Create Profile",
+            detailsTitle: "Profile Details",
+            detailsDesc: "Update your full name, username, connected email ID, or academic stream.",
+            fullName: "Full Name",
+            username: "Username",
+            usernameHint: "3–30 chars (letters, numbers, . _ -)",
+            email: "Email ID",
+            stream: "Academic Stream",
+            saveBtn: "Save Profile Changes",
+            pwdTitle: "Change Password",
+            pwdDesc: "Verify your current password to set a new password (minimum 6 characters).",
+            curPwd: "Current Password",
+            newPwd: "New Password",
+            confirmPwd: "Confirm New Password",
+            updatePwdBtn: "Update Password",
+            docsTitle: "My Uploaded Documents",
+            docsDesc: "Marksheets and academic entries linked to your profile so Sree AI remembers your marks.",
+            privacyLabel: "Privacy Guarantee:",
+            privacyText: "Only extracted marks & text are stored in your profile. Raw uploaded marksheet files are deleted immediately after processing.",
+            kbTitle: "Knowledge Base Brochures",
+            kbDesc: "Official entrance brochures currently indexed for Sree AI.",
+            kbManage: "Manage Index",
+            delTitle: "Delete Profile Permanently",
+            delDesc: "This action cannot be undone. Your account, login credentials, saved chat topics, conversation history, preferences, and extracted marksheet records will be permanently erased.",
+            delPwdLabel: "Confirm Current Password",
+            delConfirm: "I understand that deleting my profile is permanent and all my saved data will be lost.",
+            delBtn: "Delete Profile Permanently",
+            emptyDocsTitle: "No marksheets or academic documents uploaded yet.",
+            emptyDocsDesc: "Upload a marksheet in Path 2 on the Welcome page and its extracted marks & text will appear here automatically."
+        },
+        "hi-IN": {
+            back: "वापस",
+            pageTitle: "मेरी प्रोफ़ाइल और अपलोड किए गए दस्तावेज़",
+            pageSubtitle: "अपने खाते का विवरण देखें, जानकारी बदलें, अपलोड की गई अंकतालिकाएँ देखें या प्रोफ़ाइल हटाएँ।",
+            guestTitle: "आप अतिथि (Guest) मोड में हैं",
+            guestDesc: "अतिथि मोड में प्रोफ़ाइल विवरण, पासवर्ड या अंकतालिकाएँ सहेजी नहीं जातीं। अपनी प्रोफ़ाइल प्रबंधित करने के लिए लॉग इन करें या नया खाता बनाएँ।",
+            guestLoginBtn: "लॉग इन / प्रोफ़ाइल बनाएँ",
+            detailsTitle: "प्रोफ़ाइल विवरण",
+            detailsDesc: "अपना पूरा नाम, यूज़रनेम, ईमेल आईडी या शैक्षणिक स्ट्रीम अपडेट करें।",
+            fullName: "पूरा नाम",
+            username: "यूज़रनेम",
+            usernameHint: "3–30 अक्षर (अक्षर, संख्या, . _ -)",
+            email: "ईमेल आईडी",
+            stream: "शैक्षणिक स्ट्रीम",
+            saveBtn: "प्रोफ़ाइल बदलाव सहेजें",
+            pwdTitle: "पासवर्ड बदलें",
+            pwdDesc: "नया पासवर्ड (न्यूनतम 6 अक्षर) सेट करने के लिए वर्तमान पासवर्ड की पुष्टि करें।",
+            curPwd: "वर्तमान पासवर्ड",
+            newPwd: "नया पासवर्ड",
+            confirmPwd: "नए पासवर्ड की पुष्टि करें",
+            updatePwdBtn: "पासवर्ड अपडेट करें",
+            docsTitle: "मेरे अपलोड किए गए दस्तावेज़",
+            docsDesc: "आपकी प्रोफ़ाइल से जुड़ी अंकतालिकाएँ और शैक्षणिक विवरण ताकि Sree AI आपके अंक याद रखे।",
+            privacyLabel: "गोपनीयता गारंटी:",
+            privacyText: "आपकी प्रोफ़ाइल में केवल निकाले गए अंक और टेक्स्ट सहेजे जाते हैं। मूल अंकतालिका फ़ाइल तुरंत हटा दी जाती है।",
+            kbTitle: "नॉलेज बेस ब्रोशर",
+            kbDesc: "Sree AI के लिए अनुक्रमित आधिकारिक प्रवेश ब्रोशर।",
+            kbManage: "इंडेक्स प्रबंधित करें",
+            delTitle: "प्रोफ़ाइल स्थायी रूप से हटाएँ",
+            delDesc: "यह कार्य पूर्ववत नहीं किया जा सकता। आपका खाता, लॉग इन जानकारी, चैट इतिहास और सहेजे गए अंकतालिका रिकॉर्ड स्थायी रूप से हट जाएँगे।",
+            delPwdLabel: "वर्तमान पासवर्ड की पुष्टि करें",
+            delConfirm: "मैं समझता/समझती हूँ कि मेरी प्रोफ़ाइल स्थायी रूप से हटा दी जाएगी और सारा डेटा खो जाएगा।",
+            delBtn: "प्रोफ़ाइल स्थायी रूप से हटाएँ",
+            emptyDocsTitle: "अभी तक कोई अंकतालिका या दस्तावेज़ अपलोड नहीं किया गया है।",
+            emptyDocsDesc: "होम पेज के मार्ग 2 में अंकतालिका अपलोड करें और उसके निकाले गए अंक यहाँ दिखेंगे।"
+        },
+        "ml-IN": {
+            back: "തിരികെ",
+            pageTitle: "എന്റെ പ്രൊഫൈലും അപ്‌ലോഡ് ചെയ്ത രേഖകളും",
+            pageSubtitle: "നിങ്ങളുടെ അക്കൗണ്ട് വിവരങ്ങൾ കാണാനും മാറ്റാനും അപ്‌ലോഡ് ചെയ്ത മാർക്ക് ലിസ്റ്റുകൾ പരിശോധിക്കാനും പ്രൊഫൈൽ നീക്കം ചെയ്യാനും ഇവിടെ സാധിക്കും.",
+            guestTitle: "നിങ്ങൾ ഗസ്റ്റ് (Guest) മോഡിലാണ്",
+            guestDesc: "ഗസ്റ്റ് മോഡിൽ പ്രൊഫൈൽ വിവരങ്ങളോ പാസ്‌വേഡുകളോ മാർക്ക് ലിസ്റ്റുകളോ സേവ് ചെയ്യപ്പെടില്ല. നിങ്ങളുടെ രേഖകൾ സൂക്ഷിക്കാൻ ലോഗിൻ ചെയ്യുകയോ പുതിയ അക്കൗണ്ട് നിർമ്മിക്കുകയോ ചെയ്യുക.",
+            guestLoginBtn: "ലോഗിൻ / പ്രൊഫൈൽ ഉണ്ടാക്കുക",
+            detailsTitle: "പ്രൊഫൈൽ വിവരങ്ങൾ",
+            detailsDesc: "നിങ്ങളുടെ പേര്, യൂസർനെയിം, ഇമെയിൽ ഐഡി, അക്കാദമിക് സ്ട്രീം എന്നിവ ഇവിടെ മാറ്റാം.",
+            fullName: "പൂർണ്ണ നാമം",
+            username: "യൂസർനെയിം",
+            usernameHint: "3–30 അക്ഷരങ്ങൾ (അക്ഷരങ്ങൾ, അക്കങ്ങൾ, . _ -)",
+            email: "ഇമെയിൽ ഐഡി",
+            stream: "അക്കാദമിക് സ്ട്രീം",
+            saveBtn: "മാറ്റങ്ങൾ സേവ് ചെയ്യുക",
+            pwdTitle: "പാസ്‌വേഡ് മാറ്റുക",
+            pwdDesc: "പുതിയ പാസ്‌വേഡ് (കുറഞ്ഞത് 6 അക്ഷരം) നൽകാൻ നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക.",
+            curPwd: "നിലവിലെ പാസ്‌വേഡ്",
+            newPwd: "പുതിയ പാസ്‌വേഡ്",
+            confirmPwd: "പുതിയ പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക",
+            updatePwdBtn: "പാസ്‌വേഡ് മാറ്റുക",
+            docsTitle: "അപ്‌ലോഡ് ചെയ്ത രേഖകൾ",
+            docsDesc: "Sree AI-യ്ക്ക് നിങ്ങളുടെ മാർക്കുകൾ ഓർമ്മിക്കാൻ പ്രൊഫൈലിൽ സൂക്ഷിച്ചിരിക്കുന്ന മാർക്ക് ലിസ്റ്റ് വിവരങ്ങൾ.",
+            privacyLabel: "സ്വകാര്യതാ ഉറപ്പ്:",
+            privacyText: "വേർതിരിച്ചെടുത്ത മാർക്കുകളും വിവരങ്ങളും മാത്രമേ സേവ് ചെയ്യൂ. യഥാർത്ഥ ഫയൽ ഉടൻ തന്നെ നീക്കം ചെയ്യപ്പെടും.",
+            kbTitle: "നോളജ് ബേസ് ബ്രോഷറുകൾ",
+            kbDesc: "Sree AI-യ്ക്കായി ചേർത്തിരിക്കുന്ന ഔദ്യോഗിക പ്രവേശന ബ്രോഷറുകൾ.",
+            kbManage: "ഇൻഡക്സ് നിയന്ത്രിക്കുക",
+            delTitle: "പ്രൊഫൈൽ സ്ഥിരമായി നീക്കം ചെയ്യുക",
+            delDesc: "ഇത് തിരിച്ചെടുക്കാനാവില്ല. നിങ്ങളുടെ അക്കൗണ്ടും ചാറ്റ് ചരിത്രവും സേവ് ചെയ്ത മാർക്ക് ലിസ്റ്റ് വിവരങ്ങളും പൂർണ്ണമായി നീക്കം ചെയ്യപ്പെടും.",
+            delPwdLabel: "നിലവിലെ പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക",
+            delConfirm: "പ്രൊഫൈൽ സ്ഥിരമായി നീക്കം ചെയ്യപ്പെടും എന്ന് ഞാൻ മനസ്സിലാക്കുന്നു.",
+            delBtn: "പ്രൊഫൈൽ സ്ഥിരമായി നീക്കം ചെയ്യുക",
+            emptyDocsTitle: "ഇതുവരെ മാർക്ക് ലിസ്റ്റുകളൊന്നും അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.",
+            emptyDocsDesc: "ഹോം പേജിലെ വഴി 2-ൽ മാർക്ക് ലിസ്റ്റ് അപ്‌ലോഡ് ചെയ്താൽ അതിലെ വിവരങ്ങൾ ഇവിടെ കാണാം."
+        },
+        "ta-IN": {
+            back: "பின்னால்",
+            pageTitle: "என் சுயவிவரம் மற்றும் பதிவேற்றிய ஆவணங்கள்",
+            pageSubtitle: "உங்கள் கணக்கு விவரங்களைப் பார்க்கவும், புதுப்பிக்கவும், மதிப்பெண் பட்டியல்களைப் பார்க்கவும் அல்லது சுயவிவரத்தை நீக்கவும்.",
+            guestTitle: "நீங்கள் விருந்தினர் (Guest) பயன்முறையில் உள்ளீர்கள்",
+            guestDesc: "விருந்தினர் பயன்முறையில் சுயவிவர விவரங்கள், கடவுச்சொல் அல்லது மதிப்பெண் பட்டியல்கள் சேமிக்கப்படாது. உள்நுழையவும் அல்லது புதிய கணக்கை உருவாக்கவும்.",
+            guestLoginBtn: "உள்நுழை / கணக்கு உருவாக்கு",
+            detailsTitle: "சுயவிவர விவரங்கள்",
+            detailsDesc: "உங்கள் முழு பெயர், பயனர்பெயர், மின்னஞ்சல் அல்லது கல்விப் பிரிவைப் புதுப்பிக்கவும்.",
+            fullName: "முழு பெயர்",
+            username: "பயனர்பெயர்",
+            usernameHint: "3–30 எழுத்துகள் (எழுத்துகள், எண்கள், . _ -)",
+            email: "மின்னஞ்சல் முகவரி",
+            stream: "கல்விப் பிரிவு",
+            saveBtn: "மாற்றங்களைச் சேமி",
+            pwdTitle: "கடவுச்சொல்லை மாற்று",
+            pwdDesc: "புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்) அமைக்க தற்போதைய கடவுச்சொல்லை உறுதிப்படுத்தவும்.",
+            curPwd: "தற்போதைய கடவுச்சொல்",
+            newPwd: "புதிய கடவுச்சொல்",
+            confirmPwd: "புதிய கடவுச்சொல்லை உறுதிப்படுத்து",
+            updatePwdBtn: "கடவுச்சொல்லைப் புதுப்பி",
+            docsTitle: "பதிவேற்றிய ஆவணங்கள்",
+            docsDesc: "Sree AI உங்கள் மதிப்பெண்களை நினைவில் வைத்திருக்க இணைக்கப்பட்ட ஆவணங்கள்.",
+            privacyLabel: "தனியுரிமை உத்தரவாதம்:",
+            privacyText: "எடுக்கப்பட்ட மதிப்பெண்கள் மற்றும் உரை மட்டுமே சேமிக்கப்படும். மூல ஆவணக் கோப்பு உடனடியாக நீக்கப்படும்.",
+            kbTitle: "அறிவுத் தளக் குறிப்பேடுகள்",
+            kbDesc: "Sree AI-க்காக இணைக்கப்பட்ட அதிகாரப்பூர்வ நுழைவுக் குறிப்பேடுகள்.",
+            kbManage: "இன்டெக்ஸ் நிர்வாகம்",
+            delTitle: "சுயவிவரத்தை நிரந்தரமாக நீக்கு",
+            delDesc: "இதை மீட்டெடுக்க முடியாது. உங்கள் கணக்கு, அரட்டை வரலாறு மற்றும் சேமித்த ஆவணங்கள் அனைத்தும் நிரந்தரமாக நீக்கப்படும்.",
+            delPwdLabel: "தற்போதைய கடவுச்சொல்லை உறுதிப்படுத்து",
+            delConfirm: "சுயவிவரத்தை நீக்குவது நிரந்தரமானது என்பதை நான் புரிந்துகொள்கிறேன்.",
+            delBtn: "சுயவிவரத்தை நிரந்தரமாக நீக்கு",
+            emptyDocsTitle: "இதுவரை மதிப்பெண் பட்டியல்கள் எதுவும் பதிவேற்றப்படவில்லை.",
+            emptyDocsDesc: "முகப்புப் பக்கத்தின் வழி 2-இல் மதிப்பெண் பட்டியலைப் பதிவேற்றினால் அது இங்கே தோன்றும்."
+        },
+        "te-IN": {
+            back: "వెనుకకు",
+            pageTitle: "నా ప్రొఫైల్ & అప్‌లోడ్ చేసిన పత్రాలు",
+            pageSubtitle: "మీ ఖాతా వివరాలను చూడండి, మార్చండి, అప్‌లోడ్ చేసిన మార్కుల పట్టికలను పరిశీలించండి లేదా ప్రొఫైల్‌ను తొలగించండి.",
+            guestTitle: "మీరు అతిథి (Guest) మోడ్‌లో ఉన్నారు",
+            guestDesc: "అతిథి మోడ్‌లో ప్రొఫైల్ వివరాలు, పాస్‌వర్డ్ లేదా మార్కుల పట్టికలు సేవ్ చేయబడవు. దయచేసి లాగిన్ చేయండి లేదా కొత్త ఖాతాను సృష్టించండి.",
+            guestLoginBtn: "లాగిన్ / ప్రొఫైల్ సృష్టించు",
+            detailsTitle: "ప్రొఫైల్ వివరాలు",
+            detailsDesc: "మీ పూర్తి పేరు, యూజర్‌నేమ్, ఇమెయిల్ లేదా విద్యా స్ట్రీమ్‌ను అప్‌డేట్ చేయండి.",
+            fullName: "పూర్తి పేరు",
+            username: "యూజర్‌నేమ్",
+            usernameHint: "3–30 అక్షరాలు (అక్షరాలు, సంఖ్యలు, . _ -)",
+            email: "ఇమెయిల్ ఐడి",
+            stream: "విద్యా స్ట్రీమ్",
+            saveBtn: "మార్పులను సేవ్ చేయండి",
+            pwdTitle: "పాస్‌వర్డ్ మార్చండి",
+            pwdDesc: "కొత్త పాస్‌వర్డ్ (కనీసం 6 అక్షరాలు) సెట్ చేయడానికి ప్రస్తుత పాస్‌వర్డ్‌ను నిర్ధారించండి.",
+            curPwd: "ప్రస్తుత పాస్‌వర్డ్",
+            newPwd: "కొత్త పాస్‌వర్డ్",
+            confirmPwd: "కొత్త పాస్‌వర్డ్‌ను నిర్ధారించండి",
+            updatePwdBtn: "పాస్‌వర్డ్ అప్‌డేట్ చేయండి",
+            docsTitle: "నా అప్‌లోడ్ చేసిన పత్రాలు",
+            docsDesc: "Sree AI మీ మార్కులను గుర్తుంచుకోవడానికి ప్రొఫైల్‌కు లింక్ చేసిన పత్రాలు.",
+            privacyLabel: "గోప్యతా హామీ:",
+            privacyText: "సేకరించిన మార్కులు మరియు టెక్స్ట్ మాత్రమే సేవ్ చేయబడతాయి. అసలు ఫైల్ వెంటనే తొలగించబడుతుంది.",
+            kbTitle: "నాలెడ్జ్ బేస్ బ్రోచర్లు",
+            kbDesc: "Sree AI కోసం ఇండెక్స్ చేసిన అధికారిక ప్రవేశ బ్రోచర్లు.",
+            kbManage: "ఇండెక్స్ నిర్వహించండి",
+            delTitle: "ప్రొఫైల్‌ను శాశ్వతంగా తొలగించండి",
+            delDesc: "దీనిని రద్దు చేయలేము. మీ ఖాతా, చాట్ చరిత్ర మరియు సేవ్ చేసిన మార్కుల రికార్డులు శాశ్వతంగా తొలగించబడతాయి.",
+            delPwdLabel: "ప్రస్తుత పాస్‌వర్డ్‌ను నిర్ధారించండి",
+            delConfirm: "నా ప్రొఫైల్ శాశ్వతంగా తొలగించబడుతుందని నేను అర్థం చేసుకున్నాను.",
+            delBtn: "ప్రొఫైల్‌ను శాశ్వతంగా తొలగించండి",
+            emptyDocsTitle: "ఇంకా మార్కుల పట్టికలు అప్‌లోడ్ చేయబడలేదు.",
+            emptyDocsDesc: "హోమ్ పేజీలోని మార్గం 2లో మార్కుల పట్టికను అప్‌లోడ్ చేస్తే దాని వివరాలు ఇక్కడ కనిపిస్తాయి."
+        }
+    };
+
+    function applyProfileLanguage() {
+        const pt = PROFILE_TRANSLATIONS[currentLanguage] || PROFILE_TRANSLATIONS["en-IN"];
+        const setWithIcon = (sel, iconClass, text) => {
+            const el = document.querySelector(sel);
+            if (el) el.innerHTML = `<i class="${iconClass}"></i> ${escapeHtmlText(text)}`;
+        };
+        const setText = (sel, text) => {
+            const el = document.querySelector(sel);
+            if (el) el.textContent = text;
+        };
+
+        setWithIcon("#backFromProfileBtn", "fa-solid fa-arrow-left", pt.back);
+        setText("#profileScreen .courses-hero-title-wrap h2", pt.pageTitle);
+        setText("#profileScreen .courses-hero-title-wrap p", pt.pageSubtitle);
+
+        setText("#profileGuestNotice h3", pt.guestTitle);
+        setText("#profileGuestNotice p", pt.guestDesc);
+        setWithIcon("#profileGoToLoginBtn", "fa-solid fa-right-to-bracket", pt.guestLoginBtn);
+
+        const cards = document.querySelectorAll("#profileAuthedContent .profile-col-stack:first-child .profile-section-card");
+        if (cards[0]) {
+            setWithIcon("#profileAuthedContent .profile-col-stack:first-child .profile-section-card:first-child .profile-card-head h3", "fa-solid fa-id-card", pt.detailsTitle);
+            setText("#profileAuthedContent .profile-col-stack:first-child .profile-section-card:first-child .profile-card-head p", pt.detailsDesc);
+        }
+        if (cards[1]) {
+            setWithIcon("#profileAuthedContent .profile-col-stack:first-child .profile-section-card:nth-child(2) .profile-card-head h3", "fa-solid fa-key", pt.pwdTitle);
+            setText("#profileAuthedContent .profile-col-stack:first-child .profile-section-card:nth-child(2) .profile-card-head p", pt.pwdDesc);
+        }
+
+        setWithIcon('label[for="profileEditFullName"]', "fa-solid fa-user", pt.fullName);
+        setWithIcon('label[for="profileEditUsername"]', "fa-solid fa-at", pt.username);
+        setText(".profile-field-hint", pt.usernameHint);
+        setWithIcon('label[for="profileEditEmail"]', "fa-solid fa-envelope", pt.email);
+        setWithIcon('label[for="profileEditStream"]', "fa-solid fa-graduation-cap", pt.stream);
+        setWithIcon("#saveProfileAccountBtn", "fa-solid fa-floppy-disk", pt.saveBtn);
+
+        setWithIcon('label[for="profileCurrentPassword"]', "fa-solid fa-lock", pt.curPwd);
+        setWithIcon('label[for="profileNewPassword"]', "fa-solid fa-shield-halved", pt.newPwd);
+        setWithIcon('label[for="profileConfirmPassword"]', "fa-solid fa-check-double", pt.confirmPwd);
+        setWithIcon("#saveProfilePasswordBtn", "fa-solid fa-rotate", pt.updatePwdBtn);
+
+        setWithIcon("#profileAuthedContent .profile-col-stack:nth-child(2) .profile-section-card:first-child .profile-card-head h3", "fa-solid fa-folder-open", pt.docsTitle);
+        setText("#profileAuthedContent .profile-col-stack:nth-child(2) .profile-section-card:first-child .profile-card-head p", pt.docsDesc);
+        const privSpan = document.querySelector(".profile-privacy-note span");
+        if (privSpan) privSpan.innerHTML = `<strong>${escapeHtmlText(pt.privacyLabel)}</strong> ${escapeHtmlText(pt.privacyText)}`;
+
+        setWithIcon("#profileTeamKbSection .profile-card-head h3", "fa-solid fa-database", pt.kbTitle);
+        setText("#profileTeamKbSection .profile-card-head p", pt.kbDesc);
+        const kbBtn = document.getElementById("profileOpenVectorDbBtn");
+        if (kbBtn) kbBtn.innerHTML = `${escapeHtmlText(pt.kbManage)} <i class="fa-solid fa-arrow-right"></i>`;
+
+        setWithIcon(".profile-danger-card .profile-card-head h3", "fa-solid fa-triangle-exclamation", pt.delTitle);
+        setText(".profile-danger-card .profile-card-head p", pt.delDesc);
+        setWithIcon('label[for="deleteAccountPassword"]', "fa-solid fa-lock", pt.delPwdLabel);
+        setText(".profile-danger-check span", pt.delConfirm);
+        setWithIcon("#deleteAccountSubmitBtn", "fa-solid fa-trash-can", pt.delBtn);
+
+        // Also translate empty documents box if currently visible
+        const emptyDocsP = document.querySelector("#profileDocumentsList .profile-empty-docs p");
+        const emptyDocsSmall = document.querySelector("#profileDocumentsList .profile-empty-docs small");
+        if (emptyDocsP) emptyDocsP.textContent = pt.emptyDocsTitle;
+        if (emptyDocsSmall) emptyDocsSmall.textContent = pt.emptyDocsDesc;
     }
 
     // Exam Summaries Catalog for Briefings
@@ -3356,11 +3781,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (profileDocumentsList) {
             if (!docs || docs.length === 0) {
+                const pt = PROFILE_TRANSLATIONS[currentLanguage] || PROFILE_TRANSLATIONS["en-IN"];
                 profileDocumentsList.innerHTML = `
                     <div class="profile-empty-docs">
                         <i class="fa-regular fa-folder-open"></i>
-                        <p>No marksheets or academic documents uploaded yet.</p>
-                        <small>Upload a marksheet in Path 2 on the Welcome page and its extracted marks &amp; text will appear here automatically.</small>
+                        <p>${escapeHtmlText(pt.emptyDocsTitle)}</p>
+                        <small>${escapeHtmlText(pt.emptyDocsDesc)}</small>
                     </div>
                 `;
             } else {
@@ -3512,6 +3938,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (profileDeleteForm) profileDeleteForm.reset();
 
         switchScreen(profileScreen);
+        applyProfileLanguage();
         window.scrollTo({ top: 0, behavior: "smooth" });
 
         if (!currentUser || !authToken) {
@@ -4038,12 +4465,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // -------------------------------------------------------------
     // Hands-Free "Hey Sree" Voice Activation Engine (Siri / Google Assistant Mode)
     // -------------------------------------------------------------
-    let isWakeWordMode = false;
     let wakeWordRecognition = null;
     let isRecognitionRunning = false;
     let isSpeaking = false;
     let activeUtterance = null;
-    let isSreeListeningForQuery = false;
     let sreeQueryTimeout = null;
     let speechRestartTimeout = null;
     let recognitionResumeTimer = null;
@@ -4213,15 +4638,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function clearOverlayTranscript() {
         if (!sreeOverlayTranscript) return;
+        const st = getSreeT();
         sreeOverlayTranscript.innerHTML = `
             <div class="sree-placeholder-hint">
-                <p style="color:var(--text-muted); font-style:italic;"><i class="fa-solid fa-circle-info"></i> Ask Sree anything about entrance exams (JEE, KEAM, NEET, CUET), eligibility, seat allocation, or rank formulas. Say <strong>"Hey Sree"</strong> or type below:</p>
+                <p style="color:var(--text-muted); font-style:italic;"><i class="fa-solid fa-circle-info"></i> ${st.placeholderHint}</p>
             </div>
         `;
         if (sreeOverlayStatus) {
-            sreeOverlayStatus.innerHTML = isWakeWordMode 
-                ? `Listening for <strong>"Hey Sree"</strong> (or type below)... 🎙️`
-                : `Sree AI Ready. Say <strong>"Hey Sree"</strong> or type below! 💬`;
+            sreeOverlayStatus.innerHTML = isWakeWordMode
+                ? st.listeningHeySree
+                : st.readyStatus;
         }
     }
 
@@ -4255,9 +4681,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
             updateVoiceUIState(true);
+            const st = getSreeT();
             setAssistantVisualState("listening", isSreeListeningForQuery
-                ? `Listening for your new question... Speak now! 🎙️`
-                : `Listening for <strong>"Hey Sree"</strong> (or speak your question)... 🎙️`);
+                ? st.listeningNewQuestion
+                : st.listeningHeySree);
         };
 
         rec.onresult = (event) => {
@@ -4964,7 +5391,8 @@ document.addEventListener("DOMContentLoaded", () => {
             else siriVoiceBanner.classList.add("hidden");
         }
         if (sreeMuteBtnLabel) {
-            sreeMuteBtnLabel.textContent = isActive ? "Mute Mic" : "Unmute Mic";
+            const st = getSreeT();
+            sreeMuteBtnLabel.textContent = isActive ? st.muteMic : st.unmuteMic;
         }
     }
 
@@ -5092,7 +5520,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (pauseToken !== speechSessionId || isSpeaking) return;
             isConversationPausedByOrb = false;
             isSreeListeningForQuery = true;
-            setAssistantVisualState("listening", `Listening for your new question... Speak now! 🎙️`);
+            setAssistantVisualState("listening", getSreeT().listeningNewQuestion);
             safeStartRecognition();
 
             clearTimeout(sreeQueryTimeout);
@@ -5411,14 +5839,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (sreeOverlayMuteBtn) {
         sreeOverlayMuteBtn.addEventListener("click", () => {
+            const st = getSreeT();
             if (isWakeWordMode) {
                 stopWakeWordEngine(false); // keep overlay open so user can type!
-                updateSreeStatus(`<span style="color:#94a3b8;"><i class="fa-solid fa-microphone-slash"></i> Microphone muted. You can still type queries below! 💬</span>`);
-                if (sreeMuteBtnLabel) sreeMuteBtnLabel.textContent = "Unmute Mic";
+                updateSreeStatus(`<span style="color:var(--text-muted);"><i class="fa-solid fa-microphone-slash"></i> ${escapeHtmlText(st.mutedStatus)}</span>`);
+                if (sreeMuteBtnLabel) sreeMuteBtnLabel.textContent = st.unmuteMic;
             } else {
                 startWakeWordEngine();
-                updateSreeStatus(`Listening for <strong>"Hey Sree"</strong> (or type below)... 🎙️`);
-                if (sreeMuteBtnLabel) sreeMuteBtnLabel.textContent = "Mute Mic";
+                updateSreeStatus(st.listeningHeySree);
+                if (sreeMuteBtnLabel) sreeMuteBtnLabel.textContent = st.muteMic;
             }
         });
     }

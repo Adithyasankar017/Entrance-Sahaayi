@@ -6377,17 +6377,17 @@ body, p, span, a, label, li, td, th {
    (Malayalam, Hindi, Tamil, Telugu - Newspaper Column Style)
    ============================================================ */
 
-/* 1. Global Proportional Scaling for Indic Regional Languages */
+/* 1. Global Readable Baseline for Indic Regional Languages (matches English scale) */
 html[lang="ml"], body.lang-ml,
 html[lang="hi"], body.lang-hi,
 html[lang="ta"], body.lang-ta,
 html[lang="te"], body.lang-te {
-    font-size: 14.75px !important;
-    line-height: 1.64 !important;
-    letter-spacing: -0.012em !important;
+    font-size: 16px !important;
+    line-height: 1.65 !important;
+    letter-spacing: 0 !important;
 }
 
-/* 2. Headlines in Regional Language (Authentic Newsprint Headline Styling) */
+/* 2. Headlines in Regional Languages (preserve full semantic heading hierarchy) */
 body.lang-ml h1, body.lang-hi h1, body.lang-ta h1, body.lang-te h1,
 body.lang-ml h2, body.lang-hi h2, body.lang-ta h2, body.lang-te h2,
 body.lang-ml h3, body.lang-hi h3, body.lang-ta h3, body.lang-te h3,
@@ -6398,9 +6398,8 @@ body.lang-ml .section-header-box h3,
 body.lang-ml .news-card-title,
 body.lang-ml .hero-welcome h2,
 body.lang-ml .sree-overlay-title {
-    font-size: 0.91em !important;
-    line-height: 1.30 !important;
-    letter-spacing: -0.02em !important;
+    line-height: 1.38 !important;
+    letter-spacing: 0 !important;
     font-weight: 700 !important;
 }
 
@@ -6409,9 +6408,9 @@ body.lang-ml .news-card-title,
 body.lang-hi .news-card-title,
 body.lang-ta .news-card-title,
 body.lang-te .news-card-title {
-    font-size: 0.90rem !important;
-    line-height: 1.35 !important;
-    letter-spacing: -0.015em !important;
+    font-size: 1.02rem !important;
+    line-height: 1.42 !important;
+    letter-spacing: 0 !important;
     margin-bottom: 6px !important;
 }
 
@@ -6419,19 +6418,18 @@ body.lang-ml .news-card-summary,
 body.lang-hi .news-card-summary,
 body.lang-ta .news-card-summary,
 body.lang-te .news-card-summary {
-    font-size: 0.83rem !important;
-    line-height: 1.62 !important;
-    letter-spacing: -0.01em !important;
-    color: #cbd5e1 !important;
+    font-size: 0.94rem !important;
+    line-height: 1.65 !important;
+    letter-spacing: 0 !important;
 }
 
 body.lang-ml .parent-tip-box,
 body.lang-hi .parent-tip-box,
 body.lang-ta .parent-tip-box,
 body.lang-te .parent-tip-box {
-    font-size: 0.80rem !important;
-    line-height: 1.55 !important;
-    letter-spacing: -0.008em !important;
+    font-size: 0.9rem !important;
+    line-height: 1.58 !important;
+    letter-spacing: 0 !important;
 }
 
 /* 4. Chat Messages & AI Assistant Responses in Regional Languages */
@@ -6451,18 +6449,17 @@ body.lang-ml .sree-overlay-chat-body,
 .regional-newsprint,
 .regional-newsprint p {
     font-family: var(--font-newspaper) !important;
-    font-size: 0.885rem !important;
-    line-height: 1.68 !important;
-    letter-spacing: -0.01em !important;
-    word-spacing: -0.005em !important;
+    font-size: 0.98rem !important;
+    line-height: 1.72 !important;
+    letter-spacing: 0 !important;
 }
 
 /* Mixed Regional Chat Content (Malayalam responses inside default UI) */
 .regional-newsprint {
     font-family: var(--font-newspaper) !important;
-    font-size: 0.885rem !important;
-    line-height: 1.68 !important;
-    letter-spacing: -0.01em !important;
+    font-size: 0.98rem !important;
+    line-height: 1.72 !important;
+    letter-spacing: 0 !important;
 }
 
 .regional-newsprint h1,
@@ -6470,9 +6467,9 @@ body.lang-ml .sree-overlay-chat-body,
 .regional-newsprint h3,
 .regional-newsprint h4 {
     font-family: var(--font-headline) !important;
-    font-size: 0.92em !important;
-    line-height: 1.30 !important;
-    letter-spacing: -0.018em !important;
+    font-size: 1.08em !important;
+    line-height: 1.38 !important;
+    letter-spacing: 0 !important;
     font-weight: 700 !important;
 }
 
@@ -6488,11 +6485,11 @@ body.lang-ml .landing-chip, body.lang-hi .landing-chip, body.lang-ta .landing-ch
 body.lang-ml .nav-btn, body.lang-hi .nav-btn, body.lang-ta .nav-btn, body.lang-te .nav-btn,
 body.lang-ml .urgent-badge, body.lang-hi .urgent-badge, body.lang-ta .urgent-badge, body.lang-te .urgent-badge,
 body.lang-ml .live-badge, body.lang-hi .live-badge, body.lang-ta .live-badge, body.lang-te .live-badge {
-    font-size: 0.81rem !important;
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
-    line-height: 1.35 !important;
-    letter-spacing: -0.01em !important;
+    font-size: 0.9rem !important;
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0 !important;
     font-weight: 600 !important;
 }
 
@@ -6500,15 +6497,15 @@ body.lang-ml .live-badge, body.lang-hi .live-badge, body.lang-ta .live-badge, bo
 body.lang-ml input, body.lang-hi input, body.lang-ta input, body.lang-te input,
 body.lang-ml select, body.lang-hi select, body.lang-ta select, body.lang-te select,
 body.lang-ml textarea, body.lang-hi textarea, body.lang-ta textarea, body.lang-te textarea {
-    font-size: 0.88rem !important;
-    letter-spacing: -0.01em !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0 !important;
     line-height: 1.5 !important;
 }
 
 /* 7. Dropdown Option lists */
 select option {
     font-family: var(--font-newspaper);
-    font-size: 0.88rem;
+    font-size: 0.94rem;
     background: #0f172a;
     color: #ffffff;
 }
@@ -6517,8 +6514,8 @@ body.lang-ml select option,
 body.lang-hi select option,
 body.lang-ta select option,
 body.lang-te select option {
-    font-size: 0.84rem !important;
-    line-height: 1.5 !important;
+    font-size: 0.94rem !important;
+    line-height: 1.55 !important;
 }
 
 /* ============================================================
