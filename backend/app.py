@@ -21,7 +21,8 @@ from rag_engine import RAGSystem
 from database import DatabaseManager
 from email_service import is_smtp_configured, send_password_reset_email
 from college_predictor import get_predictor_metadata, predict_colleges, load_college_cutoffs
-from rank_predictor import get_rank_predictor_metadata, predict_rank
+from rank_predictor import get_rank_predictor_metadata, predict_rank, load_allotment_rank_stats
+from allotment_parser import rebuild_allotment_data
 from live_news_service import (
     fetch_live_exam_updates,
     get_sync_metadata,
@@ -1007,6 +1008,46 @@ def rank_predictor_endpoint(req: RankPredictorRequest):
 @app.get("/api/college-predictor/meta")
 def college_predictor_meta():
     return get_predictor_metadata()
+
+@app.get("/api/predictors/data-status")
+def predictors_data_status():
+    cp_meta = get_predictor_metadata()
+    rp_stats = load_allotment_rank_stats()
+    return {
+        "allotment_pdfs_active": bool(cp_meta.get("allotment_pdfs_active") or rp_stats.get("streams")),
+        "college_predictor_entries": cp_meta.get("allotment_entries_count", 0),
+        "total_predictor_entries": cp_meta.get("total_entries", 0),
+        "source_files": cp_meta.get("allotment_source_files", []),
+        "generated_at": cp_meta.get("allotment_generated_at", ""),
+        "streams": {
+            k: {
+                "exam": v.get("exam"),
+                "phase": v.get("phase"),
+                "total_allotted_rows": v.get("total_allotted_rows"),
+                "unique_colleges": v.get("unique_colleges"),
+                "unique_branches": v.get("unique_branches"),
+                "min_rank": v.get("min_rank"),
+                "max_rank": v.get("max_rank"),
+            }
+            for k, v in (rp_stats.get("streams") or {}).items()
+        },
+    }
+
+@app.post("/api/predictors/sync-allotment-pdfs")
+def sync_predictors_from_allotment_pdfs(
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
+    try:
+        summary = rebuild_allotment_data(docs_dir=rag.documents_dir, verbose=False)
+        return {
+            "message": f"Updated predictors from {len(summary['source_files'])} official allotment PDFs ({summary['total_college_branch_entries']:,} college-branch cutoffs).",
+            "summary": summary,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to parse allotment PDFs: {str(e)}")
 
 @app.post("/api/college-predictor")
 def college_predictor_endpoint(req: CollegePredictorRequest):

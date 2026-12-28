@@ -5,13 +5,18 @@ from typing import Dict, Any, List, Optional
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.path.dirname(BASE_DIR), "data")
 CUTOFFS_FILE = os.path.join(DATA_DIR, "college_cutoffs.json")
+ALLOTMENT_CUTOFFS_FILE = os.path.join(DATA_DIR, "keam_allotment_cutoffs.json")
 
 CATEGORIES = ["General", "OBC", "EWS", "SC", "ST"]
 DOMICILE_OPTIONS = ["All", "Home State", "All India"]
 GENDER_OPTIONS = ["Gender-Neutral", "Female-Only"]
 
 EXAM_DISPLAY_LABELS = {
-    "KEAM": "KEAM College Predictor",
+    "KEAM": "KEAM Engineering (Allotment PDFs)",
+    "KEAM Architecture": "KEAM Architecture (Allotment PDFs)",
+    "KEAM B.Pharm": "KEAM B.Pharm (Allotment PDFs)",
+    "KEAM MBBS/BDS": "KEAM MBBS / BDS (Allotment PDFs)",
+    "KEAM AYUSH/Allied": "KEAM AYUSH & Allied (Allotment PDFs)",
     "JEE Main": "JEE Main College Predictor",
     "GATE": "GATE College Predictor with PSU Chances",
     "NEET-UG": "NEET College Predictor",
@@ -23,16 +28,48 @@ EXAM_DISPLAY_LABELS = {
 }
 
 PREFERRED_EXAM_ORDER = [
-    "KEAM", "JEE Main", "GATE", "NEET-UG", "NEET PG", "MHT CET", "TS EAMCET", "AP EAMCET", "CLAT"
+    "KEAM", "KEAM Architecture", "KEAM B.Pharm", "KEAM MBBS/BDS", "KEAM AYUSH/Allied",
+    "JEE Main", "GATE", "NEET-UG", "NEET PG", "MHT CET", "TS EAMCET", "AP EAMCET", "CLAT",
 ]
 
 
 def load_college_cutoffs(file_path: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Loads college cutoff data. When using the default path, automatically merges
+    real extracted allotment cutoffs from `data/keam_allotment_cutoffs.json`
+    (replacing older placeholder KEAM rows while preserving all other exams).
+    """
     path = file_path or CUTOFFS_FILE
-    if not os.path.exists(path):
-        return {"metadata": {"disclaimer": "No cutoff dataset found."}, "colleges": []}
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    base_data: Dict[str, Any] = {"metadata": {"disclaimer": "No cutoff dataset found."}, "colleges": []}
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            base_data = json.load(f)
+
+    # If a custom file_path was passed (e.g., unit tests), do not mix in default allotment file
+    if file_path is not None or not os.path.exists(ALLOTMENT_CUTOFFS_FILE):
+        return base_data
+
+    try:
+        with open(ALLOTMENT_CUTOFFS_FILE, "r", encoding="utf-8") as f:
+            allot_data = json.load(f)
+        allot_colleges = allot_data.get("colleges", [])
+        if not allot_colleges:
+            return base_data
+
+        allot_exams = {c.get("exam", "").lower() for c in allot_colleges if c.get("exam")}
+        kept_base = [c for c in base_data.get("colleges", []) if c.get("exam", "").lower() not in allot_exams]
+        merged = allot_colleges + kept_base
+
+        merged_meta = dict(base_data.get("metadata", {}))
+        allot_meta = allot_data.get("metadata", {})
+        merged_meta["allotment_pdfs_active"] = True
+        merged_meta["allotment_entries_count"] = len(allot_colleges)
+        merged_meta["allotment_source_files"] = allot_meta.get("source_files", [])
+        merged_meta["allotment_generated_at"] = allot_meta.get("generated_at", "")
+        merged_meta["disclaimer"] = allot_meta.get("disclaimer") or merged_meta.get("disclaimer", "")
+        return {"metadata": merged_meta, "colleges": merged}
+    except Exception:
+        return base_data
 
 
 def get_predictor_metadata(file_path: Optional[str] = None) -> Dict[str, Any]:
@@ -48,6 +85,7 @@ def get_predictor_metadata(file_path: Optional[str] = None) -> Dict[str, Any]:
         branches_by_exam[exam] = sorted({c["branch"] for c in exam_rows if c.get("branch")})
         types_by_exam[exam] = sorted({c["type"] for c in exam_rows if c.get("type")})
 
+    meta = data.get("metadata", {})
     return {
         "exams": exams,
         "exam_labels": EXAM_DISPLAY_LABELS,
@@ -56,8 +94,12 @@ def get_predictor_metadata(file_path: Optional[str] = None) -> Dict[str, Any]:
         "genders": GENDER_OPTIONS,
         "branches_by_exam": branches_by_exam,
         "types_by_exam": types_by_exam,
-        "disclaimer": data.get("metadata", {}).get("disclaimer", ""),
+        "disclaimer": meta.get("disclaimer", ""),
         "total_entries": len(colleges),
+        "allotment_pdfs_active": bool(meta.get("allotment_pdfs_active", False)),
+        "allotment_entries_count": int(meta.get("allotment_entries_count", 0)),
+        "allotment_source_files": meta.get("allotment_source_files", []),
+        "allotment_generated_at": meta.get("allotment_generated_at", ""),
     }
 
 
@@ -183,7 +225,12 @@ def predict_colleges(
             "category": cat_clean,
             "domicile": domicile_clean,
             "gender": gender_clean,
+            "opening_rank": entry.get("opening_rank"),
             "closing_rank": effective_closing_rank,
+            "allotted_count": entry.get("allotted_count"),
+            "phase": entry.get("phase", ""),
+            "source_file": entry.get("source_file", ""),
+            "from_uploaded_pdf": bool(entry.get("from_uploaded_pdf", False)),
             "rank_gap": effective_closing_rank - rank_val,
             "adjustment_note": adjustment_note,
             "chance_tier": chance["tier"],
@@ -200,7 +247,7 @@ def predict_colleges(
         "followed by Moderate (Target) choices, and keep High Chance (Safe) colleges at the bottom as reliable backups."
     )
     exam_upper = exam_clean.upper()
-    if exam_upper == "KEAM":
+    if exam_upper.startswith("KEAM"):
         counselling_tip += " On the CEE Kerala CAP portal, always submit options strictly in order of your true preference — you are allotted the highest-ranked choice available for your rank."
     elif exam_upper == "JEE MAIN":
         counselling_tip += " In JoSAA / CSAB counselling, check both Home State (HS), Other State (OS), and Female-Only supernumerary seat closing ranks before locking your preference list."

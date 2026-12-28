@@ -181,26 +181,72 @@ class RAGSystem:
                 print(f"Error loading Videos: {e}")
                 self.videos = []
 
+    @staticmethod
+    def _is_raw_allotment_pdf(file_name: str) -> bool:
+        """
+        Identifies raw row-by-row allotment list PDFs (thousands of rank entries).
+        These are parsed into exact structured JSON for the College & Rank Predictors
+        rather than flooding the TF-IDF chatbot index on every server startup.
+        """
+        low = (file_name or "").lower()
+        if not low.endswith(".pdf"):
+            return False
+        return any(k in low for k in ["allotment", "allot_", "allot ", "medical allied_p", "mbbs bds"])
+
     def index_documents(self):
-        """Scans documents_dir, extracts chunks, and builds the TF-IDF vector index."""
+        """Scans documents_dir, extracts chunks (cached by file size/mtime), and builds the TF-IDF vector index."""
         self.chunks = []
         if not os.path.exists(self.documents_dir):
             return
 
-        files = os.listdir(self.documents_dir)
+        cache_path = os.path.join(self.data_dir, "rag_chunks_cache.json")
+        old_cache: Dict[str, Any] = {}
+        if os.path.exists(cache_path):
+            try:
+                with open(cache_path, "r", encoding="utf-8") as cf:
+                    old_cache = json.load(cf)
+            except Exception:
+                old_cache = {}
+
+        new_cache: Dict[str, Any] = {}
+        cache_dirty = False
+        files = sorted(os.listdir(self.documents_dir))
+        indexed_files = 0
+        skipped_allotment = 0
         for fname in files:
             fpath = os.path.join(self.documents_dir, fname)
-            if os.path.isfile(fpath) and fname.lower().endswith(('.pdf', '.txt', '.md')):
-                try:
+            if not (os.path.isfile(fpath) and fname.lower().endswith(('.pdf', '.txt', '.md'))):
+                continue
+            if self._is_raw_allotment_pdf(fname):
+                skipped_allotment += 1
+                continue
+            try:
+                stat = os.stat(fpath)
+                sig = f"{stat.st_size}:{int(stat.st_mtime)}"
+                cached = old_cache.get(fname)
+                if cached and cached.get("sig") == sig and isinstance(cached.get("chunks"), list):
+                    doc_chunks = cached["chunks"]
+                else:
                     doc_chunks = self.parser.parse_file(fpath)
-                    self.chunks.extend(doc_chunks)
-                except Exception as e:
-                    print(f"Error parsing file {fname}: {e}")
+                    cache_dirty = True
+                new_cache[fname] = {"sig": sig, "chunks": doc_chunks}
+                self.chunks.extend(doc_chunks)
+                indexed_files += 1
+            except Exception as e:
+                print(f"Error parsing file {fname}: {e}")
+
+        if cache_dirty or set(old_cache.keys()) != set(new_cache.keys()):
+            try:
+                with open(cache_path, "w", encoding="utf-8") as cf:
+                    json.dump(new_cache, cf)
+            except Exception:
+                pass
 
         if self.chunks:
             corpus = [c["content"] for c in self.chunks]
             self.tfidf_matrix = self.vectorizer.fit_transform(corpus)
-            print(f"Indexed {len(self.chunks)} document chunks from {len(files)} files.")
+            note = f" (skipped {skipped_allotment} raw allotment PDFs used directly by predictors)" if skipped_allotment else ""
+            print(f"Indexed {len(self.chunks)} document chunks from {indexed_files} files{note}.")
 
     def add_document(self, file_path: str) -> int:
         """Dynamically ingests a new PDF or TXT document and rebuilds the vector index."""

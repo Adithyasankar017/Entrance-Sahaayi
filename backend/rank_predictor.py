@@ -1,4 +1,45 @@
+import json
+import os
 from typing import Dict, Any, List, Optional, Tuple
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(os.path.dirname(BASE_DIR), "data")
+ALLOTMENT_STATS_FILE = os.path.join(DATA_DIR, "keam_rank_stats.json")
+ALLOTMENT_CUTOFFS_FILE = os.path.join(DATA_DIR, "keam_allotment_cutoffs.json")
+
+
+def load_allotment_rank_stats() -> Dict[str, Any]:
+    if not os.path.exists(ALLOTMENT_STATS_FILE):
+        return {}
+    try:
+        with open(ALLOTMENT_STATS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def _count_matching_allotment_options(exam_name: str, rank_val: int, category: str = "General") -> Dict[str, Any]:
+    if not os.path.exists(ALLOTMENT_CUTOFFS_FILE):
+        return {}
+    try:
+        with open(ALLOTMENT_CUTOFFS_FILE, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        matched = 0
+        colleges = set()
+        for row in payload.get("colleges", []):
+            if row.get("exam") != exam_name:
+                continue
+            cr = (row.get("closing_ranks") or {}).get(category) or (row.get("closing_ranks") or {}).get("General")
+            if cr and rank_val <= int(cr):
+                matched += 1
+                colleges.add(row.get("college"))
+        return {
+            "matching_options": matched,
+            "matching_colleges": len(colleges),
+            "sample_colleges": sorted(colleges)[:4],
+        }
+    except Exception:
+        return {}
 
 EXAM_CONFIGS: List[Dict[str, Any]] = [
     {
@@ -85,10 +126,25 @@ def _interpolate_table(value: float, table: List[Tuple[float, float]]) -> float:
 
 
 def get_rank_predictor_metadata() -> Dict[str, Any]:
+    stats = load_allotment_rank_stats()
+    streams = stats.get("streams", {})
     return {
         "exams": EXAM_CONFIGS,
         "difficulties": ["easy", "moderate", "tough"],
         "disclaimer": DISCLAIMER,
+        "allotment_pdfs_active": bool(streams),
+        "allotment_source": stats.get("source", ""),
+        "allotment_generated_at": stats.get("generated_at", ""),
+        "allotment_streams_summary": {
+            k: {
+                "exam": v.get("exam"),
+                "phase": v.get("phase"),
+                "total_allotted_rows": v.get("total_allotted_rows"),
+                "unique_colleges": v.get("unique_colleges"),
+                "max_rank": v.get("max_rank"),
+            }
+            for k, v in streams.items()
+        },
     }
 
 
@@ -177,6 +233,19 @@ def predict_rank(
             seat_outlook,
             "Remember: 15% AIQ is handled by MCC and 85% State Quota by your state counselling authority.",
         ]
+        allot_stats = load_allotment_rank_stats().get("streams", {})
+        mbbs_stats = allot_stats.get("mbbs_bds")
+        ayush_stats = allot_stats.get("ayush_allied")
+        if mbbs_stats:
+            insights.append(
+                f"Uploaded KEAM 2026 MBBS/BDS PDFs cover **{mbbs_stats.get('total_allotted_rows', 0):,}** Kerala allotments "
+                f"(State ranks {mbbs_stats.get('min_rank')}–{mbbs_stats.get('max_rank'):,})."
+            )
+        if ayush_stats:
+            insights.append(
+                f"Uploaded AYUSH/Allied PDFs cover **{ayush_stats.get('total_allotted_rows', 0):,}** allotments across "
+                f"**{ayush_stats.get('unique_colleges', 0)}** colleges (ranks up to {ayush_stats.get('max_rank'):,})."
+            )
         return {
             "exam": "NEET-UG",
             "input_score": score,
@@ -189,6 +258,7 @@ def predict_rank(
             "estimated_gate_score": None,
             "insights": insights,
             "college_predictor_exam": "NEET-UG",
+            "allotment_backed": bool(mbbs_stats or ayush_stats),
             "disclaimer": DISCLAIMER,
         }
 
@@ -286,19 +356,61 @@ def predict_rank(
         # Official 50:50 weightage mapped onto a 600-point composite scale (300 entrance + 300 board PCM)
         board_component = (pcm_pct / 100.0) * 300.0
         composite_600 = round(score + board_component, 2)
-        rank_table = [
-            (590, 5), (560, 120), (530, 520), (500, 1450), (470, 3100),
-            (440, 5800), (410, 9600), (380, 14500), (340, 22500), (300, 32000),
-            (250, 44000), (200, 56000), (0, 68000),
-        ]
+
+        eng_stats = load_allotment_rank_stats().get("streams", {}).get("engineering")
+        if eng_stats and eng_stats.get("percentiles") and eng_stats.get("max_rank"):
+            p = eng_stats["percentiles"]
+            max_r = int(eng_stats["max_rank"])
+            # Calibrate score-vs-rank anchors against REAL uploaded KEAM 2026 Engineering allotment PDFs
+            rank_table = [
+                (590, max(1, int(eng_stats.get("min_rank", 5)))),
+                (565, max(50, int(p.get("p1", 250)))),
+                (535, int(p.get("p5", 1500))),
+                (505, int(p.get("p10", 3000))),
+                (455, int(p.get("p25", 8000))),
+                (385, int(p.get("p50", 18000))),
+                (315, int(p.get("p75", 34000))),
+                (235, int(p.get("p90", 48000))),
+                (170, int(p.get("p95", 56000))),
+                (90, int(p.get("p99", int(max_r * 0.98)))),
+                (0, max_r),
+            ]
+        else:
+            rank_table = [
+                (590, 5), (560, 120), (530, 520), (500, 1450), (470, 3100),
+                (440, 5800), (410, 9600), (380, 14500), (340, 22500), (300, 32000),
+                (250, 44000), (200, 56000), (0, 68000),
+            ]
+
         mid_rank = max(1, int(round(_interpolate_table(composite_600, rank_table))))
         low, high = _make_rank_band(mid_rank, spread_pct=0.14, min_spread=25)
 
         insights = [
             f"Composite 50:50 Score: **{composite_600:.1f} / 600** ({score:.1f} entrance + {board_component:.1f} from {pcm_pct:.1f}% Class 12 PCM).",
             "Follows the official **KEAM 50:50 weightage formula** (actual scores are statistically normalized across CBSE, ICSE, and Kerala State boards).",
-            "Click **Use This Rank in College Predictor** below to see matching CET, GEC, TKM, MEC, and private Kerala engineering seats.",
         ]
+        allotment_summary = None
+        if eng_stats:
+            match_info = _count_matching_allotment_options("KEAM", mid_rank, cat_clean)
+            allotment_summary = {
+                "source_files": eng_stats.get("source_files", []),
+                "phase": eng_stats.get("phase", ""),
+                "total_allotted_rows": eng_stats.get("total_allotted_rows", 0),
+                "max_rank": eng_stats.get("max_rank", 0),
+                "matching_options": match_info.get("matching_options", 0),
+                "matching_colleges": match_info.get("matching_colleges", 0),
+                "sample_colleges": match_info.get("sample_colleges", []),
+            }
+            insights.append(
+                f"Calibrated using uploaded **KEAM 2026 {eng_stats.get('phase', 'allotment')} PDF** "
+                f"(**{eng_stats.get('total_allotted_rows', 0):,}** allotted seats across **{eng_stats.get('unique_colleges', 0)}** colleges, up to Rank {eng_stats.get('max_rank', 0):,})."
+            )
+            if match_info.get("matching_options", 0) > 0:
+                insights.append(
+                    f"At Rank ~{mid_rank:,} ({cat_clean}), **{match_info['matching_options']}** college–branch options across "
+                    f"**{match_info['matching_colleges']}** colleges closed at or beyond this rank."
+                )
+        insights.append("Click **Use This Rank in College Predictor** below to see the exact matching colleges and branches from your uploaded allotment PDFs.")
         return {
             "exam": "KEAM",
             "input_score": score,
@@ -313,6 +425,8 @@ def predict_rank(
             "estimated_gate_score": None,
             "insights": insights,
             "college_predictor_exam": "KEAM",
+            "allotment_backed": bool(eng_stats),
+            "allotment_summary": allotment_summary,
             "disclaimer": DISCLAIMER,
         }
 

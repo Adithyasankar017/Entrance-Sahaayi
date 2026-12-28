@@ -2429,7 +2429,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     .map(line => `<li>${formatMarkdown(escapeHtmlText(line))}</li>`)
                     .join("");
 
+                const allotBadgeHtml = data.allotment_backed
+                    ? `<div style="margin-bottom:10px; display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:var(--status-success-soft); border:1px solid rgba(22,163,74,0.3); color:var(--status-success-text); font-size:0.76rem; font-weight:700;"><i class="fa-solid fa-file-circle-check"></i> Calibrated with uploaded KEAM 2026 allotment PDFs</div>`
+                    : "";
+
                 rankPredictorOutput.innerHTML = `
+                    ${allotBadgeHtml}
                     <div class="rankpred-metrics-grid">
                         <div class="rankpred-metric-card">
                             <div class="rankpred-metric-label">Estimated Rank Range</div>
@@ -2443,10 +2448,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                     <ul class="rankpred-insights-list">${insightsHtml}</ul>
                     <div class="rankpred-action-row">
-                        <span style="font-size:0.74rem; color:#94a3b8; max-width:560px;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtmlText(data.disclaimer || "")}</span>
+                        <span style="font-size:0.74rem; color:var(--text-muted); max-width:560px;"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtmlText(data.disclaimer || "")}</span>
                         <button type="button" id="usePredictedRankBtn" class="btn-use-rank">
                             <i class="fa-solid fa-arrow-down-right"></i> Use Rank #${Number(data.estimated_rank_mid).toLocaleString()} in College Predictor
                         </button>
+                    </div>
+                    <div class="prediction-approx-disclaimer" role="note">
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                        <span><strong>Disclaimer:</strong> This is just an approximation of the rank that the user can get.</span>
                     </div>
                 `;
 
@@ -2720,8 +2729,11 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span><i class="fa-solid fa-building"></i> ${escapeHtmlText(c.type)}</span>
                         <span><i class="fa-solid fa-ticket"></i> ${escapeHtmlText(c.quota)}</span>
                         <span><i class="fa-solid fa-indian-rupee-sign"></i> ${escapeHtmlText(c.fee_estimate)}</span>
-                        <span><i class="fa-solid fa-flag-checkered"></i> Ref Closing Rank (${escapeHtmlText(c.category)}): <strong>${Number(c.closing_rank).toLocaleString()}</strong></span>
+                        <span><i class="fa-solid fa-flag-checkered"></i> ${c.from_uploaded_pdf ? "Allotment" : "Ref"} Closing Rank (${escapeHtmlText(c.category)}): <strong>${Number(c.closing_rank).toLocaleString()}</strong></span>
+                        ${c.from_uploaded_pdf && c.opening_rank ? `<span><i class="fa-solid fa-arrow-up-short-wide"></i> Opening: <strong>${Number(c.opening_rank).toLocaleString()}</strong></span>` : ""}
+                        ${c.from_uploaded_pdf && c.allotted_count ? `<span><i class="fa-solid fa-users"></i> Allotted: <strong>${Number(c.allotted_count).toLocaleString()}</strong></span>` : ""}
                     </div>
+                    ${c.from_uploaded_pdf ? `<div class="college-adj-note"><i class="fa-solid fa-file-circle-check"></i> Source: ${escapeHtmlText(c.source_file || "Uploaded allotment PDF")}${c.phase ? ` (${escapeHtmlText(c.phase)})` : ""}</div>` : ""}
                     ${c.adjustment_note ? `<div class="college-adj-note"><i class="fa-solid fa-sliders"></i> ${escapeHtmlText(c.adjustment_note)}</div>` : ""}
                     <div class="college-pred-footer">
                         <span class="college-rank-gap">${escapeHtmlText(gapText)}</span>
@@ -2731,7 +2743,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                 </div>
             `;
-        }).join("");
+        }).join("") + `
+            <div class="prediction-approx-disclaimer" role="note">
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                <span><strong>Disclaimer:</strong> This is just an approximation of the college that the user can get.</span>
+            </div>
+        `;
 
         predictorResultsOutput.querySelectorAll(".btn-add-pref").forEach(btn => {
             btn.addEventListener("click", () => {

@@ -2026,3 +2026,28 @@ html[data-theme="light"] .admin-active-news-list::-webkit-scrollbar-button {
     color: var(--text-body) !important;
 }
 
+/* Approximation Disclaimer Note below Rank & College Predictions */
+.prediction-approx-disclaimer {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--accent-amber-soft);
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    color: var(--text-body);
+    font-size: 0.84rem;
+    line-height: 1.45;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.prediction-approx-disclaimer i {
+    color: var(--accent-amber-text);
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.prediction-approx-disclaimer strong {
+    color: var(--accent-amber-text);
+}
+
