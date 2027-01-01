@@ -152,6 +152,7 @@ class VideoRequest(BaseModel):
     title: str
     exam: str
     stream: str
+    language: Optional[str] = "en-IN"
     video_url: Optional[str] = "/static/videos/placeholder.mp4"
     duration: Optional[str] = "10 mins"
     summary: str
@@ -826,6 +827,15 @@ def delete_team_account(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+@app.get("/api/admin/analytics")
+def get_admin_analytics(
+    x_admin_key: Optional[str] = Header(None),
+    x_user_token: Optional[str] = Header(None),
+    authorization: Optional[str] = Header(None),
+):
+    verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
+    return db.get_admin_analytics()
+
 @app.post("/api/upload-pdf")
 async def upload_pdf(
     file: UploadFile = File(...),
@@ -914,9 +924,63 @@ def add_faq(
     )
     return {"message": "FAQ added by Admin!", "faq": new_faq}
 
+VIDEO_LANGUAGE_LABELS = {
+    "en-IN": "English",
+    "hi-IN": "Hindi",
+    "ml-IN": "Malayalam",
+    "ta-IN": "Tamil",
+    "te-IN": "Telugu",
+}
+
+def _normalize_video_language(lang: Optional[str], strict: bool = False) -> str:
+    raw = (lang or "").strip().lower()
+    if not raw:
+        return "en-IN"
+    if raw in ("en", "en-in", "english"):
+        return "en-IN"
+    if raw in ("hi", "hi-in", "hindi"):
+        return "hi-IN"
+    if raw in ("ml", "ml-in", "malayalam"):
+        return "ml-IN"
+    if raw in ("ta", "ta-in", "tamil"):
+        return "ta-IN"
+    if raw in ("te", "te-in", "telugu"):
+        return "te-IN"
+    if strict:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported video language. Choose English (en-IN), Hindi (hi-IN), Malayalam (ml-IN), Tamil (ta-IN), or Telugu (te-IN).",
+        )
+    return "en-IN"
+
+def _enrich_video_entry(video: Dict[str, Any]) -> Dict[str, Any]:
+    lang_code = _normalize_video_language(video.get("language"), strict=False)
+    video_url = str(video.get("video_url") or "").strip()
+    file_exists = False
+    if video_url.startswith("/static/videos/") and "placeholder" not in video_url.lower():
+        rel_name = video_url.split("/static/videos/", 1)[1].split("?", 1)[0]
+        safe_name = os.path.basename(rel_name)
+        if safe_name and safe_name == rel_name:
+            file_exists = os.path.isfile(os.path.join(FRONTEND_DIR, "videos", safe_name))
+    elif video_url.startswith(("http://", "https://")):
+        file_exists = True
+    return {
+        **video,
+        "language": lang_code,
+        "language_label": VIDEO_LANGUAGE_LABELS.get(lang_code, "English"),
+        "file_exists": file_exists,
+    }
+
 @app.get("/api/videos")
-def get_videos():
-    return rag.videos
+def get_videos(language: Optional[str] = None):
+    if language is not None and language.strip():
+        target_lang = _normalize_video_language(language, strict=True)
+        return [
+            _enrich_video_entry(v)
+            for v in rag.videos
+            if _normalize_video_language(v.get("language"), strict=False) == target_lang
+        ]
+    return [_enrich_video_entry(v) for v in rag.videos]
 
 @app.post("/api/upload-video")
 async def upload_video(
@@ -924,6 +988,7 @@ async def upload_video(
     title: str = Form(...),
     exam: str = Form(...),
     stream: str = Form(...),
+    language: str = Form("en-IN"),
     duration: str = Form(""),
     summary: str = Form(""),
     tags: str = Form(""),
@@ -935,31 +1000,42 @@ async def upload_video(
     if not file.filename:
         raise HTTPException(status_code=400, detail="No video selected.")
 
+    normalized_language = _normalize_video_language(language, strict=True)
+    language_label = VIDEO_LANGUAGE_LABELS[normalized_language]
+
     ext = os.path.splitext(file.filename)[1].lower()
     if ext not in VIDEO_EXTENSIONS:
         raise HTTPException(status_code=400, detail="Only MP4, WebM, OGG, or MOV videos are supported.")
 
     videos_dir = os.path.join(FRONTEND_DIR, "videos")
     os.makedirs(videos_dir, exist_ok=True)
-    safe_filename = os.path.basename(file.filename)
+    original_stem = os.path.splitext(os.path.basename(file.filename))[0]
+    safe_stem = re.sub(r"[^A-Za-z0-9_-]+", "_", original_stem).strip("_") or "explainer_video"
+    lang_slug = normalized_language.lower()
+    safe_filename = f"{safe_stem}_{lang_slug}_{uuid.uuid4().hex[:8]}{ext}"
     save_path = os.path.join(videos_dir, safe_filename)
     with open(save_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     new_video = {
         "id": f"vid_{len(rag.videos) + 1}",
-        "title": title,
-        "exam": exam,
-        "stream": stream,
+        "title": title.strip(),
+        "exam": exam.strip(),
+        "stream": stream.strip(),
+        "language": normalized_language,
+        "language_label": language_label,
         "video_url": f"/static/videos/{safe_filename}",
-        "duration": duration,
-        "summary": summary,
+        "duration": duration.strip(),
+        "summary": summary.strip(),
         "tags": [tag.strip() for tag in tags.split(",") if tag.strip()]
     }
     rag.videos.append(new_video)
     with open(rag.videos_file, "w", encoding="utf-8") as f:
-        json.dump(rag.videos, f, indent=2)
-    return {"message": f"Video '{safe_filename}' uploaded by Admin!", "video": new_video}
+        json.dump(rag.videos, f, ensure_ascii=False, indent=2)
+    return {
+        "message": f"Video '{safe_filename}' uploaded for {exam.strip()} ({language_label})!",
+        "video": _enrich_video_entry(new_video),
+    }
 
 @app.post("/api/videos")
 def add_video(
@@ -969,11 +1045,15 @@ def add_video(
     authorization: Optional[str] = Header(None),
 ):
     verify_admin(x_admin_key=x_admin_key, x_user_token=x_user_token, authorization=authorization)
+    normalized_language = _normalize_video_language(req.language, strict=True)
+    language_label = VIDEO_LANGUAGE_LABELS[normalized_language]
     new_video = {
         "id": f"vid_{len(rag.videos) + 1}",
-        "title": req.title,
-        "exam": req.exam,
-        "stream": req.stream,
+        "title": req.title.strip(),
+        "exam": req.exam.strip(),
+        "stream": req.stream.strip(),
+        "language": normalized_language,
+        "language_label": language_label,
         "video_url": req.video_url or "/static/videos/placeholder.mp4",
         "duration": req.duration,
         "summary": req.summary,
@@ -981,8 +1061,11 @@ def add_video(
     }
     rag.videos.append(new_video)
     with open(rag.videos_file, "w", encoding="utf-8") as f:
-        json.dump(rag.videos, f, indent=2)
-    return {"message": "Video added by Admin!", "video": new_video}
+        json.dump(rag.videos, f, ensure_ascii=False, indent=2)
+    return {
+        "message": f"Video added for {req.exam.strip()} ({language_label})!",
+        "video": _enrich_video_entry(new_video),
+    }
 
 # -------------------------------------------------------------
 # Rank Predictor (Score -> Estimated Rank / Percentile / GATE Score)

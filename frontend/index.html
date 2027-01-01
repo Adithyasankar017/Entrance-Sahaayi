@@ -22,8 +22,8 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v56">
-    <link rel="stylesheet" href="/static/theme.css?v=sree-marksheet-img-v56">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v58">
+    <link rel="stylesheet" href="/static/theme.css?v=sree-marksheet-img-v58">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -42,7 +42,7 @@
                 <div class="splash-aura-glow"></div>
                 
                 <div class="splash-image-container">
-                    <img src="/static/namaste_sree_blue_hd.png?v=sree-marksheet-img-v56" alt="Sree AI Namaste Welcome" class="splash-namaste-img">
+                    <img src="/static/namaste_sree_blue_hd.png?v=sree-marksheet-img-v58" alt="Sree AI Namaste Welcome" class="splash-namaste-img">
                 </div>
             </div>
 
@@ -1142,14 +1142,14 @@
                         <div class="video-placeholder-container" id="videoPlaceholder">
                             <div class="placeholder-content">
                                 <i class="fa-solid fa-circle-play play-icon-lg"></i>
-                                <h3>Official Explainer Video Briefing</h3>
-                                <p class="placeholder-sub">Video briefing for <strong id="videoExamNameLabel">JEE Main</strong> will be provided by the programmer at the final stage of the project.</p>
-                                <span class="badge-pending"><i class="fa-solid fa-clock"></i> Video Asset Ready to Load</span>
+                                <h3 id="videoPlaceholderTitle">Official Explainer Video Briefing</h3>
+                                <p class="placeholder-sub" id="videoPlaceholderSub">Video briefing for <strong id="videoExamNameLabel">JEE Main</strong> will be provided by the programmer at the final stage of the project.</p>
+                                <span class="badge-pending" id="videoPlaceholderBadge"><i class="fa-solid fa-clock"></i> Video Asset Ready to Load</span>
                             </div>
                         </div>
                         <video id="examVideoPlayer" controls class="hidden"></video>
                     </div>
-                    <p class="video-note"><i class="fa-solid fa-info-circle"></i> Video briefing provided by programmer/institution.</p>
+                    <p class="video-note" id="videoNote"><i class="fa-solid fa-info-circle"></i> Video briefing provided by programmer/institution.</p>
                 </div>
 
                 <!-- Exam Quick Summary -->
@@ -1235,6 +1235,95 @@
             </div>
 
             <div class="kb-layout">
+                <!-- Full-Width Platform Profiles & Exam Query Analytics Card -->
+                <div id="adminAnalyticsCard" class="kb-card admin-analytics-card">
+                    <div class="admin-analytics-header">
+                        <div>
+                            <h3><i class="fa-solid fa-chart-column"></i> Platform Profiles &amp; Exam Query Analytics</h3>
+                            <p class="card-desc">Live aggregate overview of created profiles and which entrance exams receive the most queries from registered profiles (guest sessions are not stored).</p>
+                        </div>
+                        <div class="admin-analytics-actions">
+                            <span id="analyticsLastUpdated" class="analytics-updated-pill"><i class="fa-regular fa-clock"></i> Loading...</span>
+                            <button type="button" id="refreshAnalyticsBtn" class="btn-secondary analytics-refresh-btn">
+                                <i class="fa-solid fa-rotate"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="analytics-kpi-grid">
+                        <div class="analytics-kpi-box kpi-primary">
+                            <div class="analytics-kpi-icon"><i class="fa-solid fa-users"></i></div>
+                            <div>
+                                <span class="analytics-kpi-value" id="analyticsTotalProfiles">0</span>
+                                <span class="analytics-kpi-label">Total Created Profiles</span>
+                                <span class="analytics-kpi-sub" id="analyticsProfilesBreakdown">—</span>
+                            </div>
+                        </div>
+                        <div class="analytics-kpi-box kpi-teal">
+                            <div class="analytics-kpi-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                            <div>
+                                <span class="analytics-kpi-value" id="analyticsLearnerProfiles">0</span>
+                                <span class="analytics-kpi-label">Student &amp; Parent Profiles</span>
+                                <span class="analytics-kpi-sub" id="analyticsActiveProfilesSub">0 active with queries</span>
+                            </div>
+                        </div>
+                        <div class="analytics-kpi-box kpi-amber">
+                            <div class="analytics-kpi-icon"><i class="fa-solid fa-comments"></i></div>
+                            <div>
+                                <span class="analytics-kpi-value" id="analyticsTotalQueries">0</span>
+                                <span class="analytics-kpi-label">Total Exam Queries</span>
+                                <span class="analytics-kpi-sub" id="analyticsSessionsSub">Across 0 chat topics</span>
+                            </div>
+                        </div>
+                        <div class="analytics-kpi-box kpi-green">
+                            <div class="analytics-kpi-icon"><i class="fa-solid fa-trophy"></i></div>
+                            <div>
+                                <span class="analytics-kpi-value analytics-kpi-value-sm" id="analyticsTopExam">—</span>
+                                <span class="analytics-kpi-label">Most Queried Exam</span>
+                                <span class="analytics-kpi-sub" id="analyticsTopExamSub">No queries recorded yet</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-charts-grid">
+                        <!-- Left Chart: Exam Query Volume -->
+                        <div class="analytics-chart-panel">
+                            <div class="analytics-panel-header">
+                                <div>
+                                    <h4><i class="fa-solid fa-chart-simple"></i> Queries by Entrance Exam</h4>
+                                    <span class="analytics-panel-sub" id="analyticsExamCountSub">0 exams queried</span>
+                                </div>
+                                <div class="analytics-controls-row">
+                                    <div class="analytics-seg-group" role="group" aria-label="Analytics metric">
+                                        <button type="button" class="analytics-seg-btn active" data-analytics-metric="queries">Queries</button>
+                                        <button type="button" class="analytics-seg-btn" data-analytics-metric="profiles">Profiles</button>
+                                    </div>
+                                    <div class="analytics-seg-group" role="group" aria-label="Chart type">
+                                        <button type="button" class="analytics-seg-btn active" data-analytics-chart="bar" title="Bar Chart"><i class="fa-solid fa-bars-progress"></i></button>
+                                        <button type="button" class="analytics-seg-btn" data-analytics-chart="donut" title="Donut Chart"><i class="fa-solid fa-chart-pie"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="analyticsExamChartBody" class="analytics-chart-body">
+                                <div class="analytics-empty-state">Loading exam query chart...</div>
+                            </div>
+                        </div>
+
+                        <!-- Right Chart: Profile Role Breakdown -->
+                        <div class="analytics-chart-panel">
+                            <div class="analytics-panel-header">
+                                <div>
+                                    <h4><i class="fa-solid fa-chart-pie"></i> Profile Distribution</h4>
+                                    <span class="analytics-panel-sub">Breakdown by account role</span>
+                                </div>
+                            </div>
+                            <div id="analyticsProfilesChartBody" class="analytics-chart-body">
+                                <div class="analytics-empty-state">Loading profile chart...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- PDF Upload Card -->
                 <div class="kb-card upload-card">
                     <h3><i class="fa-solid fa-cloud-arrow-up"></i> Ingest Official Entrance Brochure (PDF / TXT)</h3>
@@ -1250,18 +1339,30 @@
                     <hr class="divider">
 
                     <h3><i class="fa-solid fa-video"></i> Upload Explainer Video</h3>
-                    <p class="card-desc">Upload the video that students and parents will see for the selected entrance exam.</p>
+                    <p class="card-desc">Upload the video that students and parents will see for the selected entrance exam. It will appear <strong>only</strong> when a user selects the matching language.</p>
                     <form id="videoUploadForm" class="faq-form">
                         <input type="file" id="videoFileInput" accept=".mp4,.webm,.ogg,.mov" required>
                         <input type="text" id="videoTitle" placeholder="Video title" required>
                         <input type="text" id="videoExam" placeholder="Exam name, e.g. JEE Main" required>
                         <input type="text" id="videoStream" placeholder="Stream, e.g. Engineering (PCM)" required>
+                        <label for="videoLanguage" style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px;">
+                            <i class="fa-solid fa-language"></i> Video Language (Required)
+                        </label>
+                        <select id="videoLanguage" required>
+                            <option value="">-- Select Video Language --</option>
+                            <option value="en-IN">English</option>
+                            <option value="ml-IN">Malayalam (മലയാളം)</option>
+                            <option value="hi-IN">Hindi (हिंदी)</option>
+                            <option value="ta-IN">Tamil (தமிழ்)</option>
+                            <option value="te-IN">Telugu (తెలుగు)</option>
+                        </select>
                         <input type="text" id="videoDuration" placeholder="Duration, e.g. 8 minutes">
                         <textarea id="videoSummary" placeholder="Short description" rows="3"></textarea>
                         <input type="text" id="videoTags" placeholder="Tags separated by commas">
                         <button type="submit" class="btn-primary"><i class="fa-solid fa-upload"></i> Upload Explainer Video</button>
                     </form>
                     <div id="videoUploadStatus" class="status-msg"></div>
+                    <div id="adminUploadedVideosList" class="admin-uploaded-videos-list" style="margin-top: 12px;"></div>
 
                     <hr class="divider">
 
@@ -1856,6 +1957,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v56"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v58"></script>
 </body>
 </html>

@@ -914,3 +914,138 @@ class DatabaseManager:
             )
             conn.commit()
             return True
+
+    # -------------------------------------------------------------
+    # Admin Platform Analytics (Aggregate, Privacy-Safe)
+    # -------------------------------------------------------------
+    def get_admin_analytics(self) -> Dict[str, Any]:
+        """
+        Returns anonymized platform-wide metrics for Team/Admin dashboards:
+        - Total created profiles broken down by role (Student, Parent, Owner, Editor)
+        - Active querying profiles and count of profiles with saved marksheet metadata
+        - Exam-wise query volume, session count, and unique querying profiles
+        - Language breakdown of logged-in queries
+        Guest sessions are excluded because they are never stored in SQLite.
+        """
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+
+            role_rows = cursor.execute(
+                "SELECT role, COUNT(*) AS cnt FROM users GROUP BY role"
+            ).fetchall()
+            role_counts = {row["role"]: int(row["cnt"]) for row in role_rows}
+
+            students = role_counts.get("Student", 0)
+            parents = role_counts.get("Parent", 0)
+            team_owners = role_counts.get("Owner", 0)
+            team_editors = role_counts.get("Editor", 0)
+            total_profiles = sum(role_counts.values())
+            learners_total = students + parents
+
+            # Count profiles that have saved marksheet metadata (boolean check only, never read content out)
+            profile_rows = cursor.execute("SELECT profile_json FROM users").fetchall()
+            with_marksheet = 0
+            for prow in profile_rows:
+                raw_json = prow["profile_json"]
+                if not raw_json:
+                    continue
+                try:
+                    pdata = json.loads(raw_json)
+                    if isinstance(pdata, dict) and (
+                        pdata.get("marksheet_summary")
+                        or pdata.get("marksheet_extracted_text")
+                        or pdata.get("extracted_marks")
+                        or pdata.get("subjects")
+                    ):
+                        with_marksheet += 1
+                except Exception:
+                    continue
+
+            total_sessions = int(
+                cursor.execute("SELECT COUNT(*) FROM chat_sessions").fetchone()[0]
+            )
+            total_user_queries = int(
+                cursor.execute(
+                    "SELECT COUNT(*) FROM chat_messages WHERE sender = 'user'"
+                ).fetchone()[0]
+            )
+            active_profiles = int(
+                cursor.execute(
+                    """
+                    SELECT COUNT(DISTINCT s.user_id)
+                    FROM chat_messages m
+                    JOIN chat_sessions s ON s.id = m.session_id
+                    WHERE m.sender = 'user'
+                    """
+                ).fetchone()[0]
+            )
+
+            exam_rows = cursor.execute(
+                """
+                SELECT
+                    COALESCE(NULLIF(TRIM(s.exam_context), ''), 'General / Unspecified') AS exam,
+                    COUNT(m.id) AS query_count,
+                    COUNT(DISTINCT s.id) AS session_count,
+                    COUNT(DISTINCT s.user_id) AS unique_profiles
+                FROM chat_messages m
+                JOIN chat_sessions s ON s.id = m.session_id
+                WHERE m.sender = 'user'
+                GROUP BY exam
+                ORDER BY query_count DESC, unique_profiles DESC, exam ASC
+                """
+            ).fetchall()
+
+            exams = []
+            for row in exam_rows:
+                q_cnt = int(row["query_count"])
+                share = round((q_cnt / total_user_queries) * 100, 1) if total_user_queries > 0 else 0.0
+                exams.append({
+                    "exam": row["exam"],
+                    "query_count": q_cnt,
+                    "session_count": int(row["session_count"]),
+                    "unique_profiles": int(row["unique_profiles"]),
+                    "share_percent": share,
+                })
+
+            lang_rows = cursor.execute(
+                """
+                SELECT
+                    COALESCE(NULLIF(TRIM(s.language), ''), 'en-IN') AS language,
+                    COUNT(m.id) AS query_count
+                FROM chat_messages m
+                JOIN chat_sessions s ON s.id = m.session_id
+                WHERE m.sender = 'user'
+                GROUP BY language
+                ORDER BY query_count DESC
+                """
+            ).fetchall()
+            languages = [
+                {"language": row["language"], "query_count": int(row["query_count"])}
+                for row in lang_rows
+            ]
+
+            top_exam = exams[0]["exam"] if exams else None
+            top_exam_queries = exams[0]["query_count"] if exams else 0
+
+            return {
+                "profiles": {
+                    "total": total_profiles,
+                    "learners_total": learners_total,
+                    "students": students,
+                    "parents": parents,
+                    "team_owners": team_owners,
+                    "team_editors": team_editors,
+                    "active_profiles": active_profiles,
+                    "with_marksheet": with_marksheet,
+                },
+                "queries": {
+                    "total_user_queries": total_user_queries,
+                    "total_sessions": total_sessions,
+                    "top_exam": top_exam,
+                    "top_exam_queries": top_exam_queries,
+                    "distinct_exams_queried": len(exams),
+                },
+                "exams": exams,
+                "languages": languages,
+                "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            }

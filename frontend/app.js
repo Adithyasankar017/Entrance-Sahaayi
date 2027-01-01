@@ -1315,7 +1315,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const detailExamStream = document.getElementById("detailExamStream");
     const videoExamNameLabel = document.getElementById("videoExamNameLabel");
     const videoPlaceholder = document.getElementById("videoPlaceholder");
+    const videoPlaceholderTitle = document.getElementById("videoPlaceholderTitle");
+    const videoPlaceholderSub = document.getElementById("videoPlaceholderSub");
+    const videoPlaceholderBadge = document.getElementById("videoPlaceholderBadge");
+    const videoNote = document.getElementById("videoNote");
     const examVideoPlayer = document.getElementById("examVideoPlayer");
+    const videoLanguageSelect = document.getElementById("videoLanguage");
+    const adminUploadedVideosList = document.getElementById("adminUploadedVideosList");
     const examSummaryBody = document.getElementById("examSummaryBody");
     const chatExamContextName = document.getElementById("chatExamContextName");
     const chatExamWelcomeName = document.getElementById("chatExamWelcomeName");
@@ -1704,6 +1710,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (autoNavigate) {
             if (isTeamUser) {
                 fetchDBStats();
+                loadAdminAnalytics();
                 if (user.role === "Owner") loadTeamMembers();
                 switchScreen(adminScreen);
             } else {
@@ -1995,6 +2002,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (role === "Admin") {
             adminPanelBtn.classList.remove("hidden");
             fetchDBStats();
+            loadAdminAnalytics();
             switchScreen(adminScreen);
         } else {
             adminPanelBtn.classList.add("hidden");
@@ -2055,6 +2063,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     adminPanelBtn.addEventListener("click", () => {
         fetchDBStats();
+        loadAdminAnalytics();
         switchScreen(adminScreen);
     });
 
@@ -2320,6 +2329,138 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    const VIDEO_LANGUAGE_META = {
+        "en-IN": {
+            label: "English",
+            title: "Explainer Video Not Available in English",
+            sub: (exam) => `No English explainer video has been uploaded for <strong>${escapeHtmlText(exam)}</strong> yet.`,
+            badge: "English Video Pending",
+            note: (title) => `Showing <strong>English</strong> explainer video${title ? ` • ${escapeHtmlText(title)}` : ""}.`,
+            defaultNote: "Explainer videos match your currently selected language."
+        },
+        "hi-IN": {
+            label: "हिंदी (Hindi)",
+            title: "हिंदी में एक्सप्लेनर वीडियो उपलब्ध नहीं है",
+            sub: (exam) => `<strong>${escapeHtmlText(exam)}</strong> के लिए अभी तक हिंदी एक्सप्लेनर वीडियो अपलोड नहीं किया गया है।`,
+            badge: "हिंदी वीडियो प्रतीक्षित",
+            note: (title) => `<strong>हिंदी</strong> एक्सप्लेनर वीडियो दिखाया जा रहा है${title ? ` • ${escapeHtmlText(title)}` : ""}।`,
+            defaultNote: "एक्सप्लेनर वीडियो आपकी चुनी गई भाषा के अनुसार दिखाई देते हैं।"
+        },
+        "ml-IN": {
+            label: "മലയാളം (Malayalam)",
+            title: "മലയാളത്തിൽ എക്സ്പ്ലെയ്നർ വീഡിയോ ലഭ്യമല്ല",
+            sub: (exam) => `<strong>${escapeHtmlText(exam)}</strong> എന്നതിനായി മലയാളം എക്സ്പ്ലെയ്നർ വീഡിയോ ഇതുവരെ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.`,
+            badge: "മലയാളം വീഡിയോ ഉടൻ വരും",
+            note: (title) => `<strong>മലയാളം</strong> എക്സ്പ്ലെയ്നർ വീഡിയോ കാണിക്കുന്നു${title ? ` • ${escapeHtmlText(title)}` : ""}.`,
+            defaultNote: "നിങ്ങൾ തിരഞ്ഞെടുത്ത ഭാഷയിലുള്ള എക്സ്പ്ലെയ്നർ വീഡിയോകൾ മാത്രമേ ഇവിടെ കാണിക്കുകയുള്ളൂ."
+        },
+        "ta-IN": {
+            label: "தமிழ் (Tamil)",
+            title: "தமிழில் விளக்க வீடியோ இல்லை",
+            sub: (exam) => `<strong>${escapeHtmlText(exam)}</strong> தேர்வுக்கான தமிழ் விளக்க வீடியோ இன்னும் பதிவேற்றப்படவில்லை.`,
+            badge: "தமிழ் வீடியோ நிலுவையில் உள்ளது",
+            note: (title) => `<strong>தமிழ்</strong> விளக்க வீடியோ காண்பிக்கப்படுகிறது${title ? ` • ${escapeHtmlText(title)}` : ""}.`,
+            defaultNote: "நீங்கள் தேர்ந்தெடுத்த மொழிக்கான விளக்க வீடியோக்கள் மட்டுமே காட்டப்படும்."
+        },
+        "te-IN": {
+            label: "తెలుగు (Telugu)",
+            title: "తెలుగులో వివరణాత్మక వీడియో అందుబాటులో లేదు",
+            sub: (exam) => `<strong>${escapeHtmlText(exam)}</strong> కోసం తెలుగు వివరణాత్మక వీడియో ఇంకా అప్‌లోడ్ చేయబడలేదు.`,
+            badge: "తెలుగు వీడియో పెండింగ్‌లో ఉంది",
+            note: (title) => `<strong>తెలుగు</strong> వివరణాత్మక వీడియో చూపబడుతోంది${title ? ` • ${escapeHtmlText(title)}` : ""}.`,
+            defaultNote: "మీరు ఎంచుకున్న భాషకు సంబంధించిన వివరణాత్మక వీడియోలు మాత్రమే ఇక్కడ కనిపిస్తాయి."
+        }
+    };
+
+    function normalizeVideoLang(lang) {
+        const raw = String(lang || "").trim().toLowerCase();
+        if (raw === "ml" || raw === "ml-in" || raw === "malayalam") return "ml-IN";
+        if (raw === "hi" || raw === "hi-in" || raw === "hindi") return "hi-IN";
+        if (raw === "ta" || raw === "ta-in" || raw === "tamil") return "ta-IN";
+        if (raw === "te" || raw === "te-in" || raw === "telugu") return "te-IN";
+        return "en-IN";
+    }
+
+    function isPlayableVideo(video) {
+        if (!video || !video.video_url) return false;
+        const url = String(video.video_url).trim();
+        if (!url || url.toLowerCase().includes("placeholder")) return false;
+        if (video.file_exists === false) return false;
+        if (String(video.duration || "").toLowerCase().includes("pending")) return false;
+        return true;
+    }
+
+    function renderExamVideoForLanguage(examName) {
+        if (!examVideoPlayer || !videoPlaceholder) return;
+        const targetExam = String(examName || "").trim().toLowerCase();
+        const targetLang = normalizeVideoLang(currentLanguage);
+        const langMeta = VIDEO_LANGUAGE_META[targetLang] || VIDEO_LANGUAGE_META["en-IN"];
+
+        const matchedVideo = uploadedVideos.slice().reverse().find(video =>
+            isPlayableVideo(video) &&
+            String(video.exam || "").trim().toLowerCase() === targetExam &&
+            normalizeVideoLang(video.language) === targetLang
+        );
+
+        if (matchedVideo) {
+            examVideoPlayer.src = matchedVideo.video_url;
+            examVideoPlayer.classList.remove("hidden");
+            videoPlaceholder.classList.add("hidden");
+            if (videoNote) {
+                videoNote.innerHTML = `<i class="fa-solid fa-language"></i> ${langMeta.note(matchedVideo.title)}`;
+            }
+        } else {
+            try {
+                examVideoPlayer.pause();
+                examVideoPlayer.removeAttribute("src");
+                examVideoPlayer.load();
+            } catch (e) {}
+            examVideoPlayer.classList.add("hidden");
+            videoPlaceholder.classList.remove("hidden");
+            if (videoPlaceholderTitle) {
+                videoPlaceholderTitle.textContent = langMeta.title;
+            }
+            if (videoPlaceholderSub) {
+                videoPlaceholderSub.innerHTML = langMeta.sub(examName);
+            } else if (videoExamNameLabel) {
+                videoExamNameLabel.textContent = examName;
+            }
+            if (videoPlaceholderBadge) {
+                videoPlaceholderBadge.innerHTML = `<i class="fa-solid fa-clock"></i> ${escapeHtmlText(langMeta.badge)}`;
+            }
+            if (videoNote) {
+                videoNote.innerHTML = `<i class="fa-solid fa-info-circle"></i> ${langMeta.defaultNote}`;
+            }
+        }
+    }
+
+    function renderAdminUploadedVideosList() {
+        if (!adminUploadedVideosList) return;
+        const realVideos = uploadedVideos.filter(isPlayableVideo).slice().reverse();
+        if (realVideos.length === 0) {
+            adminUploadedVideosList.innerHTML = `<p class="card-desc" style="font-size:0.82rem; margin:0;">No real explainer videos uploaded yet. Uploaded videos will be listed here with their assigned language.</p>`;
+            return;
+        }
+        adminUploadedVideosList.innerHTML = `
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">
+                <i class="fa-solid fa-film"></i> Uploaded Videos (${realVideos.length})
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                ${realVideos.map(v => {
+                    const code = normalizeVideoLang(v.language);
+                    const label = (VIDEO_LANGUAGE_META[code] && VIDEO_LANGUAGE_META[code].label) || v.language_label || code;
+                    return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--bg-card-border); border-radius:8px; background:var(--bg-subtle); font-size:0.82rem;">
+                        <div style="min-width:0;">
+                            <div style="font-weight:600; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtmlText(v.title || v.exam)}</div>
+                            <div style="color:var(--text-secondary); font-size:0.76rem;">${escapeHtmlText(v.exam)}${v.duration ? ` • ${escapeHtmlText(v.duration)}` : ""}</div>
+                        </div>
+                        <span style="flex-shrink:0; padding:3px 8px; border-radius:999px; font-size:0.74rem; font-weight:600; background:rgba(30,58,138,0.12); color:var(--primary-text, #1E3A8A); border:1px solid rgba(30,58,138,0.25);">${escapeHtmlText(label)}</span>
+                    </div>`;
+                }).join("")}
+            </div>
+        `;
+    }
+
     function openExamDetail(examName, showMedia = true) {
         currentExamContext = examName;
         setExamDetailMediaVisibility(showMedia);
@@ -2329,25 +2470,16 @@ document.addEventListener("DOMContentLoaded", () => {
             videoUrl: "/static/videos/placeholder.mp4",
             summaryHtml: `<p>Official information extracted from ingested brochures.</p>`
         };
-        const uploadedVideo = uploadedVideos.slice().reverse().find(video => video.exam === examName && video.video_url);
-        const videoUrl = uploadedVideo ? uploadedVideo.video_url : info.videoUrl;
 
         detailExamTitle.textContent = examName;
         detailExamStream.textContent = info.stream;
-        videoExamNameLabel.textContent = examName;
+        if (videoExamNameLabel) videoExamNameLabel.textContent = examName;
         examSummaryBody.innerHTML = getExamSummary(examName);
         chatExamContextName.textContent = examName;
         chatExamWelcomeName.textContent = examName;
 
-        if (videoUrl && !videoUrl.includes("placeholder")) {
-            examVideoPlayer.src = videoUrl;
-            examVideoPlayer.classList.remove("hidden");
-            videoPlaceholder.classList.add("hidden");
-        } else {
-            examVideoPlayer.removeAttribute("src");
-            examVideoPlayer.load();
-            videoPlaceholder.classList.remove("hidden");
-            examVideoPlayer.classList.add("hidden");
+        if (showMedia) {
+            renderExamVideoForLanguage(examName);
         }
 
         // Reset Chat
@@ -3662,6 +3794,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (backToAdminFromVectorDb && adminScreen) {
         backToAdminFromVectorDb.addEventListener("click", () => {
             fetchDBStats();
+            loadAdminAnalytics();
             switchScreen(adminScreen);
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
@@ -3706,6 +3839,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (backToAdminFromBroadcast && adminScreen) {
         backToAdminFromBroadcast.addEventListener("click", () => {
             fetchDBStats();
+            loadAdminAnalytics();
             switchScreen(adminScreen);
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
@@ -5911,6 +6045,9 @@ document.addEventListener("DOMContentLoaded", () => {
         renderLiveNews();
         renderAdminLiveNews();
         if (currentExamContext) examSummaryBody.innerHTML = getExamSummary(currentExamContext);
+        if (currentExamContext && examDetailScreen && !examDetailScreen.classList.contains("chat-only-mode")) {
+            renderExamVideoForLanguage(currentExamContext);
+        }
         if (currentExamContext) {
             const welcome = examChatHistory.querySelector(".bot-message p");
             if (welcome) welcome.textContent = t("greeting", currentExamContext);
@@ -6113,7 +6250,13 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadUploadedVideos() {
         try {
             const res = await fetch("/api/videos");
-            if (res.ok) uploadedVideos = await res.json();
+            if (res.ok) {
+                uploadedVideos = await res.json();
+                renderAdminUploadedVideosList();
+                if (currentExamContext && examDetailScreen && !examDetailScreen.classList.contains("chat-only-mode")) {
+                    renderExamVideoForLanguage(currentExamContext);
+                }
+            }
         } catch (err) {
             console.error("Error loading explainer videos:", err);
         }
@@ -6125,11 +6268,19 @@ document.addEventListener("DOMContentLoaded", () => {
             const file = document.getElementById("videoFileInput").files[0];
             if (!file) return;
 
+            const selectedVideoLanguage = videoLanguageSelect ? videoLanguageSelect.value : "";
+            if (!selectedVideoLanguage) {
+                videoUploadStatus.textContent = "Please select the language of the video before uploading.";
+                if (videoLanguageSelect) videoLanguageSelect.focus();
+                return;
+            }
+
             const formData = new FormData();
             formData.append("file", file);
             formData.append("title", document.getElementById("videoTitle").value);
             formData.append("exam", document.getElementById("videoExam").value);
             formData.append("stream", document.getElementById("videoStream").value);
+            formData.append("language", selectedVideoLanguage);
             formData.append("duration", document.getElementById("videoDuration").value);
             formData.append("summary", document.getElementById("videoSummary").value);
             formData.append("tags", document.getElementById("videoTags").value);
@@ -6144,6 +6295,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || "Video upload failed.");
                 uploadedVideos.push(data.video);
+                renderAdminUploadedVideosList();
                 videoUploadStatus.textContent = data.message;
                 videoUploadForm.reset();
                 fetchDBStats();
@@ -6334,6 +6486,241 @@ document.addEventListener("DOMContentLoaded", () => {
             applyDBStatsToUI(data);
         } catch (err) { console.error("Error fetching stats:", err); }
     }
+
+    // -------------------------------------------------------------
+    // ADMIN ANALYTICS: PROFILES & EXAM QUERY CHARTS (Pure Inline SVG)
+    // -------------------------------------------------------------
+    const ANALYTICS_PALETTE = [
+        "#1E3A8A", // Deep Navy
+        "#0D9488", // Teal
+        "#D97706", // Amber
+        "#16A34A", // Green
+        "#2563EB", // Royal Blue
+        "#7C3AED", // Violet
+        "#DB2777", // Rose
+        "#0284C7", // Sky
+        "#65A30D", // Olive Green
+        "#DC2626"  // Soft Red
+    ];
+
+    let cachedAnalyticsData = null;
+    let analyticsMetricMode = "queries"; // "queries" | "profiles"
+    let analyticsChartType = "bar";      // "bar" | "donut"
+
+    const refreshAnalyticsBtn = document.getElementById("refreshAnalyticsBtn");
+    const analyticsLastUpdated = document.getElementById("analyticsLastUpdated");
+    const analyticsTotalProfiles = document.getElementById("analyticsTotalProfiles");
+    const analyticsProfilesBreakdown = document.getElementById("analyticsProfilesBreakdown");
+    const analyticsLearnerProfiles = document.getElementById("analyticsLearnerProfiles");
+    const analyticsActiveProfilesSub = document.getElementById("analyticsActiveProfilesSub");
+    const analyticsTotalQueries = document.getElementById("analyticsTotalQueries");
+    const analyticsSessionsSub = document.getElementById("analyticsSessionsSub");
+    const analyticsTopExam = document.getElementById("analyticsTopExam");
+    const analyticsTopExamSub = document.getElementById("analyticsTopExamSub");
+    const analyticsExamCountSub = document.getElementById("analyticsExamCountSub");
+    const analyticsExamChartBody = document.getElementById("analyticsExamChartBody");
+    const analyticsProfilesChartBody = document.getElementById("analyticsProfilesChartBody");
+
+    function buildDonutChartHtml(slices, centerValue, centerLabel, unitLabel = "") {
+        const total = slices.reduce((acc, s) => acc + Number(s.value || 0), 0);
+        const radius = 58;
+        const circumference = 2 * Math.PI * radius;
+        let offset = 0;
+
+        const segmentsSvg = total > 0
+            ? slices.filter(s => s.value > 0).map(s => {
+                const frac = s.value / total;
+                const dash = frac * circumference;
+                const seg = `<circle cx="84" cy="84" r="${radius}" fill="none" stroke="${s.color}" stroke-width="24"
+                    stroke-dasharray="${dash.toFixed(2)} ${(circumference - dash).toFixed(2)}"
+                    stroke-dashoffset="${(-offset).toFixed(2)}"
+                    transform="rotate(-90 84 84)">
+                    <title>${escapeHtmlText(s.label)}: ${s.value}${unitLabel ? ` ${escapeHtmlText(unitLabel)}` : ""} (${Math.round(frac * 1000) / 10}%)</title>
+                </circle>`;
+                offset += dash;
+                return seg;
+            }).join("")
+            : `<circle cx="84" cy="84" r="${radius}" fill="none" stroke="var(--border-color)" stroke-width="24" />`;
+
+        const legendHtml = slices.map(s => {
+            const pct = total > 0 ? Math.round((s.value / total) * 1000) / 10 : 0;
+            return `<div class="analytics-legend-item">
+                <div class="analytics-legend-left">
+                    <span class="analytics-legend-dot" style="background:${s.color};"></span>
+                    <span class="analytics-legend-label" title="${escapeHtmlText(s.label)}">${escapeHtmlText(s.label)}</span>
+                </div>
+                <span class="analytics-legend-val">${s.value} (${pct}%)</span>
+            </div>`;
+        }).join("");
+
+        return `<div class="analytics-donut-layout">
+            <div class="analytics-donut-svg-wrap">
+                <svg viewBox="0 0 168 168" width="168" height="168" role="img" aria-label="${escapeHtmlText(centerLabel)} chart">
+                    ${segmentsSvg}
+                </svg>
+                <div class="analytics-donut-center">
+                    <strong>${escapeHtmlText(String(centerValue))}</strong>
+                    <span>${escapeHtmlText(centerLabel)}</span>
+                </div>
+            </div>
+            <div class="analytics-legend">${legendHtml}</div>
+        </div>`;
+    }
+
+    function renderExamAnalyticsChart(data) {
+        if (!analyticsExamChartBody) return;
+        const exams = Array.isArray(data.exams) ? data.exams : [];
+        if (analyticsExamCountSub) {
+            analyticsExamCountSub.textContent = `${exams.length} exam${exams.length === 1 ? "" : "s"} queried by created profiles`;
+        }
+        if (exams.length === 0) {
+            analyticsExamChartBody.innerHTML = `<div class="analytics-empty-state"><i class="fa-solid fa-chart-simple" style="font-size:1.3rem; margin-bottom:6px; display:block;"></i>No exam queries recorded from registered profiles yet. Once students or parents ask questions, graphical charts will appear here.</div>`;
+            return;
+        }
+
+        const useProfiles = analyticsMetricMode === "profiles";
+        const sorted = exams.slice().sort((a, b) => {
+            const va = useProfiles ? a.unique_profiles : a.query_count;
+            const vb = useProfiles ? b.unique_profiles : b.query_count;
+            return vb - va || b.query_count - a.query_count;
+        });
+
+        const totalVal = sorted.reduce((sum, item) => sum + (useProfiles ? item.unique_profiles : item.query_count), 0);
+        const maxVal = Math.max(...sorted.map(item => useProfiles ? item.unique_profiles : item.query_count), 1);
+
+        if (analyticsChartType === "donut") {
+            const topItems = sorted.slice(0, 7);
+            const restItems = sorted.slice(7);
+            const slices = topItems.map((item, idx) => ({
+                label: item.exam,
+                value: useProfiles ? item.unique_profiles : item.query_count,
+                color: ANALYTICS_PALETTE[idx % ANALYTICS_PALETTE.length]
+            }));
+            if (restItems.length > 0) {
+                slices.push({
+                    label: `Others (${restItems.length})`,
+                    value: restItems.reduce((sum, it) => sum + (useProfiles ? it.unique_profiles : it.query_count), 0),
+                    color: "#64748B"
+                });
+            }
+            analyticsExamChartBody.innerHTML = buildDonutChartHtml(
+                slices,
+                totalVal,
+                useProfiles ? "Profile Hits" : "Total Queries",
+                useProfiles ? "profiles" : "queries"
+            );
+            return;
+        }
+
+        // Ranked Horizontal Bar Chart
+        analyticsExamChartBody.innerHTML = `<div class="analytics-bar-list">
+            ${sorted.map((item, idx) => {
+                const value = useProfiles ? item.unique_profiles : item.query_count;
+                const widthPct = Math.max((value / maxVal) * 100, value > 0 ? 4 : 0);
+                const sharePct = totalVal > 0 ? Math.round((value / totalVal) * 1000) / 10 : 0;
+                const color = ANALYTICS_PALETTE[idx % ANALYTICS_PALETTE.length];
+                const statsLabel = useProfiles
+                    ? `${value} profile${value === 1 ? "" : "s"} • ${item.query_count} quer${item.query_count === 1 ? "y" : "ies"} (${sharePct}%)`
+                    : `${value} quer${value === 1 ? "y" : "ies"} • ${item.unique_profiles} profile${item.unique_profiles === 1 ? "" : "s"} (${sharePct}%)`;
+                return `<div class="analytics-bar-row" title="${escapeHtmlText(item.exam)}: ${escapeHtmlText(statsLabel)}">
+                    <div class="analytics-bar-meta">
+                        <span class="analytics-bar-name">${idx + 1}. ${escapeHtmlText(item.exam)}</span>
+                        <span class="analytics-bar-stats">${escapeHtmlText(statsLabel)}</span>
+                    </div>
+                    <div class="analytics-bar-track">
+                        <div class="analytics-bar-fill" style="width:${widthPct.toFixed(1)}%; background:${color};"></div>
+                    </div>
+                </div>`;
+            }).join("")}
+        </div>`;
+    }
+
+    function renderAdminAnalytics(data) {
+        if (!data || !data.profiles || !data.queries) return;
+        cachedAnalyticsData = data;
+        const p = data.profiles;
+        const q = data.queries;
+        const teamTotal = (p.team_owners || 0) + (p.team_editors || 0);
+
+        if (analyticsTotalProfiles) analyticsTotalProfiles.textContent = String(p.total || 0);
+        if (analyticsProfilesBreakdown) {
+            analyticsProfilesBreakdown.textContent = `${p.students || 0} Students • ${p.parents || 0} Parents • ${teamTotal} Team`;
+        }
+        if (analyticsLearnerProfiles) analyticsLearnerProfiles.textContent = String(p.learners_total || 0);
+        if (analyticsActiveProfilesSub) {
+            analyticsActiveProfilesSub.textContent = `${p.active_profiles || 0} active profile${p.active_profiles === 1 ? "" : "s"} with queries`;
+        }
+        if (analyticsTotalQueries) analyticsTotalQueries.textContent = String(q.total_user_queries || 0);
+        if (analyticsSessionsSub) {
+            analyticsSessionsSub.textContent = `Across ${q.total_sessions || 0} saved topic${q.total_sessions === 1 ? "" : "s"}`;
+        }
+        if (analyticsTopExam) analyticsTopExam.textContent = q.top_exam || "—";
+        if (analyticsTopExamSub) {
+            if (q.top_exam) {
+                const topRow = (data.exams || [])[0];
+                const share = topRow ? ` (${topRow.share_percent}%)` : "";
+                analyticsTopExamSub.textContent = `${q.top_exam_queries || 0} quer${q.top_exam_queries === 1 ? "y" : "ies"}${share}`;
+            } else {
+                analyticsTopExamSub.textContent = "No queries recorded yet";
+            }
+        }
+        if (analyticsLastUpdated) {
+            const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            analyticsLastUpdated.innerHTML = `<i class="fa-regular fa-clock"></i> Updated ${escapeHtmlText(nowStr)}`;
+        }
+
+        renderExamAnalyticsChart(data);
+
+        if (analyticsProfilesChartBody) {
+            const roleSlices = [
+                { label: "Students", value: p.students || 0, color: "#1E3A8A" },
+                { label: "Parents", value: p.parents || 0, color: "#0D9488" },
+                { label: "Owners", value: p.team_owners || 0, color: "#D97706" },
+                { label: "Editors", value: p.team_editors || 0, color: "#16A34A" }
+            ];
+            analyticsProfilesChartBody.innerHTML = `
+                ${buildDonutChartHtml(roleSlices, p.total || 0, "Profiles", "profiles")}
+                <div class="analytics-mini-footer">
+                    <span class="analytics-mini-pill"><i class="fa-solid fa-bolt"></i> ${p.active_profiles || 0} Active Querying</span>
+                    <span class="analytics-mini-pill"><i class="fa-solid fa-file-lines"></i> ${p.with_marksheet || 0} With Saved Marksheet</span>
+                </div>
+            `;
+        }
+    }
+
+    async function loadAdminAnalytics() {
+        if (!analyticsExamChartBody) return;
+        try {
+            const res = await fetch("/api/admin/analytics", {
+                headers: getAdminAuthHeaders(false)
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            renderAdminAnalytics(data);
+        } catch (err) {
+            console.error("Error loading admin analytics:", err);
+        }
+    }
+
+    if (refreshAnalyticsBtn) {
+        refreshAnalyticsBtn.addEventListener("click", () => loadAdminAnalytics());
+    }
+    document.querySelectorAll("[data-analytics-metric]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-analytics-metric]").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            analyticsMetricMode = btn.dataset.analyticsMetric || "queries";
+            if (cachedAnalyticsData) renderExamAnalyticsChart(cachedAnalyticsData);
+        });
+    });
+    document.querySelectorAll("[data-analytics-chart]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-analytics-chart]").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            analyticsChartType = btn.dataset.analyticsChart || "bar";
+            if (cachedAnalyticsData) renderExamAnalyticsChart(cachedAnalyticsData);
+        });
+    });
 
 
     // -------------------------------------------------------------
