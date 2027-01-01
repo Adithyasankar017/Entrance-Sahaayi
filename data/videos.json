@@ -8,7 +8,12 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Detailed video briefing covering JEE syllabus structure, eligibility, cutoffs, and preparation roadmap. (Video file to be provided by programmer at final stage).",
-    "tags": ["JEE", "Engineering", "Class 12", "NTA"]
+    "tags": [
+      "JEE",
+      "Engineering",
+      "Class 12",
+      "NTA"
+    ]
   },
   {
     "id": "vid_2",
@@ -19,7 +24,12 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Explainer video detailing NEET 720 marks exam structure, NMC eligibility rules, and medical seat allocation. (Video file to be provided by programmer at final stage).",
-    "tags": ["NEET", "MBBS", "Medical", "PCB"]
+    "tags": [
+      "NEET",
+      "MBBS",
+      "Medical",
+      "PCB"
+    ]
   },
   {
     "id": "vid_3",
@@ -30,7 +40,13 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Video guide on selecting domain subjects, language tests, and college choices across Central Universities. (Video file to be provided by programmer at final stage).",
-    "tags": ["CUET", "DU", "Arts", "Commerce", "BSc"]
+    "tags": [
+      "CUET",
+      "DU",
+      "Arts",
+      "Commerce",
+      "BSc"
+    ]
   },
   {
     "id": "vid_4",
@@ -41,7 +57,12 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Briefing on KEAM rank calculation formula (50:50 Board + Entrance weightage) and CEE allotment options. (Video file to be provided by programmer at final stage).",
-    "tags": ["KEAM", "Kerala", "CEE", "Engineering"]
+    "tags": [
+      "KEAM",
+      "Kerala",
+      "CEE",
+      "Engineering"
+    ]
   },
   {
     "id": "vid_5",
@@ -52,7 +73,11 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Overview of 5-year integrated BA LLB / BBA LLB programs and NLU entrance syllabus. (Video file to be provided by programmer at final stage).",
-    "tags": ["CLAT", "Law", "NLU"]
+    "tags": [
+      "CLAT",
+      "Law",
+      "NLU"
+    ]
   },
   {
     "id": "vid_6",
@@ -63,7 +88,12 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Briefing on B.Arch drawing and aptitude tests and B.Des fashion technology entrances. (Video file to be provided by programmer at final stage).",
-    "tags": ["NATA", "NIFT", "Design", "Architecture"]
+    "tags": [
+      "NATA",
+      "NIFT",
+      "Design",
+      "Architecture"
+    ]
   },
   {
     "id": "vid_7",
@@ -74,7 +104,11 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Overview of IIT entrance eligibility (top 2.5L JEE Main qualifiers), Paper 1 & 2 pattern, and JoSAA counselling.",
-    "tags": ["JEE Advanced", "IIT", "Engineering"]
+    "tags": [
+      "JEE Advanced",
+      "IIT",
+      "Engineering"
+    ]
   },
   {
     "id": "vid_8",
@@ -85,7 +119,11 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Explainer covering BITSAT 130-question CBT, English/Logical Reasoning sections, bonus questions, and merit admissions.",
-    "tags": ["BITSAT", "BITS", "Engineering"]
+    "tags": [
+      "BITSAT",
+      "BITS",
+      "Engineering"
+    ]
   },
   {
     "id": "vid_9",
@@ -96,7 +134,11 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Guide to Maharashtra & Karnataka state engineering entrance exams, cutoffs, and counselling.",
-    "tags": ["MHT CET", "Maharashtra", "Engineering"]
+    "tags": [
+      "MHT CET",
+      "Maharashtra",
+      "Engineering"
+    ]
   },
   {
     "id": "vid_10",
@@ -107,7 +149,12 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Roadmap to BS-MS dual degrees at IISERs, IISc, IIT Madras, and NISER.",
-    "tags": ["IISER", "IAT", "NEST", "Research"]
+    "tags": [
+      "IISER",
+      "IAT",
+      "NEST",
+      "Research"
+    ]
   },
   {
     "id": "vid_11",
@@ -118,7 +165,12 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Written exam structure, eligibility for Army/Navy/Air Force wings, and 5-day SSB interview overview.",
-    "tags": ["NDA", "UPSC", "Defence", "SSB"]
+    "tags": [
+      "NDA",
+      "UPSC",
+      "Defence",
+      "SSB"
+    ]
   },
   {
     "id": "vid_12",
@@ -129,7 +181,12 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "How Class 12 students from any stream can enter IIM Indore, Rohtak, Ranchi, Bodh Gaya, and Jammu.",
-    "tags": ["IPMAT", "JIPMAT", "IIM", "Management"]
+    "tags": [
+      "IPMAT",
+      "JIPMAT",
+      "IIM",
+      "Management"
+    ]
   },
   {
     "id": "vid_13",
@@ -140,7 +197,12 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "GATE score calculation, IIT/NIT CCMT & COAP admissions, and Maharatna PSU hiring overview.",
-    "tags": ["GATE", "MTech", "PSU", "Postgraduate"]
+    "tags": [
+      "GATE",
+      "MTech",
+      "PSU",
+      "Postgraduate"
+    ]
   },
   {
     "id": "vid_14",
@@ -151,6 +213,26 @@
     "poster": "/static/images/video_placeholder.png",
     "duration": "Pending (Final Stage)",
     "summary": "Guide to B.Des admissions at IIT Bombay/Delhi/Guwahati/Hyderabad and NID campuses.",
-    "tags": ["UCEED", "NID", "Design", "B.Des"]
+    "tags": [
+      "UCEED",
+      "NID",
+      "Design",
+      "B.Des"
+    ]
+  },
+  {
+    "id": "vid_15",
+    "title": "NEET Malayalam Explanation",
+    "exam": "NEET-UG",
+    "stream": "Medical, Dental, Nursing & Allied Health (PCB)",
+    "language": "ml-IN",
+    "language_label": "Malayalam",
+    "video_url": "/static/videos/NEET_Malayalam_ml-in_fbc79e9b.mp4",
+    "duration": "8.46 minutes",
+    "summary": "1. എന്താണ് NEET പരീക്ഷ?\r\n2.NEET പരീക്ഷ എഴുതാനുള്ള യോഗ്യത എന്താണ്?\r\n3. പ്ലസ് ടുവിൽ ഏതൊക്കെ വിഷയങ്ങൾ പഠിച്ചാലാണ് NEET എഴുതാൻ കഴിയുക?\r\n4. NEET പരീക്ഷ എഴുതുന്നതിലൂടെ എന്തൊക്കെ പഠന അവസരങ്ങളാണ് ലഭിക്കുന്നത്?\r\n5. ഏതൊക്കെ ജോലികളിൽ താൽപര്യമുള്ളവരാണ് NEET പരീക്ഷ എഴുതേണ്ടത്?\r\n6. NEET പരീക്ഷ നടത്തുന്നത് ആരാണ്?\r\n7. NEET പരീക്ഷ ജില്ലാതലത്തിലാണോ അതോ സംസ്ഥാനതലത്തിലാണോ നടത്തുന്നത്?\r\n8. പരീക്ഷ കമ്പ്യൂട്ടർ അടിസ്ഥാനത്തിലാണോ അതോ എഴുത്തുപരീക്ഷയാണോ?\r\n9. ഉത്തരങ്ങൾ രേഖപ്പെടുത്തേണ്ട രീതി എന്താണ്?\r\n10. ഏതൊക്കെ വിഷയങ്ങളിൽ നിന്നാണ് ചോദ്യങ്ങൾ വരുന്നത്?\r\n11. പരീക്ഷയിൽ പാലിക്കേണ്ട നിയമങ്ങൾ എന്തൊക്കെയാണ്?\r\n12. പരീക്ഷയ്ക്കുശേഷം വിദ്യാർത്ഥികളെ തിരഞ്ഞെടുക്കുന്ന പ്രക്രിയ എങ്ങനെയാണ്?\r\n13. MBBS, BDS, BAMS, BHMS തുടങ്ങിയ കോഴ്സുകൾ നൽകുന്ന എത്ര കോളേജുകളാണ് ഇന്ത്യയിലുള്ളത്?\r\n14. മെറിറ്റ് സീറ്റിന് ഏകദേശം എത്ര മാർക്കാണ് ലക്ഷ്യമിടേണ്ടത്?\r\n15. ഈ കോഴ്സുകളുടെ കാലാവധി എത്രയാണ്?\r\n16. ഈ കോഴ്സുകൾ പഠിക്കാൻ ഏകദേശം എത്ര രൂപ ചെലവാകും?\r\n17. കോഴ്സ് പൂർത്തിയാക്കിയാൽ എന്തൊക്കെ ജോലി അവസരങ്ങളാണ് ലഭിക്കുന്നത്?",
+    "tags": [
+      "NEET",
+      "explanation"
+    ]
   }
 ]

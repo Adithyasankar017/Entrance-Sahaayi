@@ -6262,7 +6262,86 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    const videoExamSelect = document.getElementById("videoExam");
+    const videoStreamSelect = document.getElementById("videoStream");
+
+    const EXAM_TO_STREAM_MAP = {
+        "JEE Main": "Engineering (PCM)",
+        "JEE Advanced": "Engineering (PCM)",
+        "BITSAT": "Engineering (PCM)",
+        "VITEEE": "Engineering (PCM)",
+        "SRMJEEE": "Engineering (PCM)",
+        "MET": "Engineering (PCM)",
+        "KEAM": "State Engineering & Pharmacy",
+        "CUSAT CAT": "State Engineering & Pharmacy",
+        "MHT CET": "State Engineering & Pharmacy",
+        "KCET": "State Engineering & Pharmacy",
+        "COMEDK UGET": "State Engineering & Pharmacy",
+        "TS EAMCET": "State Engineering & Pharmacy",
+        "AP EAMCET": "State Engineering & Pharmacy",
+        "WBJEE": "State Engineering & Pharmacy",
+        "NEET-UG": "Medical, Dental, Nursing & Allied Health (PCB)",
+        "AIIMS B.Sc Nursing": "Medical, Dental, Nursing & Allied Health (PCB)",
+        "NEET PG": "Medical, Dental, Nursing & Allied Health (PCB)",
+        "CUET-UG": "All Streams",
+        "IISER IAT": "Pure Sciences & Research",
+        "NEST": "Pure Sciences & Research",
+        "ISI Admission Test": "Pure Sciences & Research",
+        "CLAT": "Integrated Law",
+        "AILET": "Integrated Law",
+        "MH CET Law / SLAT": "Integrated Law",
+        "NATA / NIFT": "Architecture & Design",
+        "UCEED": "Architecture & Design",
+        "NID DAT": "Architecture & Design",
+        "IPMAT / JIPMAT": "Management & Commerce",
+        "CAT": "Management & Commerce",
+        "CA / CS / CMA Foundation": "Management & Commerce",
+        "NCHM JEE": "Hospitality & Hotel Management",
+        "NDA & NA": "Defence & Maritime",
+        "IMU CET": "Defence & Maritime",
+        "GATE": "Postgraduate Engineering & Science",
+        "IIT JAM": "Postgraduate Engineering & Science",
+        "CUET-PG": "Postgraduate (General)",
+        "UPSC CSE": "Civil Services & Government Jobs",
+        "SSC CHSL / CGL": "Civil Services & Government Jobs"
+    };
+
+    if (videoExamSelect && videoStreamSelect) {
+        videoExamSelect.addEventListener("change", () => {
+            const suggestedStream = EXAM_TO_STREAM_MAP[videoExamSelect.value];
+            if (suggestedStream) {
+                videoStreamSelect.value = suggestedStream;
+            }
+        });
+    }
+
+    const videoFileInputEl = document.getElementById("videoFileInput");
+    const removeVideoFileBtn = document.getElementById("removeVideoFileBtn");
+
+    function updateRemoveVideoFileBtn() {
+        if (!removeVideoFileBtn || !videoFileInputEl) return;
+        const hasFile = !!(videoFileInputEl.files && videoFileInputEl.files.length > 0);
+        removeVideoFileBtn.classList.toggle("hidden", !hasFile);
+    }
+
+    if (videoFileInputEl) {
+        videoFileInputEl.addEventListener("change", updateRemoveVideoFileBtn);
+    }
+
+    if (removeVideoFileBtn && videoFileInputEl) {
+        removeVideoFileBtn.addEventListener("click", () => {
+            videoFileInputEl.value = "";
+            updateRemoveVideoFileBtn();
+            if (videoUploadStatus) {
+                videoUploadStatus.textContent = "Selected video removed. Choose another file to upload.";
+            }
+        });
+    }
+
     if (videoUploadForm) {
+        videoUploadForm.addEventListener("reset", () => {
+            setTimeout(updateRemoveVideoFileBtn, 0);
+        });
         videoUploadForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             const file = document.getElementById("videoFileInput").files[0];

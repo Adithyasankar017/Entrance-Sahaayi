@@ -22,8 +22,8 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v58">
-    <link rel="stylesheet" href="/static/theme.css?v=sree-marksheet-img-v58">
+    <link rel="stylesheet" href="/static/styles.css?v=sree-marksheet-img-v60">
+    <link rel="stylesheet" href="/static/theme.css?v=sree-marksheet-img-v60">
 </head>
 <body>
     <!-- GRAPHICAL WELCOME OPENING / SPLASH SCREEN -->
@@ -42,7 +42,7 @@
                 <div class="splash-aura-glow"></div>
                 
                 <div class="splash-image-container">
-                    <img src="/static/namaste_sree_blue_hd.png?v=sree-marksheet-img-v58" alt="Sree AI Namaste Welcome" class="splash-namaste-img">
+                    <img src="/static/namaste_sree_blue_hd.png?v=sree-marksheet-img-v60" alt="Sree AI Namaste Welcome" class="splash-namaste-img">
                 </div>
             </div>
 
@@ -1341,10 +1341,97 @@
                     <h3><i class="fa-solid fa-video"></i> Upload Explainer Video</h3>
                     <p class="card-desc">Upload the video that students and parents will see for the selected entrance exam. It will appear <strong>only</strong> when a user selects the matching language.</p>
                     <form id="videoUploadForm" class="faq-form">
-                        <input type="file" id="videoFileInput" accept=".mp4,.webm,.ogg,.mov" required>
+                        <div class="video-file-picker-row">
+                            <input type="file" id="videoFileInput" accept=".mp4,.webm,.ogg,.mov" required>
+                            <button type="button" id="removeVideoFileBtn" class="btn-remove-video-file hidden" title="Remove selected video file">
+                                <i class="fa-solid fa-xmark"></i> Remove
+                            </button>
+                        </div>
                         <input type="text" id="videoTitle" placeholder="Video title" required>
-                        <input type="text" id="videoExam" placeholder="Exam name, e.g. JEE Main" required>
-                        <input type="text" id="videoStream" placeholder="Stream, e.g. Engineering (PCM)" required>
+                        <label for="videoExam" style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px;">
+                            <i class="fa-solid fa-graduation-cap"></i> Entrance Exam (Required)
+                        </label>
+                        <select id="videoExam" required>
+                            <option value="">-- Select an Entrance Exam --</option>
+                            <optgroup label="Engineering &amp; Technology (National &amp; Private)">
+                                <option value="JEE Main">JEE Main (NITs, IIITs &amp; CFTIs)</option>
+                                <option value="JEE Advanced">JEE Advanced (IIT Admissions)</option>
+                                <option value="BITSAT">BITSAT (BITS Pilani, Goa &amp; Hyderabad)</option>
+                                <option value="VITEEE">VITEEE (VIT Campuses)</option>
+                                <option value="SRMJEEE">SRMJEEE (SRMIST Campuses)</option>
+                                <option value="MET">MET (Manipal Institute of Technology)</option>
+                            </optgroup>
+                            <optgroup label="State Engineering &amp; Pharmacy">
+                                <option value="KEAM">KEAM (Kerala Engineering &amp; Pharmacy)</option>
+                                <option value="CUSAT CAT">CUSAT CAT (Cochin University, Kerala)</option>
+                                <option value="MHT CET">MHT CET (Maharashtra — COEP, VJTI)</option>
+                                <option value="KCET">KCET (Karnataka Govt &amp; Aided)</option>
+                                <option value="COMEDK UGET">COMEDK UGET (Karnataka Private Colleges)</option>
+                                <option value="TS EAMCET">TS EAMCET / TG EAPCET (Telangana)</option>
+                                <option value="AP EAMCET">AP EAMCET / AP EAPCET (Andhra Pradesh)</option>
+                                <option value="WBJEE">WBJEE (West Bengal — Jadavpur Univ)</option>
+                            </optgroup>
+                            <optgroup label="Medical, Dental, Nursing &amp; Allied Health">
+                                <option value="NEET-UG">NEET-UG (MBBS, BDS, AYUSH &amp; Veterinary)</option>
+                                <option value="AIIMS B.Sc Nursing">AIIMS B.Sc Nursing &amp; Paramedical</option>
+                                <option value="NEET PG">NEET PG / INI-CET (MD, MS &amp; DNB)</option>
+                            </optgroup>
+                            <optgroup label="Central Universities &amp; Pure Sciences">
+                                <option value="CUET-UG">CUET-UG (Central Universities — DU, BHU, JNU)</option>
+                                <option value="IISER IAT">IISER Aptitude Test / IAT (BS-MS Research)</option>
+                                <option value="NEST">NEST (NISER &amp; CEBS Integrated M.Sc)</option>
+                                <option value="ISI Admission Test">ISI Admission Test (B.Stat &amp; B.Math)</option>
+                            </optgroup>
+                            <optgroup label="Law (Integrated &amp; 3-Year LLB)">
+                                <option value="CLAT">CLAT (24 National Law Universities)</option>
+                                <option value="AILET">AILET (NLU Delhi)</option>
+                                <option value="MH CET Law / SLAT">MH CET Law / SLAT (State &amp; Private Law)</option>
+                            </optgroup>
+                            <optgroup label="Architecture &amp; Design">
+                                <option value="NATA / NIFT">NATA / NIFT (B.Arch &amp; Fashion Design)</option>
+                                <option value="UCEED">UCEED (IIT B.Des Programs)</option>
+                                <option value="NID DAT">NID DAT (National Institute of Design)</option>
+                            </optgroup>
+                            <optgroup label="Management, Commerce &amp; Hospitality">
+                                <option value="IPMAT / JIPMAT">IPMAT / JIPMAT (IIM 5-Yr Integrated MBA)</option>
+                                <option value="CAT">CAT / XAT (IIMs &amp; Top B-Schools MBA)</option>
+                                <option value="CA / CS / CMA Foundation">CA / CS / CMA Foundation (Commerce)</option>
+                                <option value="NCHM JEE">NCHM JEE (Hotel Management — IHMs)</option>
+                            </optgroup>
+                            <optgroup label="Defence &amp; Maritime">
+                                <option value="NDA &amp; NA">NDA &amp; NA (Army, Navy &amp; Air Force)</option>
+                                <option value="IMU CET">IMU CET (Marine Engg &amp; Nautical Science)</option>
+                            </optgroup>
+                            <optgroup label="Postgraduate &amp; Research">
+                                <option value="GATE">GATE (M.Tech at IITs/NITs &amp; PSUs)</option>
+                                <option value="IIT JAM">IIT JAM (M.Sc at IITs / IISc / NITs)</option>
+                                <option value="CUET-PG">CUET-PG (Master's at Central Universities)</option>
+                            </optgroup>
+                            <optgroup label="Civil Services &amp; Government Jobs">
+                                <option value="UPSC CSE">UPSC CSE (IAS, IPS, IFS)</option>
+                                <option value="SSC CHSL / CGL">SSC CHSL / CGL (Central Govt Jobs)</option>
+                            </optgroup>
+                        </select>
+                        <label for="videoStream" style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px;">
+                            <i class="fa-solid fa-layer-group"></i> Stream (Required)
+                        </label>
+                        <select id="videoStream" required>
+                            <option value="">-- Select Stream --</option>
+                            <option value="Engineering (PCM)">Engineering (PCM)</option>
+                            <option value="State Engineering &amp; Pharmacy">State Engineering &amp; Pharmacy</option>
+                            <option value="Medical, Dental, Nursing &amp; Allied Health (PCB)">Medical, Dental, Nursing &amp; Allied Health (PCB)</option>
+                            <option value="Pharmacy">Pharmacy</option>
+                            <option value="Pure Sciences &amp; Research">Pure Sciences &amp; Research</option>
+                            <option value="All Streams">All Streams</option>
+                            <option value="Integrated Law">Integrated Law</option>
+                            <option value="Architecture &amp; Design">Architecture &amp; Design</option>
+                            <option value="Management &amp; Commerce">Management &amp; Commerce</option>
+                            <option value="Hospitality &amp; Hotel Management">Hospitality &amp; Hotel Management</option>
+                            <option value="Defence &amp; Maritime">Defence &amp; Maritime</option>
+                            <option value="Postgraduate Engineering &amp; Science">Postgraduate Engineering &amp; Science</option>
+                            <option value="Postgraduate (General)">Postgraduate (General)</option>
+                            <option value="Civil Services &amp; Government Jobs">Civil Services &amp; Government Jobs</option>
+                        </select>
                         <label for="videoLanguage" style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px;">
                             <i class="fa-solid fa-language"></i> Video Language (Required)
                         </label>
@@ -1957,6 +2044,6 @@
     </div>
 
     <!-- Script -->
-    <script src="/static/app.js?v=sree-marksheet-img-v58"></script>
+    <script src="/static/app.js?v=sree-marksheet-img-v60"></script>
 </body>
 </html>
